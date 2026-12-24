@@ -41,7 +41,7 @@
      las dos sin quedar pegado a un borde inventado. */
   var ZONAS = {
     norte:  { n: "NORTE",  x0: 0.10, y0: 0.04, x1: 0.92, y1: 0.30 },
-    oeste:  { n: "OESTE",  x0: 0.06, y0: 0.28, x1: 0.44, y1: 0.72 },
+    oeste:  { n: "OESTE",  x0: 0.06, y0: 0.18, x1: 0.44, y1: 0.60 },
     centro: { n: "CENTRO", x0: 0.36, y0: 0.30, x1: 0.76, y1: 0.66 },
     este:   { n: "ESTE",   x0: 0.66, y0: 0.28, x1: 0.96, y1: 0.70 },
     sur:    { n: "SUR",    x0: 0.50, y0: 0.64, x1: 0.92, y1: 0.86 }

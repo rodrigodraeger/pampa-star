@@ -129,8 +129,10 @@
     return "El Viento de " + (pueblo || "La Pampa");
   }
   /* el nombre viejo, para reconocer una partida guardada antes del cambio */
+  /* 24/dic: tres apodos que se leían como chiste cambiaron de nombre */
+  var APODOS_VIEJOS = ["Polvo de Santa Rosa", "Churrasco de Realicó", "Laucha de Guatraché"];
   function esNombreViejoDeTuClub(club, pueblo) {
-    return !!pueblo && club === "Club " + pueblo;
+    return !!pueblo && (club === "Club " + pueblo || APODOS_VIEJOS.indexOf(club) >= 0);
   }
 
   return { DIVISIONES: DIVISIONES, divisionPorNivel: divisionPorNivel,
