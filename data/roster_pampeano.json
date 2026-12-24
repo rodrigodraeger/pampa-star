@@ -44,7 +44,7 @@
    "clasico": "Estrella de General Pico"
   },
   "Santa Rosa": {
-   "apodo": "Polvo de Santa Rosa",
+   "apodo": "El Médano de Santa Rosa",
    "jugadores": [
     4,
     14,
@@ -83,7 +83,7 @@
    "clasico": "Durmiente FC"
   },
   "Realicó": {
-   "apodo": "Churrasco de Realicó",
+   "apodo": "El Trigal de Realicó",
    "jugadores": [
     7,
     17,
@@ -109,7 +109,7 @@
    "clasico": "Surco Hondo"
   },
   "Guatraché": {
-   "apodo": "Laucha de Guatraché",
+   "apodo": "El Piquillín de Guatraché",
    "jugadores": [
     9,
     19,
@@ -199,7 +199,7 @@
   {
    "id": 4,
    "nombre": "Facu", "nombre_jugadora": "Flor",
-   "apodo": "Polvo de Santa Rosa",
+   "apodo": "El Médano de Santa Rosa",
    "pueblo": "Santa Rosa",
    "posicion": "MED",
    "posicion_motor": "VOL",
@@ -259,7 +259,7 @@
   {
    "id": 7,
    "nombre": "Mateo", "nombre_jugadora": "Martu",
-   "apodo": "Churrasco de Realicó",
+   "apodo": "El Trigal de Realicó",
    "pueblo": "Realicó",
    "posicion": "DEL",
    "posicion_motor": "ATA",
@@ -299,7 +299,7 @@
   {
    "id": 9,
    "nombre": "Tomi", "nombre_jugadora": "Tami",
-   "apodo": "Laucha de Guatraché",
+   "apodo": "El Piquillín de Guatraché",
    "pueblo": "Guatraché",
    "posicion": "ARQ",
    "posicion_motor": "ARQ",
@@ -399,7 +399,7 @@
   {
    "id": 14,
    "nombre": "Ian", "nombre_jugadora": "Iara",
-   "apodo": "Polvo de Santa Rosa",
+   "apodo": "El Médano de Santa Rosa",
    "pueblo": "Santa Rosa",
    "posicion": "MED",
    "posicion_motor": "VOL",
@@ -459,7 +459,7 @@
   {
    "id": 17,
    "nombre": "Franco", "nombre_jugadora": "Fran",
-   "apodo": "Churrasco de Realicó",
+   "apodo": "El Trigal de Realicó",
    "pueblo": "Realicó",
    "posicion": "ARQ",
    "posicion_motor": "ARQ",
@@ -499,7 +499,7 @@
   {
    "id": 19,
    "nombre": "Lucho", "nombre_jugadora": "Luli",
-   "apodo": "Laucha de Guatraché",
+   "apodo": "El Piquillín de Guatraché",
    "pueblo": "Guatraché",
    "posicion": "DEF",
    "posicion_motor": "DEF",
@@ -599,7 +599,7 @@
   {
    "id": 24,
    "nombre": "Lucas", "nombre_jugadora": "Luchi",
-   "apodo": "Polvo de Santa Rosa",
+   "apodo": "El Médano de Santa Rosa",
    "pueblo": "Santa Rosa",
    "posicion": "DEL",
    "posicion_motor": "ATA",
@@ -659,7 +659,7 @@
   {
    "id": 27,
    "nombre": "Kevin", "nombre_jugadora": "Kiara",
-   "apodo": "Churrasco de Realicó",
+   "apodo": "El Trigal de Realicó",
    "pueblo": "Realicó",
    "posicion": "DEF",
    "posicion_motor": "DEF",
@@ -699,7 +699,7 @@
   {
    "id": 29,
    "nombre": "Damián", "nombre_jugadora": "Dani",
-   "apodo": "Laucha de Guatraché",
+   "apodo": "El Piquillín de Guatraché",
    "pueblo": "Guatraché",
    "posicion": "MED",
    "posicion_motor": "VOL",
@@ -799,7 +799,7 @@
   {
    "id": 34,
    "nombre": "Tobías", "nombre_jugadora": "Tati",
-   "apodo": "Polvo de Santa Rosa",
+   "apodo": "El Médano de Santa Rosa",
    "pueblo": "Santa Rosa",
    "posicion": "DEF",
    "posicion_motor": "DEF",
@@ -859,7 +859,7 @@
   {
    "id": 37,
    "nombre": "Bauti", "nombre_jugadora": "Bel",
-   "apodo": "Churrasco de Realicó",
+   "apodo": "El Trigal de Realicó",
    "pueblo": "Realicó",
    "posicion": "MED",
    "posicion_motor": "VOL",
@@ -899,7 +899,7 @@
   {
    "id": 39,
    "nombre": "Tiziano", "nombre_jugadora": "Tiziana",
-   "apodo": "Laucha de Guatraché",
+   "apodo": "El Piquillín de Guatraché",
    "pueblo": "Guatraché",
    "posicion": "DEL",
    "posicion_motor": "ATA",
@@ -999,7 +999,7 @@
   {
    "id": 44,
    "nombre": "Facundo R.", "nombre_jugadora": "Florencia R.",
-   "apodo": "Polvo de Santa Rosa",
+   "apodo": "El Médano de Santa Rosa",
    "pueblo": "Santa Rosa",
    "posicion": "MED",
    "posicion_motor": "VOL",
@@ -1059,7 +1059,7 @@
   {
    "id": 47,
    "nombre": "Mateo S.", "nombre_jugadora": "Martina S.",
-   "apodo": "Churrasco de Realicó",
+   "apodo": "El Trigal de Realicó",
    "pueblo": "Realicó",
    "posicion": "DEL",
    "posicion_motor": "ATA",
@@ -1099,7 +1099,7 @@
   {
    "id": 49,
    "nombre": "Tomás F.", "nombre_jugadora": "Tamara F.",
-   "apodo": "Laucha de Guatraché",
+   "apodo": "El Piquillín de Guatraché",
    "pueblo": "Guatraché",
    "posicion": "ARQ",
    "posicion_motor": "ARQ",
