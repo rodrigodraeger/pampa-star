@@ -211,6 +211,7 @@
   },
   {
    "id": "calor",
+   "no_con": "helada",
    "vineta": "calor",
    "vineta_jugadora": "calor__jugadora",
    "categoria": "clima",
@@ -235,6 +236,7 @@
   },
   {
    "id": "helada",
+   "no_con": "calor",
    "vineta": "helada",
    "vineta_jugadora": "helada__jugadora",
    "categoria": "clima",

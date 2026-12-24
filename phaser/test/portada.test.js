@@ -388,14 +388,14 @@ pasos.push(async function () {
 /* ---------- [7] PARA_MEDIOS ---------- */
 pasos.push(async function () {
   var PM = leer("docs/PARA_MEDIOS.md");
-  assert(/<iframe src="https:\/\/juventudlapampa\.github\.io\/pampa-star\/phaser\/embed\.html"/.test(PM), "PARA_MEDIOS: el iframe apunta a embed.html");
+  assert(/<iframe src="https:\/\/rodrigodraeger\.github\.io\/pampa-star\/phaser\/embed\.html"/.test(PM), "PARA_MEDIOS: el iframe apunta a embed.html");
   assert(/aspect-ratio:16\/9/.test(PM) && /allow="autoplay; fullscreen"/.test(PM), "16:9 y allow=\"autoplay; fullscreen\"");
   /* revisión L07: lo que se reparte a los medios dice la verdad */
   assert(!/ref=embed/.test(PM) && /no lleva ningún dato: el juego no mide visitas/.test(PM), "PARA_MEDIOS no promete una medición que no existe");
   /* L08 (url-oficial): el recuadro de provisorio se fue el día que la raíz
      pasó a ser la portada; ahora el link que se reparte ES la raíz (lo
      vigila además url_oficial.test.js) */
-  assert(!/\*\*Provisorio\.\*\*/.test(PM) && /```\s*\nhttps:\/\/juventudlapampa\.github\.io\/pampa-star\/\s*\n```/.test(PM.replace(/\r\n/g, "\n")),
+  assert(!/\*\*Provisorio\.\*\*/.test(PM) && /```\s*\nhttps:\/\/rodrigodraeger\.github\.io\/pampa-star\/\s*\n```/.test(PM.replace(/\r\n/g, "\n")),
     "el link que reparte PARA_MEDIOS es la raíz (la portada), sin el recuadro de provisorio");
 });
 

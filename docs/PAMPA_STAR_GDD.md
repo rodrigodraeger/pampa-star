@@ -3,8 +3,8 @@
 **Versión del documento:** 1.0 · 16 de julio de 2026
 **Autor y dirección de diseño:** Rodri (Rodrigo Draeger)
 **Implementación:** Claude Code (agente único autorizado sobre los archivos núcleo)
-**Repositorio:** `github.com/Juventudlapampa/pampa-star` (público)
-**En vivo:** `juventudlapampa.github.io/pampa-star/` (la portada: el link oficial, con ▶ JUGAR) · `.../pampa-star/phaser/` (el juego)
+**Repositorio:** `github.com/rodrigodraeger/pampa-star` (público)
+**En vivo:** `rodrigodraeger.github.io/pampa-star/` (la portada: el link oficial, con ▶ JUGAR) · `.../pampa-star/phaser/` (el juego)
 **Estado:** terminando la 1.0 (tanda 1.0, `docs/TANDA_1_0.md`) · la carrera entera vive en el juego Phaser (Modo Master), que va a ser la única entrada (SOLO MODO CARRERA, 16.2); el motor anterior quedó en `clasico/`, sin links desde la portada ni desde el juego: su URL sigue viva solo para quien tenga una carrera vieja, que el Master importa (la mudanza)
 
 > Este documento describe el juego completo: qué es, cómo se juega, de qué está hecho, cómo llegó hasta acá y hacia dónde va. Los documentos de diseño por tanda (v2, v3 Feel, v4 Anime, v6 Maestro) son especificaciones de implementación y viven en `/docs`. Este es el documento raíz.
@@ -493,7 +493,7 @@ Más soak de partido completo (dos tiempos + entretiempo + final, clicks al azar
 
 Clave única `pampa_star_v1`, compartida entre el motor clásico y el Phaser. Los agregados (`career.avatares`) son aditivos y tolerantes a su ausencia. **Retrocompatibilidad verificada en cada commit**, con prueba de ida y vuelta: save viejo → flag ON → partido Phaser → aplicar → flag OFF → clásico consistente.
 
-**Desde la tanda 1.0:** la carrera del juego nuevo es `pampa_master_v1` (Modo Master, con su código de carrera para exportar e importar); `pampa_star_v1` es la del clásico, que se puede importar al Master. Todo vive en el `localStorage` del **origen** (`juventudlapampa.github.io`), no de la carpeta: por eso el clásico se pudo mudar a `clasico/` sin perder ninguna carrera. Y por eso mismo **el origen se fija antes de difundir**: si el juego se muda alguna vez a otro dominio, en el origen viejo tiene que quedar una página puente que ofrezca el código de carrera, o cada persona pierde la suya.
+**Desde la tanda 1.0:** la carrera del juego nuevo es `pampa_master_v1` (Modo Master, con su código de carrera para exportar e importar); `pampa_star_v1` es la del clásico, que se puede importar al Master. Todo vive en el `localStorage` del **origen** (`rodrigodraeger.github.io`), no de la carpeta: por eso el clásico se pudo mudar a `clasico/` sin perder ninguna carrera. Y por eso mismo **el origen se fija antes de difundir**: si el juego se muda alguna vez a otro dominio, en el origen viejo tiene que quedar una página puente que ofrezca el código de carrera, o cada persona pierde la suya.
 
 ## 13.6 Feature flags
 
@@ -570,7 +570,7 @@ Fixes urgentes (radar, arquero, intercepción, cambio de jugador, marca, rename 
 
 ## 16.2 Decisiones abiertas
 
-- ~~**Encender `partido_phaser`** como camino definitivo, y qué pasa con el clásico (¿queda como "modo retro"?).~~ **Decidido (Rodri, tanda 1.0):** la raíz del sitio es una portada liviana con ▶ JUGAR al juego Phaser, y el clásico se mudó a `clasico/` con su carrera intacta. El link oficial es `juventudlapampa.github.io/pampa-star/`. **SOLO MODO CARRERA (Rodri, 13/oct):** el clásico no se linkea desde la portada ni desde el juego ("hacé el juego para que tenga SOLO modo carrera, porque ahora está raro, como que está opcional"); su URL sigue viva solo para quien tenga una carrera vieja, que el Master puede importar (la mudanza, ⬆ IMPORTAR TU CARRERA), y la portada se lo dice a quien la tiene. Antes de difundir se fija el origen definitivo (ver 13.5); la portada y `clasico/` van en la lista blanca de lo que publica el sitio.
+- ~~**Encender `partido_phaser`** como camino definitivo, y qué pasa con el clásico (¿queda como "modo retro"?).~~ **Decidido (Rodri, tanda 1.0):** la raíz del sitio es una portada liviana con ▶ JUGAR al juego Phaser, y el clásico se mudó a `clasico/` con su carrera intacta. El link oficial es `rodrigodraeger.github.io/pampa-star/`. **SOLO MODO CARRERA (Rodri, 13/oct):** el clásico no se linkea desde la portada ni desde el juego ("hacé el juego para que tenga SOLO modo carrera, porque ahora está raro, como que está opcional"); su URL sigue viva solo para quien tenga una carrera vieja, que el Master puede importar (la mudanza, ⬆ IMPORTAR TU CARRERA), y la portada se lo dice a quien la tiene. Antes de difundir se fija el origen definitivo (ver 13.5); la portada y `clasico/` van en la lista blanca de lo que publica el sitio.
 - **Información asimétrica:** hoy se muestran los porcentajes de las dos partes. El original ocultaba todo (y degeneraba en elegir siempre el número más alto). Punto dulce a probar: mostrar los tuyos, ocultar los del rival, y dar una pista de lectura ("DYLAN viene calentito", "DYLAN está fundido").
 - **Reorientación vertical de la perspectiva.**
 
