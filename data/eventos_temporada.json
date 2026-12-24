@@ -454,7 +454,7 @@
    "texto": "{El nueve|La nueve} anda dulce: metió tres el domingo pasado.",
    "opciones": [
     {
-     "texto": "Lo busco a él",
+     "texto": "{Lo busco a él|La busco a ella}",
      "efecto": {
       "pase": 7
      },
@@ -836,7 +836,7 @@
      "efecto": {
       "tiro": 6
      },
-     "frase_relator": "Le pateaste al arquero hasta que oscureció: hoy la pelota te sale con mira."
+     "frase_relator": "Le pateaste {al arquero|a la arquera} hasta que oscureció: hoy la pelota te sale con mira."
     },
     {
      "texto": "Me voy a descansar",

@@ -3,7 +3,7 @@
   "_doc": "Las mismas preguntas de origen de data/eventos_temporada.json, dichas en voz alta por alguien. MISMO contenido y MISMAS consecuencias: los ids y el ORDEN de las respuestas son los del original y la logica de stats no mira este archivo. Si agregas o sacas una respuesta aca, el test o2_entrevista.test.js corta.",
   "entrevistador": {
     "nombre": "Nito Carrizo, de la FM de la localidad (\"Tercer Tiempo\", de la tarde)",
-    "placa": "NITO CARRIZO · la FM de la localidad",
+    "placa": "NITO CARRIZO · la FM de {pueblo}",
     "quien_es": "Sesenta y pico, campera de la radio gastada en los codos. Hace treinta años que hace el programa de deportes de la tarde en la FM de la localidad, después de la siesta, cuando el aire todavía está caliente. Grabador viejo en una mano, mate en la otra, y una libretita donde anota todo aunque después no la mire. Conoce a todo el mundo: a tu familia, a quien te dirigió en octava. Cuando alguien joven de la localidad firma en Primera B, lo primero que hace es sentarse enfrente y preguntar de dónde salió. No pregunta por los números. Pregunta por la vida.",
     "como_habla": "Frases cortas y despacio. Nunca grita, no es relator: es de los que preguntan y después se callan y esperan, que es lo que hace hablar a la gente. Arranca cada pregunta con una observación chica antes de preguntar de verdad (el viento, la hora, el mate, lo que anotó) y recién ahí tira la pregunta. Muletillas propias: \"decime una cosa\", \"pará que anoto\", \"a ver\", \"vamos de atrás para adelante\", \"y bueno\". Vosea siempre. No adjetiva de más, no exagera, no dice \"increíble\" ni llama \"amigos\" a nadie. Cuando algo le gusta, lo único que hace es asentir y anotar."
   },
@@ -39,6 +39,6 @@
     }
   },
   "_despedida": "Segunda auditoría del 4/nov noche: después de la tercera respuesta Nito cortaba en seco. Cierra la entrevista antes de TU PUESTO; {pueblo} pone el nombre de tu localidad (master.js, vistaOrigen).",
-  "despedida": "Listo, apago el grabador. Esto sale el sábado, antes del informativo de las siete. En {pueblo} lo van a escuchar en cada cocina.",
+  "despedida": "Listo, apago el grabador. Esto sale esta noche, después del informativo de las siete. En {pueblo} lo van a escuchar en cada cocina.",
   "_revision":"Revisado adversarialmente: las respuestas NO pueden repetir el subtitulo que la escena dibuja abajo en la misma tarjeta (master.js lo toma de eventos_temporada.json). Ahi estaba el problema mas visible: en consejo, las cuatro respuestas eran el sub dado vuelta."
 }

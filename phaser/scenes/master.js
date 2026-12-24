@@ -1758,7 +1758,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     const cuerpo = this.add.text(bx + 18, top + 36, "", {
       fontFamily: window.PF.texto, fontSize: "17px", color: "#0a1f13", wordWrap: { width: bw - 36 }, lineSpacing: 3
     });
-    const nombres = { nito: (E.entrevistador && E.entrevistador.placa) || "NITO", vos: "VOS" };
+    const nombres = { nito: ((E.entrevistador && E.entrevistador.placa) || "NITO").replace("{pueblo}", (this.save || {}).pueblo || (this.pueblos && this.pueblos[this.pSel]) || "la localidad"), vos: "VOS" };
     const decir = (quien, texto, alTerminar) => {
       /* el alto sale del texto entero ya envuelto: el globo no crece letra a letra */
       cuerpo.setText(texto);
@@ -3358,6 +3358,16 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     if (frac > 0) this.add.rectangle(x - ancho, yb, Math.round(ancho * Math.min(1, frac)), 8, 0xffd84d, 1).setOrigin(0, 0);
     const cuenta = this.add.text(x, yb + 12, prox ? "faltan " + prox.falta + " para " + prox.nombre : "destrabaste todo lo de tu puesto", {
       fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2" }).setOrigin(1, 0);
+    /* 24/dic: la barrita pasaba de "faltan 3 para X" a "faltan 10 para Y" sin decir que X ya
+       era tuyo. La primera tabla después de cada destrabe lo dice, una vez */
+    const hechos = cfg.destrabes[this.save.puesto].filter(d => PU.progreso(this.save, cfg) >= d.umbral);
+    const vistos = this.save.destrabesVistos || (this.save.destrabesVistos = {});
+    if (hechos.length > (vistos[this.save.puesto] | 0)) {
+      vistos[this.save.puesto] = hechos.length;
+      this.guardar();
+      this.add.text(x, cuenta.getBounds().bottom + 4, "★ DESTRABASTE " + hechos[hechos.length - 1].nombre, {
+        fontFamily: window.PF.texto, fontSize: "13px", fontStyle: "bold", color: "#0a1f13", backgroundColor: "#ffd84d", padding: { x: 8, y: 3 } }).setOrigin(1, 0);
+    }
     if (this.pisoTactil) this.pisoTactil(t1);
     if (!t1.input) t1.setInteractive({ useHandCursor: true });
     t1.on("pointerdown", (p, xx, yy, ev) => {
@@ -3382,7 +3392,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     const cfgP = FIN ? FIN.cfgDeLaTemporada(this.save, (this.game.registry.get("balance") || {}).partido || {})
       : (this.game.registry.get("balance") || {}).partido || {};
     const vFin = FIN && T.terminada(t) ? FIN.veredicto(T, this.save, Ma.DIVISIONES.map(d => d.id), cfgP) : null;
-    if (vFin && FIN.ceremoniaDe(vFin) && this.save.ceremoniaVista !== this.save.temporadaN) {
+    if (vFin && (FIN.ceremoniaDe(vFin) || (this.game.registry.get("final") || {}).sin_copa) && this.save.ceremoniaVista !== this.save.temporadaN) {
       this.vistaCeremonia(vFin);
       return;
     }

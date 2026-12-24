@@ -107,7 +107,7 @@
     },
     "capitulos": {
       "primera_b": {
-        "rotulo": "CAPÍTULO 1 · LA LOCALIDAD",
+        "rotulo": "CAPÍTULO 1 · {pueblo}",
         "pose": "pelota_vieja",
         "cortes": [
           {
@@ -380,7 +380,7 @@
       "pose": "celebracion",
       "relator": "pichi",
       "dice": [
-        "¡CAMPE{ÓN|ONA} DEL MUNDO! ¡De la cancha de {pueblo} a la copa del mundo! ¡Se escucha hasta en la ruta 35!",
+        "¡CAMPE{ÓN|ONA} DEL MUNDO! ¡De la cancha de {pueblo} a la copa del mundo! ¡Se escucha hasta en la ruta!",
         "¡CAMPE{ÓN|ONA} DEL MUNDO! ¡Una carrera que arrancó en {pueblo} termina con la copa en alto!",
         "¡CAMPE{ÓN|ONA} DEL MUNDO! ¡Que lo sepa La Pampa entera: la copa tiene la tonada de {pueblo}!"
       ],
@@ -425,6 +425,44 @@
       "lista": "LA LEYENDA SIGUE",
       "sigue": "Otra temporada {div_en}, defendiendo el título."
     }
+  },
+  "_sin_copa": "24/dic, jugando la carrera entera: la temporada que termina en el medio (ni título ni descenso) pasaba de la última fecha a NUEVA TEMPORADA con un renglón de 13 px. Es el final más común de una temporada y no tenía cierre. Usa la misma puesta que las ceremonias (scenes/ceremonia_ui.js, tipo sin_copa). Va aparte de 'ceremonias' porque logic/final.js ceremoniaDe sigue devolviendo null para estas temporadas. dice_cerca es para quien terminó 2º o 3º. Las frases rotan por la cantidad de temporadas sin copa que ya lleva la carrera.",
+  "sin_copa": {
+    "rotulo": "FIN DE TEMPORADA",
+    "titular": "TERMINASTE {posicion}º",
+    "bajada": "seguís {div_en}",
+    "pose": "cansado",
+    "relator": "profe",
+    "dice": [
+      "Terminaste {posicion}º {div_en}. No alcanzó, y el año que viene se juega otra vez contra los mismos.",
+      "Se cierra {div} en el puesto {posicion}. Lo que entrenaste no se devuelve: arrancás la que viene con eso puesto.",
+      "Otra temporada {div_en}. Ya conocés cada cancha y cada viento; ahora hay que ganarles.",
+      "Terminamos en el puesto {posicion}. El lunes hay entrenamiento igual, y la pelota va a estar en el mismo lugar.",
+      "No se subió. Sube un solo equipo de diez, y para ser ese equipo hay que ganar los partidos grandes.",
+      "Puesto {posicion} {div_en}. Anotá contra quién se perdió: el fixture del año que viene trae a los mismos.",
+      "Se terminó {div} y seguimos acá. Descansá unos días, que la pretemporada arranca con viento.",
+      "La tabla dice {posicion}º. También hubo partidos que este equipo antes no ganaba, y esos se quedan."
+    ],
+    "dice_cerca": [
+      "Terminaste {posicion}º. Quedó a un partido, a una pelota. El año que viene esa pelota entra.",
+      "Puesto {posicion} {div_en}. Tan cerca no se queda nadie dos veces seguidas.",
+      "Se escapó por poco. Al equipo que salió primero lo tuvimos enfrente y ya sabemos cómo juega.",
+      "Peleamos {div} hasta la última fecha y terminamos en el puesto {posicion}. Con este equipo, el año que viene se sube."
+    ],
+    "tribuna": [
+      [{"quien": "tuli", "texto": "¿Y ahora qué hacemos hasta que arranque de nuevo?"}, {"quien": "nelda", "texto": "Lo de siempre. Venir a ver si pintaron la línea."}],
+      [{"quien": "nelda", "texto": "No subimos. Faltó ganar de visitante."}, {"quien": "tuli", "texto": "Y faltó que yo trajera la campera de la suerte."}],
+      [{"quien": "tuli", "texto": "El año que viene salimos primeros."}, {"quien": "nelda", "texto": "Eso dijiste el año pasado. Y el otro."}],
+      [{"quien": "nelda", "texto": "Sube un equipo solo, Tuli. Uno de diez."}, {"quien": "tuli", "texto": "Entonces ya nos toca. Sacá la cuenta."}],
+      [{"quien": "tuli", "texto": "Guardo el termo hasta la primera fecha."}, {"quien": "nelda", "texto": "Lavalo antes, Tuli."}],
+      [{"quien": "nelda", "texto": "Mirá la tabla. Ahí está todo lo que faltó."}, {"quien": "tuli", "texto": "Yo prefiero mirar el fixture nuevo."}],
+      [{"quien": "tuli", "texto": "¿Venís a la primera fecha, Nelda?"}, {"quien": "nelda", "texto": "¿Y adónde querés que vaya un domingo?"}],
+      [{"quien": "nelda", "texto": "Hubo partidos lindos. Pocos."}, {"quien": "tuli", "texto": "Con uno me alcanza para todo el verano."}]
+    ],
+    "lista": "LO QUE TE LLEVÁS",
+    "conservas": "Lo que entrenaste y lo que destrabaste se queda con vos.",
+    "sigue": "La tabla arranca de cero {div_en}, contra los mismos equipos. Sube el que termina primero.",
+    "sigue_mundial": "La tabla arranca de cero {div_en}, contra las mismas selecciones. La copa es para quien termina arriba."
   },
   "leyenda": {
     "rotulo": "LEYENDA",
