@@ -106,11 +106,11 @@ var ESPERADO = {
   var todos = [a, i, o, E.textoIntegrado("facebook", "otro")].map(function (t) { return [t.titulo, t.texto, t.pasos || "", t.nota].join(" "); }).join(" ");
   assert(!/\bpueblo|\blos jugadores|\bbienvenid|\btodos\b|\w+@s|\w[ao]\/[ao]/i.test(todos), "los textos del cartel sin masculino genérico, sin 'pueblo', sin barras ni arrobas");
   assert(/Se puede jugar igual/.test(a.nota), "y dice que se puede seguir igual");
-  var href = "https://juventudlapampa.github.io/pampa-star/phaser/index.html?ref=embed&v=2#x";
-  assert(E.linkLimpio(href) === "https://juventudlapampa.github.io/pampa-star/phaser/index.html?v=2", "el link limpio saca ref, embed y # (" + E.linkLimpio(href) + ")");
+  var href = "https://rodrigodraeger.github.io/pampa-star/phaser/index.html?ref=embed&v=2#x";
+  assert(E.linkLimpio(href) === "https://rodrigodraeger.github.io/pampa-star/phaser/index.html?v=2", "el link limpio saca ref, embed y # (" + E.linkLimpio(href) + ")");
   var it = E.linkIntentAndroid(href);
-  assert(it === "intent://juventudlapampa.github.io/pampa-star/phaser/index.html?v=2#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" +
-    encodeURIComponent("https://juventudlapampa.github.io/pampa-star/phaser/index.html?v=2") + ";end", "ABRIR EN CHROME: intent:// a la misma dirección, con Chrome y la dirección de respaldo (" + it + ")");
+  assert(it === "intent://rodrigodraeger.github.io/pampa-star/phaser/index.html?v=2#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" +
+    encodeURIComponent("https://rodrigodraeger.github.io/pampa-star/phaser/index.html?v=2") + ";end", "ABRIR EN CHROME: intent:// a la misma dirección, con Chrome y la dirección de respaldo (" + it + ")");
   assert(E.linkIntentAndroid("file:///c/x.html") === null, "sin http(s) no hay intent");
   /* revisión L07 · Sección 11: la función se llama por lo que hace, no por la marca */
   assert(typeof E.linkAbrirEnChrome === "undefined", "el link de Android se llama linkIntentAndroid (sin la marca en el nombre)");
@@ -162,7 +162,7 @@ function domCartel(op) {
   else win.localStorage = op.almacen || { setItem: function () { }, getItem: function () { return "1"; }, removeItem: function () { } };
   var copiado = [];
   var ctx = { window: win, document: { getElementById: function (id) { return els[id] || null; }, createRange: function () { return { selectNodeContents: function () { } }; } },
-    location: { href: op.href || "https://juventudlapampa.github.io/pampa-star/phaser/index.html?ref=compartir" },
+    location: { href: op.href || "https://rodrigodraeger.github.io/pampa-star/phaser/index.html?ref=compartir" },
     navigator: { userAgent: op.ua || "", clipboard: op.sinPortapapeles ? undefined : { writeText: function (t) { copiado.push(t); return Promise.resolve(); } } },
     Promise: Promise, String: String };
   vm.createContext(ctx);
@@ -175,7 +175,7 @@ pasos.push(async function () {
   var D = domCartel({ ua: UA.instagram_android });
   assert(D.els.integrado.hidden === false && D.IG.visible === true, "SÍNTOMA: abierto desde Instagram en Android, aparece el cartel");
   assert(D.els["ig-tit"].textContent === "Estás en el navegador de Instagram" && /abrilo en Chrome/.test(D.els["ig-txt"].textContent), "con el título y el texto del ítem");
-  assert(D.els["ig-abrir"].hidden === false && /^intent:\/\/juventudlapampa\.github\.io\/pampa-star\/phaser\/index\.html#Intent;scheme=https;package=com\.android\.chrome;/.test(D.els["ig-abrir"].href),
+  assert(D.els["ig-abrir"].hidden === false && /^intent:\/\/rodrigodraeger\.github\.io\/pampa-star\/phaser\/index\.html#Intent;scheme=https;package=com\.android\.chrome;/.test(D.els["ig-abrir"].href),
     "🌐 ABRIR EN CHROME con el intent:// a esta dirección, sin el ?ref (" + D.els["ig-abrir"].href + ")");
   assert(D.els["ig-abrir"].textContent === "ABRIR EN CHROME", "el botón dice ABRIR EN CHROME (el texto sale de la tabla de entorno.js, no del HTML)");
   /* pedido de Rodri del 22/oct: sin emojis en los textos del juego */
@@ -190,7 +190,7 @@ pasos.push(async function () {
   /* COPIAR EL LINK */
   D.els["ig-copiar"].emitir("click");
   await new Promise(function (r) { setTimeout(r, 0); });
-  assert(D.copiado[0] === "https://juventudlapampa.github.io/pampa-star/phaser/index.html" && D.els["ig-copiar"].textContent === "✓ LINK COPIADO", "COPIAR EL LINK copia la dirección limpia y lo dice");
+  assert(D.copiado[0] === "https://rodrigodraeger.github.io/pampa-star/phaser/index.html" && D.els["ig-copiar"].textContent === "✓ LINK COPIADO", "COPIAR EL LINK copia la dirección limpia y lo dice");
   /* SEGUIR ACÁ IGUAL */
   D.els["ig-seguir"].emitir("click");
   assert(D.els.integrado.hidden === true && D.sesion.pampa_integrado_seguir === "1", "▶ SEGUIR ACÁ IGUAL lo cierra y lo anota en la sesión");
@@ -202,7 +202,7 @@ pasos.push(async function () {
     "Facebook en iPhone: sin ABRIR EN CHROME, con los pasos del menú ···");
   var Dp = domCartel({ ua: UA.tiktok_ios, sinPortapapeles: true });
   Dp.els["ig-copiar"].emitir("click");
-  assert(Dp.els["ig-link"].hidden === false && Dp.els["ig-link"].textContent === "https://juventudlapampa.github.io/pampa-star/phaser/index.html" && /Safari/.test(Dp.els["ig-nota"].textContent),
+  assert(Dp.els["ig-link"].hidden === false && Dp.els["ig-link"].textContent === "https://rodrigodraeger.github.io/pampa-star/phaser/index.html" && /Safari/.test(Dp.els["ig-nota"].textContent),
     "sin portapapeles: el link a la vista, seleccionado, para copiarlo a mano y pegarlo en Safari");
   /* donde NO va */
   ["chrome_android", "samsung", "safari_ios", "firefox_android", "chrome_compu"].forEach(function (k) {

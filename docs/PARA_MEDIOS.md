@@ -8,7 +8,7 @@ carrera del potrero al Mundial, jugada por jugada.
 ## El link
 
 ```
-https://juventudlapampa.github.io/pampa-star/
+https://rodrigodraeger.github.io/pampa-star/
 ```
 
 Abre la portada del juego: qué es, cómo se juega y un botón grande **▶
@@ -17,14 +17,14 @@ juego (el logo sobre la ilustración del campo pampeano y "DEL POTRERO AL
 MUNDIAL"). La carrera queda guardada en el navegador de cada persona.
 
 Si hace falta el link que entra directo a jugar, sin la portada:
-`https://juventudlapampa.github.io/pampa-star/phaser/`.
+`https://rodrigodraeger.github.io/pampa-star/phaser/`.
 
 ## Para ponerlo adentro de una nota (iframe)
 
 Copiar y pegar este código donde vaya el juego:
 
 ```html
-<iframe src="https://juventudlapampa.github.io/pampa-star/phaser/embed.html"
+<iframe src="https://rodrigodraeger.github.io/pampa-star/phaser/embed.html"
   style="width:100%;aspect-ratio:16/9;border:0"
   allow="autoplay; fullscreen" title="PAMPA STAR" loading="lazy"></iframe>
 ```
@@ -69,6 +69,6 @@ El link del póster no lleva ningún dato: el juego no mide visitas.
 > Llegó PAMPA STAR, el juego de fútbol pampeano: armás tu pinta, elegís tu
 > localidad y hacés tu carrera del potrero al Mundial, jugada por jugada.
 > Gratis, en el celular o en la compu. Jugalo acá:
-> juventudlapampa.github.io/pampa-star/
+> rodrigodraeger.github.io/pampa-star/
 
 (Son 231 caracteres con el link.)

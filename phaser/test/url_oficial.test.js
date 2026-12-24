@@ -2,7 +2,7 @@
    PAMPA STAR · L08 — UN SOLO LINK OFICIAL: LA RAÍZ LLEVA AL JUEGO NUEVO
 
    Lo que estaba mal (medido en el sitio en vivo con curl y en el repo): la
-   raíz, juventudlapampa.github.io/pampa-star/, servía el CLÁSICO ("Liga de
+   raíz, rodrigodraeger.github.io/pampa-star/, servía el CLÁSICO ("Liga de
    la Llanura", una sola división, "Sigue: ascensos" en su pantalla final),
    con el partido nuevo detrás del flag partido_phaser, apagado. No había
    ningún link visible a phaser/: el link que se difundía abría la versión
@@ -115,7 +115,7 @@ function resolver(dir, ref) {
   /* el código para medios es el de PARA_MEDIOS */
   var para = leer("docs/PARA_MEDIOS.md");
   var ifr = (para.match(/<iframe src="([^"]+)"/) || [])[1];
-  assert(!!ifr && PORTADA.indexOf("&lt;iframe src=\"" + ifr + "\"") >= 0 && existe(ifr.replace("https://juventudlapampa.github.io/pampa-star/", "")),
+  assert(!!ifr && PORTADA.indexOf("&lt;iframe src=\"" + ifr + "\"") >= 0 && existe(ifr.replace("https://rodrigodraeger.github.io/pampa-star/", "")),
     "el código para medios de la portada es el de docs/PARA_MEDIOS.md y apunta a un archivo que existe (" + ifr + ")");
   console.log("[1] la portada: sin scripts, ▶ JUGAR a phaser/, sin link al clásico, instalar, medios y créditos; " + (peso / 1024).toFixed(0) + " KB con la ilustración, el logo y la tipografía");
 })();
@@ -236,7 +236,7 @@ function guardado(datos, bloqueado) {
   var gdd = leer("docs/PAMPA_STAR_GDD.md");
   var enVivo = (gdd.match(/\*\*En vivo:\*\*([^\n]*)/) || [])[1] || "";
   var estado = (gdd.match(/\*\*Estado:\*\*([^\n]*)/) || [])[1] || "";
-  assert(/juventudlapampa\.github\.io\/pampa-star\//.test(enVivo) && /phaser\//.test(enVivo) && !/\(clásico\)/.test(enVivo),
+  assert(/rodrigodraeger\.github\.io\/pampa-star\//.test(enVivo) && /phaser\//.test(enVivo) && !/\(clásico\)/.test(enVivo),
     "la cabecera del GDD dice que la raíz es la portada y el juego está en phaser/ (" + enVivo.trim() + ")");
   /* SOLO MODO CARRERA: el clásico ya no figura como un lugar para jugar */
   assert(!/clasico|modo retro/i.test(enVivo), "SÍNTOMA: la cabecera del GDD no ofrece el clásico como modo retro (" + enVivo.trim() + ")");
@@ -248,11 +248,11 @@ function guardado(datos, bloqueado) {
   assert(/~~La carrera \(temporada, vida, progresión\) sigue viviendo en el motor clásico[^~]*~~ \*\*Saldada:\*\* la carrera entera corre en el juego Phaser/.test(d164),
     "SÍNTOMA: el GDD 16.4 tacha \"la carrera sigue viviendo en el motor clásico\" y dice dónde vive hoy");
   var para = leer("docs/PARA_MEDIOS.md");
-  assert(/```\nhttps:\/\/juventudlapampa\.github\.io\/pampa-star\/\n```/.test(para.replace(/\r\n/g, "\n")), "PARA_MEDIOS: el link es la raíz");
+  assert(/```\nhttps:\/\/rodrigodraeger\.github\.io\/pampa-star\/\n```/.test(para.replace(/\r\n/g, "\n")), "PARA_MEDIOS: el link es la raíz");
   assert(!/Provisorio/.test(para), "PARA_MEDIOS: sin el recuadro de provisorio");
   assert(!/clasico|modo retro/i.test(para), "SÍNTOMA: PARA_MEDIOS no reparte el clásico (clasico/ ni \"modo retro\")");
   var readme = leer("README.md");
-  assert(/https:\/\/juventudlapampa\.github\.io\/pampa-star\//.test(readme) && !/github\.io\/pampa-star\/clasico/.test(readme) && !/modo retro/i.test(readme),
+  assert(/https:\/\/rodrigodraeger\.github\.io\/pampa-star\//.test(readme) && !/github\.io\/pampa-star\/clasico/.test(readme) && !/modo retro/i.test(readme),
     "el README da el link oficial y no reparte el clásico como un lugar para jugar");
   console.log("[6] el GDD (cabecera, 16.2 y 16.4), PARA_MEDIOS y el README: el link oficial es la raíz, y el clásico no se reparte");
 })();

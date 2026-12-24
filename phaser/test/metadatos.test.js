@@ -38,7 +38,7 @@ function leer(f) { return fs.readFileSync(path.join(RAIZ, f), "utf8"); }
 var ok = 0, mal = 0;
 function assert(c, m) { if (c) ok++; else { mal++; console.error("  ✗ " + m); } }
 
-var SITIO = "https://juventudlapampa.github.io/pampa-star/";
+var SITIO = "https://rodrigodraeger.github.io/pampa-star/";
 var TITULO = "PAMPA STAR · Del potrero al Mundial";
 
 /* ---------- la composición del ícono maskable ----------
@@ -120,7 +120,7 @@ function medidas(rel) {
   if (b[0] === 0xff && b[1] === 0xd8) return { tipo: "image/jpeg", w: 0, h: 0 };
   return { tipo: "?", w: 0, h: 0 };
 }
-/* "https://juventudlapampa.github.io/pampa-star/x/y.png" → "x/y.png" (o null) */
+/* "https://rodrigodraeger.github.io/pampa-star/x/y.png" → "x/y.png" (o null) */
 function delSitio(url) { return url && url.indexOf(SITIO) === 0 ? url.slice(SITIO.length) : null; }
 /* lo que no va en un texto para quien juega (lenguaje institucional): "pibe"
    y "piba", el masculino genérico de siempre, "pueblo" (son localidades), la
