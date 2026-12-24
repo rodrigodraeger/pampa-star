@@ -103,6 +103,11 @@
     var elegibles = evs.filter(function (e) { return aplicaCondicion(e, ctx); });
     if (!elegibles.length) return null;
     var frescos = elegibles.filter(function (e) { return vistos.indexOf(e.id) < 0; });
+    /* no_con: la helada y los cuarenta grados no caen con menos de una temporada corta
+       de por medio (salvo que sea lo único que queda en la bolsa) */
+    var recientes = vistos.slice(-9);
+    var sinChoque = frescos.filter(function (e) { return recientes.indexOf(e.no_con) < 0; });
+    if (sinChoque.length) frescos = sinChoque;
     var reinicia = false;
     if (!frescos.length) { frescos = elegibles; reinicia = true; }   // bolsa agotada: se da vuelta
     var r = rng(semilla || 1);

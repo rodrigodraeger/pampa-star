@@ -58,6 +58,7 @@
         } else items.push({ marca: "■", texto: Fi.poner(C.conservas, datos) });
         return items;
       }
+      if (tipo === "sin_copa") return [{ marca: "■", texto: Fi.poner(C.conservas, datos) }, { marca: "▶", texto: Fi.poner(C.sigue, datos) }];
       return [{ marca: "▶", texto: Fi.poner(C.sigue, datos) }];
     },
 
@@ -93,7 +94,10 @@
     vistaCeremonia: function (v) {
       var self = this, Fi = F();
       var fin = this.game.registry.get("final");
-      var tipo = Fi.ceremoniaDe(v), C = fin.ceremonias[tipo];
+      /* la temporada que termina en el medio tiene su cierre (final.json sin_copa) */
+      var tipo = Fi.ceremoniaDe(v) || "sin_copa", C = fin.ceremonias[tipo] || fin.sin_copa;
+      if (tipo === "sin_copa" && v.posicion <= 3) C = Object.assign({}, C, { dice: C.dice_cerca });
+      if (tipo === "sin_copa" && this.save.temporada.division === "mundial") C = Object.assign({}, C, { sigue: C.sigue_mundial });
       /* 5/nov, cuarta auditoría: el título del Regional cobra la promesa del
          capítulo de la prueba y el del Nacional no sube tu equipo al Mundial */
       var propia = tipo === "titulo" && fin.historia && fin.historia.ceremonia && fin.historia.ceremonia[this.save.temporada.division];
@@ -104,7 +108,7 @@
       if (cap && cap.pose) poses.push(cap.pose);
       var faltan = this.pedirArteDeCeremonia(poses);
       if (cap && !this.textures.exists("i_pueblo")) { this.load.image("i_pueblo", "../assets/ui/fondo_pueblo.webp"); faltan++; }
-      this.pedirMusica(tipo === "descenso" ? "derrota" : "hype");
+      this.pedirMusica(tipo === "descenso" ? "derrota" : tipo === "sin_copa" ? "espera" : "hype");
       var rellenar = this.vistaCeremoniaArmada(v, tipo, C);
       if (!faltan) return;
       this.load.once("complete", rellenar);
@@ -117,7 +121,7 @@
       var bal = this.game.registry.get("balance") || {};
       var ms = ((bal.final || {}).plano_ms) || 1500;
       var datos = this.datosDeCeremonia(v);
-      var festejo = tipo !== "descenso";
+      var festejo = tipo !== "descenso" && tipo !== "sin_copa";
       this.vaciarVista();
       /* atrás no cierra la temporada: vuelve a la tabla, que la cierra con NUEVA TEMPORADA */
       this._atrasVista = function () {
@@ -127,7 +131,9 @@
         self.scene.restart();
       };
       this.fondoDeEstilo("master.vistaCeremoniaArmada");
-      var vuelta = Fi.vueltaDeCeremonia(this.save, tipo);
+      var vuelta = tipo === "sin_copa"
+        ? (Array.isArray(this.save.historial) ? this.save.historial : []).filter(function (f) { return !Fi.ceremoniaDe(f); }).length
+        : Fi.vueltaDeCeremonia(this.save, tipo);
       var elegir = function (lista) { return lista && lista.length ? lista[vuelta % lista.length] : null; };
 
       /* fondo: la tribuna a lo ancho, la hinchada abajo y un velo para leer.
@@ -206,7 +212,7 @@
       /* CORTE 1 · el titular */
       cortes.push(function () {
         var t1 = self.add.text(W / 2, 74, Fi.poner(C.titular, datos).toUpperCase(), {
-          fontFamily: window.PF.display, fontSize: "34px", color: festejo ? ORO : "#f0b0a8",
+          fontFamily: window.PF.display, fontSize: "34px", color: festejo ? ORO : tipo === "sin_copa" ? CREMA : "#f0b0a8",
           stroke: OSCURO, strokeThickness: 6, align: "center"
         }).setOrigin(0.5);
         if (t1.width > W - 40) t1.setScale((W - 40) / t1.width);
