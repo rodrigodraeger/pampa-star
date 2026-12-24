@@ -11,7 +11,7 @@
     "¡GOL! ¡Goool de la figura de Winifreda!",
     "¡Se levantó el viento y se la llevó puesta!",
     "¡La clavó en el ángulo como si fuera un caldén!",
-    "¡Qué patada, papá! ¡Se escuchó hasta en la ruta 35!",
+    "¡Qué patada, papá! ¡Se escuchó hasta en la ruta!",
     "¡Dale, que acá se juega con el corazón!"
    ]
   },
@@ -41,8 +41,8 @@
    "_presentacion": "7/nov, quinta auditoría: la primera vez que da la previa en la carrera se presenta (logic/dialogo.js previaDeLaFecha). Sin palabras de previa_fecha.no_repetir.",
    "presentacion": "Mucho gusto, soy Delfina Roldán. La previa te la cuento yo una fecha sí y otra no, mano a mano con el Profe.",
    "previa": [
-    "Buenas tardes desde General Pico, con el mate recién cebado.",
-    "Hoy juega la promesa que se vino a probar a Santa Rosa.",
+    "Buenas tardes desde la cabina, con el mate recién cebado.",
+    "Hoy juega la promesa de la que habla toda la liga.",
     "La tribuna está a medio llenar y la localidad entera está escuchando.",
     "¿Se puede soñar? Acá en La Pampa soñamos con viento en contra."
    ],
@@ -103,7 +103,7 @@
   ],
   "gol": [
    "¡GOOOL! ¡GRITALO, {pueblo}!",
-   "¡Golazo, papá! ¡Se escuchó hasta en la ruta 35!",
+   "¡Golazo, papá! ¡Se escuchó hasta en la ruta!",
    "¡Adentro, adentro! ¡GOL de {jugador}!",
    "¡Explotó todo! ¡Gol nuestro!"
   ],
@@ -397,13 +397,13 @@
   ],
   "localidad": [
    "En {localidad} cierran el almacén temprano cuando juega {rival}.",
-   "La gente de {localidad} viene en camioneta y mira el partido apoyada en el alambrado.",
+   "La gente de {localidad} sigue al equipo en camioneta y mira el partido apoyada en el alambrado.",
    "En {localidad} el club es el bar, la pileta y la cancha. Hoy viajó toda la comisión.",
    "Desde {localidad} vienen con el bombo y la radio pegada a la oreja."
   ],
   "localidad_dicha": [
    "Allá cierran el almacén temprano cuando juega {rival}.",
-   "La gente de allá viene en camioneta y mira el partido apoyada en el alambrado.",
+   "La gente de allá sigue al equipo en camioneta y mira el partido apoyada en el alambrado.",
    "Allá el club es el bar, la pileta y la cancha. Hoy viajó toda la comisión.",
    "De allá vienen con el bombo y la radio pegada a la oreja."
   ],

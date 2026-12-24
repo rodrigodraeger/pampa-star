@@ -7,7 +7,7 @@ navegador del celular o de la compu. Está en camino a la versión 1.0.
 
 ## Jugar
 
-**https://juventudlapampa.github.io/pampa-star/**
+**https://rodrigodraeger.github.io/pampa-star/**
 
 Ese es el link oficial: abre la portada (qué es, cómo se juega y un botón
 grande ▶ JUGAR). El juego en sí vive en `phaser/`.

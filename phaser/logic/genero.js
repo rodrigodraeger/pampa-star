@@ -86,6 +86,11 @@
     [/\b(d)el arquero\b/g, "$1e la arquera"], [/\bDel arquero\b/g, "De la arquera"],
     [/\bal arquero\b/g, "a la arquera"], [/\bAl arquero\b/g, "A la arquera"],
     [/\bel arquero\b/g, "la arquera"], [/\bEl arquero\b/g, "La arquera"], [/\bEL ARQUERO\b/g, "LA ARQUERA"],
+    /* 24/dic, crítica jugando como jugadora: "AL PALO DEL ARQUERA", "el otro arquera", "Abrácenlo" */
+    [/\bDEL ARQUERO\b/g, "DE LA ARQUERA"], [/\bAL ARQUERO\b/g, "A LA ARQUERA"],
+    [/\bel otro arquero\b/g, "la otra arquera"], [/\b([Ee])se arquero\b/g, "$1sa arquera"], [/\b([Oo])tro arquero\b/g, "$1tra arquera"], [/\b([Nn])uestro arquero\b/g, "$1uestra arquera"], [/\b([Uu])n arquero\b/g, "$1na arquera"],
+    [/\bAbrácenlo\b/g, "Abrácenla"], [/\bquedó solo\b/g, "quedó sola"], [/\bMARCAR CON OTRO\b/g, "MARCAR CON OTRA"],
+    [/\bdescalzo de chico\b/g, "descalza de chica"], [/, papá(?=[!.,])/g, ", mamá"],
     [/\barquero(s?)\b/g, "arquera$1"], [/\bArquero(s?)\b/g, "Arquera$1"], [/\bARQUERO(S?)\b/g, "ARQUERA$1"],
     [/\b(el|un) (defensor|delantero|compañero|volante|goleador|tirador)\b/g, function (m, a, b) { return (a === "el" ? "la " : "una ") + FEMS[b]; }],
     [/\b(El|Un) (defensor|delantero|compañero|volante|goleador|tirador)\b/g, function (m, a, b) { return (a === "El" ? "La " : "Una ") + FEMS[b]; }],

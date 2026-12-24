@@ -164,7 +164,7 @@
    "posicion": "DEF",
    "posicion_motor": "DEF",
    "rasgo": "mate en el entretiempo",
-   "historia": "De Toay, empezó pateando en la calle de tierra. Mate en el entretiempo.",
+   "historia": "De Toay, empezó pateando en la canchita del barrio. Mate en el entretiempo.",
    "stats_auto": {
     "pase": 58,
     "tiro": 45,
@@ -184,7 +184,7 @@
    "posicion": "DEF",
    "posicion_motor": "DEF",
    "rasgo": "botines heredados",
-   "historia": "De General Pico, empezó pateando en la calle de tierra. Botines heredados.",
+   "historia": "De General Pico, empezó pateando contra el paredón del club. Botines heredados.",
    "stats_auto": {
     "pase": 48,
     "tiro": 42,
@@ -204,7 +204,7 @@
    "posicion": "MED",
    "posicion_motor": "VOL",
    "rasgo": "corre como liebre en el rastrojo",
-   "historia": "De Santa Rosa, empezó pateando en la calle de tierra. Corre como liebre en el rastrojo.",
+   "historia": "De Santa Rosa, empezó pateando entre los caldenes del fondo. Corre como liebre en el rastrojo.",
    "stats_auto": {
     "pase": 66,
     "tiro": 58,
@@ -224,7 +224,7 @@
    "posicion": "MED",
    "posicion_motor": "VOL",
    "rasgo": "zurda de ruta 35",
-   "historia": "De Victorica, empezó pateando en la calle de tierra. Zurda de ruta 35.",
+   "historia": "De Victorica, empezó pateando en el baldío de la esquina. Zurda de ruta 35.",
    "stats_auto": {
     "pase": 58,
     "tiro": 60,
@@ -244,7 +244,7 @@
    "posicion": "MED",
    "posicion_motor": "VOL",
    "rasgo": "cabezazo de molino",
-   "historia": "De Eduardo Castex, empezó pateando en la calle de tierra. Cabezazo de molino.",
+   "historia": "De Eduardo Castex, empezó pateando en la plaza, de noche. Cabezazo de molino.",
    "stats_auto": {
     "pase": 57,
     "tiro": 53,
@@ -264,7 +264,7 @@
    "posicion": "DEL",
    "posicion_motor": "ATA",
    "rasgo": "tiro libre con comba",
-   "historia": "De Realicó, empezó pateando en la calle de tierra. Tiro libre con comba.",
+   "historia": "De Realicó, empezó pateando en el playón municipal. Tiro libre con comba.",
    "stats_auto": {
     "pase": 60,
     "tiro": 59,
@@ -283,8 +283,8 @@
    "pueblo": "Intendente Alvear",
    "posicion": "DEL",
    "posicion_motor": "ATA",
-   "rasgo": "marca hasta el alambrado",
-   "historia": "De Intendente Alvear, empezó pateando en la calle de tierra. Marca hasta el alambrado.",
+   "rasgo": "encara hasta el alambrado",
+   "historia": "De Intendente Alvear, empezó pateando en el patio de la escuela. Encara hasta el alambrado.",
    "stats_auto": {
     "pase": 57,
     "tiro": 61,
@@ -303,8 +303,8 @@
    "pueblo": "Guatraché",
    "posicion": "ARQ",
    "posicion_motor": "ARQ",
-   "rasgo": "nunca se tira",
-   "historia": "De Guatraché, empezó pateando en la calle de tierra. Nunca se tira.",
+   "rasgo": "nunca se apura",
+   "historia": "De Guatraché, empezó pateando atrás del galpón del ferrocarril. Nunca se apura.",
    "stats_auto": {
     "pase": 51,
     "tiro": 42,
@@ -324,7 +324,7 @@
    "posicion": "DEF",
    "posicion_motor": "DEF",
    "rasgo": "jugaba descalzo de chico",
-   "historia": "De Macachín, empezó pateando en la calle de tierra. Jugaba descalzo de chico.",
+   "historia": "De Macachín, empezó pateando en el potrero de la estación. Jugaba descalzo de chico.",
    "stats_auto": {
     "pase": 56,
     "tiro": 38,
@@ -364,7 +364,7 @@
    "posicion": "MED",
    "posicion_motor": "VOL",
    "rasgo": "patea contra el viento",
-   "historia": "De Toay, empezó pateando en la calle de tierra. Patea contra el viento.",
+   "historia": "De Toay, empezó pateando en la canchita del barrio. Patea contra el viento.",
    "stats_auto": {
     "pase": 58,
     "tiro": 51,
@@ -384,7 +384,7 @@
    "posicion": "MED",
    "posicion_motor": "VOL",
    "rasgo": "mate en el entretiempo",
-   "historia": "De General Pico, empezó pateando en la calle de tierra. Mate en el entretiempo.",
+   "historia": "De General Pico, empezó pateando contra el paredón del club. Mate en el entretiempo.",
    "stats_auto": {
     "pase": 63,
     "tiro": 58,
@@ -404,7 +404,7 @@
    "posicion": "MED",
    "posicion_motor": "VOL",
    "rasgo": "botines heredados",
-   "historia": "De Santa Rosa, empezó pateando en la calle de tierra. Botines heredados.",
+   "historia": "De Santa Rosa, empezó pateando entre los caldenes del fondo. Botines heredados.",
    "stats_auto": {
     "pase": 66,
     "tiro": 51,
@@ -424,7 +424,7 @@
    "posicion": "DEL",
    "posicion_motor": "ATA",
    "rasgo": "corre como liebre en el rastrojo",
-   "historia": "De Victorica, empezó pateando en la calle de tierra. Corre como liebre en el rastrojo.",
+   "historia": "De Victorica, empezó pateando en el baldío de la esquina. Corre como liebre en el rastrojo.",
    "stats_auto": {
     "pase": 47,
     "tiro": 73,
@@ -444,7 +444,7 @@
    "posicion": "DEL",
    "posicion_motor": "ATA",
    "rasgo": "zurda de ruta 35",
-   "historia": "De Eduardo Castex, empezó pateando en la calle de tierra. Zurda de ruta 35.",
+   "historia": "De Eduardo Castex, empezó pateando en la plaza, de noche. Zurda de ruta 35.",
    "stats_auto": {
     "pase": 53,
     "tiro": 68,
@@ -463,8 +463,8 @@
    "pueblo": "Realicó",
    "posicion": "ARQ",
    "posicion_motor": "ARQ",
-   "rasgo": "cabezazo de molino",
-   "historia": "De Realicó, empezó pateando en la calle de tierra. Cabezazo de molino.",
+   "rasgo": "manos de tenaza",
+   "historia": "De Realicó, empezó pateando en el playón municipal. Manos de tenaza.",
    "stats_auto": {
     "pase": 43,
     "tiro": 37,
@@ -484,7 +484,7 @@
    "posicion": "DEF",
    "posicion_motor": "DEF",
    "rasgo": "tiro libre con comba",
-   "historia": "De Intendente Alvear, empezó pateando en la calle de tierra. Tiro libre con comba.",
+   "historia": "De Intendente Alvear, empezó pateando en el patio de la escuela. Tiro libre con comba.",
    "stats_auto": {
     "pase": 56,
     "tiro": 49,
@@ -504,7 +504,7 @@
    "posicion": "DEF",
    "posicion_motor": "DEF",
    "rasgo": "marca hasta el alambrado",
-   "historia": "De Guatraché, empezó pateando en la calle de tierra. Marca hasta el alambrado.",
+   "historia": "De Guatraché, empezó pateando atrás del galpón del ferrocarril. Marca hasta el alambrado.",
    "stats_auto": {
     "pase": 59,
     "tiro": 40,
@@ -524,7 +524,7 @@
    "posicion": "MED",
    "posicion_motor": "VOL",
    "rasgo": "nunca se tira",
-   "historia": "De Macachín, empezó pateando en la calle de tierra. Nunca se tira.",
+   "historia": "De Macachín, empezó pateando en el potrero de la estación. Nunca se tira.",
    "stats_auto": {
     "pase": 58,
     "tiro": 54,
@@ -564,7 +564,7 @@
    "posicion": "MED",
    "posicion_motor": "VOL",
    "rasgo": "grita goles al cielo pampeano",
-   "historia": "De Toay, empezó pateando en la calle de tierra. Grita goles al cielo pampeano.",
+   "historia": "De Toay, empezó pateando en la canchita del barrio. Grita goles al cielo pampeano.",
    "stats_auto": {
     "pase": 65,
     "tiro": 59,
@@ -584,7 +584,7 @@
    "posicion": "DEL",
    "posicion_motor": "ATA",
    "rasgo": "patea contra el viento",
-   "historia": "De General Pico, empezó pateando en la calle de tierra. Patea contra el viento.",
+   "historia": "De General Pico, empezó pateando en el playón municipal. Patea contra el viento.",
    "stats_auto": {
     "pase": 55,
     "tiro": 71,
@@ -604,7 +604,7 @@
    "posicion": "DEL",
    "posicion_motor": "ATA",
    "rasgo": "mate en el entretiempo",
-   "historia": "De Santa Rosa, empezó pateando en la calle de tierra. Mate en el entretiempo.",
+   "historia": "De Santa Rosa, empezó pateando en la canchita del barrio. Mate en el entretiempo.",
    "stats_auto": {
     "pase": 61,
     "tiro": 67,
@@ -624,7 +624,7 @@
    "posicion": "ARQ",
    "posicion_motor": "ARQ",
    "rasgo": "botines heredados",
-   "historia": "De Victorica, empezó pateando en la calle de tierra. Botines heredados.",
+   "historia": "De Victorica, empezó pateando en el baldío de la esquina. Botines heredados.",
    "stats_auto": {
     "pase": 45,
     "tiro": 44,
@@ -644,7 +644,7 @@
    "posicion": "DEF",
    "posicion_motor": "DEF",
    "rasgo": "corre como liebre en el rastrojo",
-   "historia": "De Eduardo Castex, empezó pateando en la calle de tierra. Corre como liebre en el rastrojo.",
+   "historia": "De Eduardo Castex, empezó pateando en la plaza, de noche. Corre como liebre en el rastrojo.",
    "stats_auto": {
     "pase": 57,
     "tiro": 44,
@@ -664,7 +664,7 @@
    "posicion": "DEF",
    "posicion_motor": "DEF",
    "rasgo": "zurda de ruta 35",
-   "historia": "De Realicó, empezó pateando en la calle de tierra. Zurda de ruta 35.",
+   "historia": "De Realicó, empezó pateando en el playón municipal. Zurda de ruta 35.",
    "stats_auto": {
     "pase": 56,
     "tiro": 45,
@@ -684,7 +684,7 @@
    "posicion": "MED",
    "posicion_motor": "VOL",
    "rasgo": "cabezazo de molino",
-   "historia": "De Intendente Alvear, empezó pateando en la calle de tierra. Cabezazo de molino.",
+   "historia": "De Intendente Alvear, empezó pateando en el patio de la escuela. Cabezazo de molino.",
    "stats_auto": {
     "pase": 63,
     "tiro": 51,
@@ -704,7 +704,7 @@
    "posicion": "MED",
    "posicion_motor": "VOL",
    "rasgo": "tiro libre con comba",
-   "historia": "De Guatraché, empezó pateando en la calle de tierra. Tiro libre con comba.",
+   "historia": "De Guatraché, empezó pateando atrás del galpón del ferrocarril. Tiro libre con comba.",
    "stats_auto": {
     "pase": 58,
     "tiro": 61,
@@ -724,7 +724,7 @@
    "posicion": "MED",
    "posicion_motor": "VOL",
    "rasgo": "marca hasta el alambrado",
-   "historia": "De Macachín, empezó pateando en la calle de tierra. Marca hasta el alambrado.",
+   "historia": "De Macachín, empezó pateando en el potrero de la estación. Marca hasta el alambrado.",
    "stats_auto": {
     "pase": 59,
     "tiro": 52,
@@ -764,7 +764,7 @@
    "posicion": "DEL",
    "posicion_motor": "ATA",
    "rasgo": "jugaba descalzo de chico",
-   "historia": "De Toay, empezó pateando en la calle de tierra. Jugaba descalzo de chico.",
+   "historia": "De Toay, empezó pateando en la canchita del barrio. Jugaba descalzo de chico.",
    "stats_auto": {
     "pase": 61,
     "tiro": 64,
@@ -784,7 +784,7 @@
    "posicion": "ARQ",
    "posicion_motor": "ARQ",
    "rasgo": "grita goles al cielo pampeano",
-   "historia": "De General Pico, empezó pateando en la calle de tierra. Grita goles al cielo pampeano.",
+   "historia": "De General Pico, empezó pateando contra el paredón del club. Grita goles al cielo pampeano.",
    "stats_auto": {
     "pase": 43,
     "tiro": 36,
@@ -804,7 +804,7 @@
    "posicion": "DEF",
    "posicion_motor": "DEF",
    "rasgo": "patea contra el viento",
-   "historia": "De Santa Rosa, empezó pateando en la calle de tierra. Patea contra el viento.",
+   "historia": "De Santa Rosa, empezó pateando entre los caldenes del fondo. Patea contra el viento.",
    "stats_auto": {
     "pase": 51,
     "tiro": 46,
@@ -824,7 +824,7 @@
    "posicion": "DEF",
    "posicion_motor": "DEF",
    "rasgo": "mate en el entretiempo",
-   "historia": "De Victorica, empezó pateando en la calle de tierra. Mate en el entretiempo.",
+   "historia": "De Victorica, empezó pateando en el baldío de la esquina. Mate en el entretiempo.",
    "stats_auto": {
     "pase": 51,
     "tiro": 41,
@@ -844,7 +844,7 @@
    "posicion": "MED",
    "posicion_motor": "VOL",
    "rasgo": "botines heredados",
-   "historia": "De Eduardo Castex, empezó pateando en la calle de tierra. Botines heredados.",
+   "historia": "De Eduardo Castex, empezó pateando en la plaza, de noche. Botines heredados.",
    "stats_auto": {
     "pase": 59,
     "tiro": 60,
@@ -864,7 +864,7 @@
    "posicion": "MED",
    "posicion_motor": "VOL",
    "rasgo": "corre como liebre en el rastrojo",
-   "historia": "De Realicó, empezó pateando en la calle de tierra. Corre como liebre en el rastrojo.",
+   "historia": "De Realicó, empezó pateando en el playón municipal. Corre como liebre en el rastrojo.",
    "stats_auto": {
     "pase": 69,
     "tiro": 54,
@@ -884,7 +884,7 @@
    "posicion": "MED",
    "posicion_motor": "VOL",
    "rasgo": "zurda de ruta 35",
-   "historia": "De Intendente Alvear, empezó pateando en la calle de tierra. Zurda de ruta 35.",
+   "historia": "De Intendente Alvear, empezó pateando en el patio de la escuela. Zurda de ruta 35.",
    "stats_auto": {
     "pase": 69,
     "tiro": 59,
@@ -904,7 +904,7 @@
    "posicion": "DEL",
    "posicion_motor": "ATA",
    "rasgo": "cabezazo de molino",
-   "historia": "De Guatraché, empezó pateando en la calle de tierra. Cabezazo de molino.",
+   "historia": "De Guatraché, empezó pateando atrás del galpón del ferrocarril. Cabezazo de molino.",
    "stats_auto": {
     "pase": 54,
     "tiro": 73,
@@ -924,7 +924,7 @@
    "posicion": "DEL",
    "posicion_motor": "ATA",
    "rasgo": "tiro libre con comba",
-   "historia": "De Macachín, empezó pateando en la calle de tierra. Tiro libre con comba.",
+   "historia": "De Macachín, empezó pateando en el potrero de la estación. Tiro libre con comba.",
    "stats_auto": {
     "pase": 47,
     "tiro": 73,
@@ -943,8 +943,8 @@
    "pueblo": "Winifreda",
    "posicion": "ARQ",
    "posicion_motor": "ARQ",
-   "rasgo": "marca hasta el alambrado",
-   "historia": "De Winifreda, empezó pateando en la calle de tierra. Marca hasta el alambrado.",
+   "rasgo": "grita desde el arco",
+   "historia": "De Winifreda, empezó pateando en la calle de tierra. Grita desde el arco.",
    "stats_auto": {
     "pase": 56,
     "tiro": 30,
@@ -964,7 +964,7 @@
    "posicion": "DEF",
    "posicion_motor": "DEF",
    "rasgo": "nunca se tira",
-   "historia": "De Toay, empezó pateando en la calle de tierra. Nunca se tira.",
+   "historia": "De Toay, empezó pateando en la canchita del barrio. Nunca se tira.",
    "stats_auto": {
     "pase": 50,
     "tiro": 43,
@@ -984,7 +984,7 @@
    "posicion": "DEF",
    "posicion_motor": "DEF",
    "rasgo": "jugaba descalzo de chico",
-   "historia": "De General Pico, empezó pateando en la calle de tierra. Jugaba descalzo de chico.",
+   "historia": "De General Pico, empezó pateando contra el paredón del club. Jugaba descalzo de chico.",
    "stats_auto": {
     "pase": 51,
     "tiro": 40,
@@ -1004,7 +1004,7 @@
    "posicion": "MED",
    "posicion_motor": "VOL",
    "rasgo": "grita goles al cielo pampeano",
-   "historia": "De Santa Rosa, empezó pateando en la calle de tierra. Grita goles al cielo pampeano.",
+   "historia": "De Santa Rosa, empezó pateando entre los caldenes del fondo. Grita goles al cielo pampeano.",
    "stats_auto": {
     "pase": 69,
     "tiro": 49,
@@ -1024,7 +1024,7 @@
    "posicion": "MED",
    "posicion_motor": "VOL",
    "rasgo": "patea contra el viento",
-   "historia": "De Victorica, empezó pateando en la calle de tierra. Patea contra el viento.",
+   "historia": "De Victorica, empezó pateando en el baldío de la esquina. Patea contra el viento.",
    "stats_auto": {
     "pase": 56,
     "tiro": 52,
@@ -1044,7 +1044,7 @@
    "posicion": "MED",
    "posicion_motor": "VOL",
    "rasgo": "mate en el entretiempo",
-   "historia": "De Eduardo Castex, empezó pateando en la calle de tierra. Mate en el entretiempo.",
+   "historia": "De Eduardo Castex, empezó pateando en la plaza, de noche. Mate en el entretiempo.",
    "stats_auto": {
     "pase": 60,
     "tiro": 57,
@@ -1064,7 +1064,7 @@
    "posicion": "DEL",
    "posicion_motor": "ATA",
    "rasgo": "botines heredados",
-   "historia": "De Realicó, empezó pateando en la calle de tierra. Botines heredados.",
+   "historia": "De Realicó, empezó pateando en el playón municipal. Botines heredados.",
    "stats_auto": {
     "pase": 56,
     "tiro": 71,
@@ -1084,7 +1084,7 @@
    "posicion": "DEL",
    "posicion_motor": "ATA",
    "rasgo": "corre como liebre en el rastrojo",
-   "historia": "De Intendente Alvear, empezó pateando en la calle de tierra. Corre como liebre en el rastrojo.",
+   "historia": "De Intendente Alvear, empezó pateando en el patio de la escuela. Corre como liebre en el rastrojo.",
    "stats_auto": {
     "pase": 53,
     "tiro": 67,
@@ -1104,7 +1104,7 @@
    "posicion": "ARQ",
    "posicion_motor": "ARQ",
    "rasgo": "zurda de ruta 35",
-   "historia": "De Guatraché, empezó pateando en la calle de tierra. Zurda de ruta 35.",
+   "historia": "De Guatraché, empezó pateando atrás del galpón del ferrocarril. Zurda de ruta 35.",
    "stats_auto": {
     "pase": 51,
     "tiro": 30,
@@ -1124,7 +1124,7 @@
    "posicion": "DEF",
    "posicion_motor": "DEF",
    "rasgo": "cabezazo de molino",
-   "historia": "De Macachín, empezó pateando en la calle de tierra. Cabezazo de molino.",
+   "historia": "De Macachín, empezó pateando en el potrero de la estación. Cabezazo de molino.",
    "stats_auto": {
     "pase": 54,
     "tiro": 41,

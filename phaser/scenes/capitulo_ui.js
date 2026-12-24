@@ -111,7 +111,7 @@
             wordWrap: { width: 280 }, backgroundColor: "#0a1f13e6", padding: { x: 8, y: 5 } }).setOrigin(0.5, 1);
         }
       }
-      this.add.text(24, 52, cap.rotulo, { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(2), color: ORO }).setOrigin(0, 0);
+      this.add.text(24, 52, cap.rotulo.replace("{pueblo}", String(this.save.pueblo || "la localidad").toUpperCase()), { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(2), color: ORO }).setOrigin(0, 0);
       var colTexto = Math.round(W * 0.56);
       var cuerpo = this.add.text(24, 128, "", { fontFamily: window.PF[EP.cuerpo_con], fontSize: EP.cuerpo_px + "px", color: CREMA, wordWrap: { width: colTexto }, lineSpacing: 10 }).setOrigin(0, 0);
       var etapa = "cortes", seguir = [];
