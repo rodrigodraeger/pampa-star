@@ -93,6 +93,7 @@
    "n": "Defensor barriéndose",
    "kit": "rival",
    "_kit": "V10: dibujada con la camiseta del RIVAL (naranja a rayas). Cuando la usa un jugador tuyo, logic/vestir.js la viste con NUESTRA camiseta en tiempo de ejecución (celeste lisa: sin rayas, que son la marca del rival). El archivo no se toca.",
+   "numero_jugadora": {"caja": [0.2222, 0.3016, 0.3489, 0.4772], "sin_tocar": [0.2222, 0.3016], "_25dic": "El 4 de la variante de jugadora está más abajo: medido sobre su dibujo."},
    "numero": {
     "caja": [0.2022, 0.2548, 0.3378, 0.4392],
     "sin_tocar": [0.2022, 0.2548],

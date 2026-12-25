@@ -1199,9 +1199,11 @@
       if (j && j.esVos && j.look && window.PampaAvatar) look = window.PampaAvatar.validarLook(j.look);
       var CM = this.game.registry.get("caras");
       var destino = V.destinoDelLook(look, CM && CM.camisetas);
-      var key = V.claveVestida(id, destino);
+      /* 25/dic: el dibujo que se viste es el que eligió poseKey; con el id
+         pelado, en el fútbol femenino la que quitaba era un varón */
+      var idD = src.slice(5), key = V.claveVestida(idD, destino);
       if (this.textures.exists(key)) return key;
-      return (window.PampaVestidas && window.PampaVestidas.vestirYa(this.game, id, destino)) || src;
+      return (window.PampaVestidas && window.PampaVestidas.vestirYa(this.game, idD, destino)) || src;
     },
     /* L08c · el partido las vuelve a pedir por si se entró sin pasar por la
        tabla del Master, pero SOLO al hilo aparte (hilo: false): en el
@@ -1213,7 +1215,11 @@
       var vos = this.st && this.st.mios && this.st.mios.filter(function (x) { return x.esVos; })[0];
       var look = vos && vos.look && window.PampaAvatar ? window.PampaAvatar.validarLook(vos.look) : null;
       var CM = this.game.registry.get("caras");
-      var pares = V.paresAVestir(this.game.registry.get("poses"), [V.DEF.destino, V.destinoDelLook(look, CM && CM.camisetas)]);
+      var self = this;
+      var pares = V.paresAVestir(this.game.registry.get("poses"), [V.DEF.destino, V.destinoDelLook(look, CM && CM.camisetas)]).map(function (p) {
+        var k = self.poseKey(p.id), idD = k ? k.slice(5) : p.id;
+        return { id: idD, destino: p.destino, clave: V.claveVestida(idD, p.destino) };
+      });
       return PV.preparar(this.game, pares, { hilo: false });
     },
     /* una textura del panel, pintada una vez y anotada en el registro para

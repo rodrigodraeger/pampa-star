@@ -3692,6 +3692,8 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     const V = window.PampaVestir, PV = window.PampaVestidas;
     if (!V || !V.paresAVestir || !PV) return 0;
     this._vestidasPedidas = true;
+    /* las de jugadora las baja el partido, que las pide al hilo aparte */
+    if (window.PampaGenero && window.PampaGenero.esFemenino(this.game.registry.get("genero"))) return 0;
     const man = this.game.registry.get("poses");
     const pares = V.paresAVestir(man, [V.DEF.destino, this.colorDeTuCamiseta()])
       .filter((p) => !this.textures.exists(p.clave));
