@@ -139,7 +139,7 @@
   {
    "id": 1,
    "nombre": "Thiago", "nombre_jugadora": "Abril",
-   "apodo": "El Bagual de Winifreda",
+   "apodo": "Candado",
    "pueblo": "Winifreda",
    "posicion": "ARQ",
    "posicion_motor": "ARQ",
@@ -159,7 +159,7 @@
   {
    "id": 2,
    "nombre": "Lautaro", "nombre_jugadora": "Lara",
-   "apodo": "El Caldén de Toay",
+   "apodo": "Quebracho",
    "pueblo": "Toay",
    "posicion": "DEF",
    "posicion_motor": "DEF",
@@ -179,7 +179,7 @@
   {
    "id": 3,
    "nombre": "Benja", "nombre_jugadora": "Brisa",
-   "apodo": "El Viento de General Pico",
+   "apodo": "Yunque",
    "pueblo": "General Pico",
    "posicion": "DEF",
    "posicion_motor": "DEF",
@@ -199,7 +199,7 @@
   {
    "id": 4,
    "nombre": "Facu", "nombre_jugadora": "Flor",
-   "apodo": "El Médano de Santa Rosa",
+   "apodo": "Liebre",
    "pueblo": "Santa Rosa",
    "posicion": "MED",
    "posicion_motor": "VOL",
@@ -219,12 +219,12 @@
   {
    "id": 5,
    "nombre": "Nico", "nombre_jugadora": "Nati",
-   "apodo": "Ruta de Victorica",
+   "apodo": "Catapulta",
    "pueblo": "Victorica",
    "posicion": "MED",
    "posicion_motor": "VOL",
-   "rasgo": "zurda de ruta 35",
-   "historia": "De Victorica, empezó pateando en el baldío de la esquina. Zurda de ruta 35.",
+   "rasgo": "zurda que le pega de lejos",
+   "historia": "De Victorica, empezó pateando en el baldío de la esquina. Zurda que le pega de lejos.",
    "stats_auto": {
     "pase": 58,
     "tiro": 60,
@@ -239,7 +239,7 @@
   {
    "id": 6,
    "nombre": "Santi", "nombre_jugadora": "Sofi",
-   "apodo": "Pampa de Eduardo Castex",
+   "apodo": "Molino",
    "pueblo": "Eduardo Castex",
    "posicion": "MED",
    "posicion_motor": "VOL",
@@ -259,7 +259,7 @@
   {
    "id": 7,
    "nombre": "Mateo", "nombre_jugadora": "Martu",
-   "apodo": "El Trigal de Realicó",
+   "apodo": "Comba",
    "pueblo": "Realicó",
    "posicion": "DEL",
    "posicion_motor": "ATA",
@@ -279,7 +279,7 @@
   {
    "id": 8,
    "nombre": "Juan", "nombre_jugadora": "Juli",
-   "apodo": "Mate de Intendente Alvear",
+   "apodo": "Flecha",
    "pueblo": "Intendente Alvear",
    "posicion": "DEL",
    "posicion_motor": "ATA",
@@ -299,7 +299,7 @@
   {
    "id": 9,
    "nombre": "Tomi", "nombre_jugadora": "Tami",
-   "apodo": "El Tala de Guatraché",
+   "apodo": "Siesta",
    "pueblo": "Guatraché",
    "posicion": "ARQ",
    "posicion_motor": "ARQ",
@@ -319,7 +319,7 @@
   {
    "id": 10,
    "nombre": "Mati", "nombre_jugadora": "Mica",
-   "apodo": "Cacique de Macachín",
+   "apodo": "Mojón",
    "pueblo": "Macachín",
    "posicion": "DEF",
    "posicion_motor": "DEF",
@@ -339,12 +339,12 @@
   {
    "id": 11,
    "nombre": "Bruno", "nombre_jugadora": "Brenda",
-   "apodo": "El Bagual de Winifreda",
+   "apodo": "Campana",
    "pueblo": "Winifreda",
    "posicion": "DEF",
    "posicion_motor": "DEF",
-   "rasgo": "grita goles al cielo pampeano",
-   "historia": "De Winifreda, empezó pateando en la calle de tierra. Grita goles al cielo pampeano.",
+   "rasgo": "grita los goles mirando al cielo",
+   "historia": "De Winifreda, empezó pateando en la calle de tierra. Grita los goles mirando al cielo.",
    "stats_auto": {
     "pase": 59,
     "tiro": 39,
@@ -359,7 +359,7 @@
   {
    "id": 12,
    "nombre": "Axel", "nombre_jugadora": "Aixa",
-   "apodo": "El Caldén de Toay",
+   "apodo": "Cometa",
    "pueblo": "Toay",
    "posicion": "MED",
    "posicion_motor": "VOL",
@@ -379,7 +379,7 @@
   {
    "id": 13,
    "nombre": "Dylan", "nombre_jugadora": "Delfi",
-   "apodo": "El Viento de General Pico",
+   "apodo": "Galleta",
    "pueblo": "General Pico",
    "posicion": "MED",
    "posicion_motor": "VOL",
@@ -399,7 +399,7 @@
   {
    "id": 14,
    "nombre": "Ian", "nombre_jugadora": "Iara",
-   "apodo": "El Médano de Santa Rosa",
+   "apodo": "Cordones",
    "pueblo": "Santa Rosa",
    "posicion": "MED",
    "posicion_motor": "VOL",
@@ -419,7 +419,7 @@
   {
    "id": 15,
    "nombre": "Valen", "nombre_jugadora": "Vale",
-   "apodo": "Ruta de Victorica",
+   "apodo": "Perdiz",
    "pueblo": "Victorica",
    "posicion": "DEL",
    "posicion_motor": "ATA",
@@ -439,7 +439,7 @@
   {
    "id": 16,
    "nombre": "Ramiro", "nombre_jugadora": "Rocío",
-   "apodo": "Pampa de Eduardo Castex",
+   "apodo": "Banquina",
    "pueblo": "Eduardo Castex",
    "posicion": "DEL",
    "posicion_motor": "ATA",
@@ -459,7 +459,7 @@
   {
    "id": 17,
    "nombre": "Franco", "nombre_jugadora": "Fran",
-   "apodo": "El Trigal de Realicó",
+   "apodo": "Tenaza",
    "pueblo": "Realicó",
    "posicion": "ARQ",
    "posicion_motor": "ARQ",
@@ -479,7 +479,7 @@
   {
    "id": 18,
    "nombre": "Eze", "nombre_jugadora": "Euge",
-   "apodo": "Mate de Intendente Alvear",
+   "apodo": "Boleadora",
    "pueblo": "Intendente Alvear",
    "posicion": "DEF",
    "posicion_motor": "DEF",
@@ -499,7 +499,7 @@
   {
    "id": 19,
    "nombre": "Lucho", "nombre_jugadora": "Luli",
-   "apodo": "El Tala de Guatraché",
+   "apodo": "Varilla",
    "pueblo": "Guatraché",
    "posicion": "DEF",
    "posicion_motor": "DEF",
@@ -519,7 +519,7 @@
   {
    "id": 20,
    "nombre": "Pablo", "nombre_jugadora": "Pau",
-   "apodo": "Cacique de Macachín",
+   "apodo": "Roble",
    "pueblo": "Macachín",
    "posicion": "MED",
    "posicion_motor": "VOL",
@@ -539,7 +539,7 @@
   {
    "id": 21,
    "nombre": "Agus", "nombre_jugadora": "Agus",
-   "apodo": "El Bagual de Winifreda",
+   "apodo": "Roseta",
    "pueblo": "Winifreda",
    "posicion": "MED",
    "posicion_motor": "VOL",
@@ -559,12 +559,12 @@
   {
    "id": 22,
    "nombre": "Gonza", "nombre_jugadora": "Guada",
-   "apodo": "El Caldén de Toay",
+   "apodo": "Chicharra",
    "pueblo": "Toay",
    "posicion": "MED",
    "posicion_motor": "VOL",
-   "rasgo": "grita goles al cielo pampeano",
-   "historia": "De Toay, empezó pateando en la canchita del barrio. Grita goles al cielo pampeano.",
+   "rasgo": "grita los goles mirando al cielo",
+   "historia": "De Toay, empezó pateando en la canchita del barrio. Grita los goles mirando al cielo.",
    "stats_auto": {
     "pase": 65,
     "tiro": 59,
@@ -579,7 +579,7 @@
   {
    "id": 23,
    "nombre": "Maxi", "nombre_jugadora": "Mili",
-   "apodo": "El Viento de General Pico",
+   "apodo": "Torbellino",
    "pueblo": "General Pico",
    "posicion": "DEL",
    "posicion_motor": "ATA",
@@ -599,7 +599,7 @@
   {
    "id": 24,
    "nombre": "Lucas", "nombre_jugadora": "Luchi",
-   "apodo": "El Médano de Santa Rosa",
+   "apodo": "Torta Frita",
    "pueblo": "Santa Rosa",
    "posicion": "DEL",
    "posicion_motor": "ATA",
@@ -619,7 +619,7 @@
   {
    "id": 25,
    "nombre": "Alan", "nombre_jugadora": "Alma",
-   "apodo": "Ruta de Victorica",
+   "apodo": "Cerrojo",
    "pueblo": "Victorica",
    "posicion": "ARQ",
    "posicion_motor": "ARQ",
@@ -639,7 +639,7 @@
   {
    "id": 26,
    "nombre": "Brian", "nombre_jugadora": "Bianca",
-   "apodo": "Pampa de Eduardo Castex",
+   "apodo": "Ñandú",
    "pueblo": "Eduardo Castex",
    "posicion": "DEF",
    "posicion_motor": "DEF",
@@ -659,7 +659,7 @@
   {
    "id": 27,
    "nombre": "Kevin", "nombre_jugadora": "Kiara",
-   "apodo": "El Trigal de Realicó",
+   "apodo": "Acoplado",
    "pueblo": "Realicó",
    "posicion": "DEF",
    "posicion_motor": "DEF",
@@ -679,7 +679,7 @@
   {
    "id": 28,
    "nombre": "Joel", "nombre_jugadora": "Jaz",
-   "apodo": "Mate de Intendente Alvear",
+   "apodo": "Aspa",
    "pueblo": "Intendente Alvear",
    "posicion": "MED",
    "posicion_motor": "VOL",
@@ -699,7 +699,7 @@
   {
    "id": 29,
    "nombre": "Damián", "nombre_jugadora": "Dani",
-   "apodo": "El Tala de Guatraché",
+   "apodo": "Compás",
    "pueblo": "Guatraché",
    "posicion": "MED",
    "posicion_motor": "VOL",
@@ -719,7 +719,7 @@
   {
    "id": 30,
    "nombre": "Emi", "nombre_jugadora": "Eli",
-   "apodo": "Cacique de Macachín",
+   "apodo": "Abrojo",
    "pueblo": "Macachín",
    "posicion": "MED",
    "posicion_motor": "VOL",
@@ -739,7 +739,7 @@
   {
    "id": 31,
    "nombre": "Rodrigo", "nombre_jugadora": "Rochi",
-   "apodo": "El Bagual de Winifreda",
+   "apodo": "Espinillo",
    "pueblo": "Winifreda",
    "posicion": "DEL",
    "posicion_motor": "ATA",
@@ -759,7 +759,7 @@
   {
    "id": 32,
    "nombre": "Julián", "nombre_jugadora": "Juana",
-   "apodo": "El Caldén de Toay",
+   "apodo": "Talón",
    "pueblo": "Toay",
    "posicion": "DEL",
    "posicion_motor": "ATA",
@@ -779,12 +779,12 @@
   {
    "id": 33,
    "nombre": "Nahuel", "nombre_jugadora": "Nahir",
-   "apodo": "El Viento de General Pico",
+   "apodo": "Guante",
    "pueblo": "General Pico",
    "posicion": "ARQ",
    "posicion_motor": "ARQ",
-   "rasgo": "grita goles al cielo pampeano",
-   "historia": "De General Pico, empezó pateando contra el paredón del club. Grita goles al cielo pampeano.",
+   "rasgo": "grita los goles mirando al cielo",
+   "historia": "De General Pico, empezó pateando contra el paredón del club. Grita los goles mirando al cielo.",
    "stats_auto": {
     "pase": 43,
     "tiro": 36,
@@ -799,7 +799,7 @@
   {
    "id": 34,
    "nombre": "Tobías", "nombre_jugadora": "Tati",
-   "apodo": "El Médano de Santa Rosa",
+   "apodo": "Ancla",
    "pueblo": "Santa Rosa",
    "posicion": "DEF",
    "posicion_motor": "DEF",
@@ -819,7 +819,7 @@
   {
    "id": 35,
    "nombre": "Uriel", "nombre_jugadora": "Uma",
-   "apodo": "Ruta de Victorica",
+   "apodo": "Brasa",
    "pueblo": "Victorica",
    "posicion": "DEF",
    "posicion_motor": "DEF",
@@ -839,7 +839,7 @@
   {
    "id": 36,
    "nombre": "Santino", "nombre_jugadora": "Sabri",
-   "apodo": "Pampa de Eduardo Castex",
+   "apodo": "Tapones",
    "pueblo": "Eduardo Castex",
    "posicion": "MED",
    "posicion_motor": "VOL",
@@ -859,7 +859,7 @@
   {
    "id": 37,
    "nombre": "Bauti", "nombre_jugadora": "Bel",
-   "apodo": "El Trigal de Realicó",
+   "apodo": "Chasqui",
    "pueblo": "Realicó",
    "posicion": "MED",
    "posicion_motor": "VOL",
@@ -879,12 +879,12 @@
   {
    "id": 38,
    "nombre": "Ciro", "nombre_jugadora": "Cami",
-   "apodo": "Mate de Intendente Alvear",
+   "apodo": "Gomera",
    "pueblo": "Intendente Alvear",
    "posicion": "MED",
    "posicion_motor": "VOL",
-   "rasgo": "zurda de ruta 35",
-   "historia": "De Intendente Alvear, empezó pateando en el patio de la escuela. Zurda de ruta 35.",
+   "rasgo": "zurda que le pega de lejos",
+   "historia": "De Intendente Alvear, empezó pateando en el patio de la escuela. Zurda que le pega de lejos.",
    "stats_auto": {
     "pase": 69,
     "tiro": 59,
@@ -899,7 +899,7 @@
   {
    "id": 39,
    "nombre": "Tiziano", "nombre_jugadora": "Tiziana",
-   "apodo": "El Tala de Guatraché",
+   "apodo": "Torre",
    "pueblo": "Guatraché",
    "posicion": "DEL",
    "posicion_motor": "ATA",
@@ -919,7 +919,7 @@
   {
    "id": 40,
    "nombre": "Benicio", "nombre_jugadora": "Bárbara",
-   "apodo": "Cacique de Macachín",
+   "apodo": "Herradura",
    "pueblo": "Macachín",
    "posicion": "DEL",
    "posicion_motor": "ATA",
@@ -939,7 +939,7 @@
   {
    "id": 41,
    "nombre": "Mirko", "nombre_jugadora": "Mora",
-   "apodo": "El Bagual de Winifreda",
+   "apodo": "Megáfono",
    "pueblo": "Winifreda",
    "posicion": "ARQ",
    "posicion_motor": "ARQ",
@@ -959,7 +959,7 @@
   {
    "id": 42,
    "nombre": "Thiago A.", "nombre_jugadora": "Abril A.",
-   "apodo": "El Caldén de Toay",
+   "apodo": "Adobe",
    "pueblo": "Toay",
    "posicion": "DEF",
    "posicion_motor": "DEF",
@@ -979,7 +979,7 @@
   {
    "id": 43,
    "nombre": "Lautaro G.", "nombre_jugadora": "Lara G.",
-   "apodo": "El Viento de General Pico",
+   "apodo": "Baldío",
    "pueblo": "General Pico",
    "posicion": "DEF",
    "posicion_motor": "DEF",
@@ -999,12 +999,12 @@
   {
    "id": 44,
    "nombre": "Facundo R.", "nombre_jugadora": "Florencia R.",
-   "apodo": "El Médano de Santa Rosa",
+   "apodo": "Bocina",
    "pueblo": "Santa Rosa",
    "posicion": "MED",
    "posicion_motor": "VOL",
-   "rasgo": "grita goles al cielo pampeano",
-   "historia": "De Santa Rosa, empezó pateando entre los caldenes del fondo. Grita goles al cielo pampeano.",
+   "rasgo": "grita los goles mirando al cielo",
+   "historia": "De Santa Rosa, empezó pateando entre los caldenes del fondo. Grita los goles mirando al cielo.",
    "stats_auto": {
     "pase": 69,
     "tiro": 49,
@@ -1019,7 +1019,7 @@
   {
    "id": 45,
    "nombre": "Nicolás P.", "nombre_jugadora": "Natalia P.",
-   "apodo": "Ruta de Victorica",
+   "apodo": "Tormenta",
    "pueblo": "Victorica",
    "posicion": "MED",
    "posicion_motor": "VOL",
@@ -1039,7 +1039,7 @@
   {
    "id": 46,
    "nombre": "Santiago V.", "nombre_jugadora": "Sofía V.",
-   "apodo": "Pampa de Eduardo Castex",
+   "apodo": "Bombilla",
    "pueblo": "Eduardo Castex",
    "posicion": "MED",
    "posicion_motor": "VOL",
@@ -1059,7 +1059,7 @@
   {
    "id": 47,
    "nombre": "Mateo S.", "nombre_jugadora": "Martina S.",
-   "apodo": "El Trigal de Realicó",
+   "apodo": "Suela",
    "pueblo": "Realicó",
    "posicion": "DEL",
    "posicion_motor": "ATA",
@@ -1079,7 +1079,7 @@
   {
    "id": 48,
    "nombre": "Juan Cruz", "nombre_jugadora": "Julieta C.",
-   "apodo": "Mate de Intendente Alvear",
+   "apodo": "Centella",
    "pueblo": "Intendente Alvear",
    "posicion": "DEL",
    "posicion_motor": "ATA",
@@ -1099,12 +1099,12 @@
   {
    "id": 49,
    "nombre": "Tomás F.", "nombre_jugadora": "Tamara F.",
-   "apodo": "El Tala de Guatraché",
+   "apodo": "Voleo",
    "pueblo": "Guatraché",
    "posicion": "ARQ",
    "posicion_motor": "ARQ",
-   "rasgo": "zurda de ruta 35",
-   "historia": "De Guatraché, empezó pateando atrás del galpón del ferrocarril. Zurda de ruta 35.",
+   "rasgo": "zurda que le pega de lejos",
+   "historia": "De Guatraché, empezó pateando atrás del galpón del ferrocarril. Zurda que le pega de lejos.",
    "stats_auto": {
     "pase": 51,
     "tiro": 30,
@@ -1119,7 +1119,7 @@
   {
    "id": 50,
    "nombre": "Matías L.", "nombre_jugadora": "Micaela L.",
-   "apodo": "Cacique de Macachín",
+   "apodo": "Martillo",
    "pueblo": "Macachín",
    "posicion": "DEF",
    "posicion_motor": "DEF",
@@ -1137,6 +1137,12 @@
    }
   }
  ],
+ "localidad_de_club": {
+  "Espejo de Sal": "Guatraché", "Viento Oeste": "Santa Rosa", "Rescoldo FC": "Carro Quemado", "Guanaco Bravo": "Luan Toro",
+  "Alpataco FC": "Victorica", "Cardo Ruso FC": "Telén", "Cauce Viejo": "Caleufú", "Tolvanera FC": "General Pico",
+  "Jarilla de General Acha": "General Acha", "Remolino de Quemú Quemú": "Quemú Quemú"
+ },
+ "_localidad_de_club": "25/dic, la crítica de afuera: los rivales de la Primera B no eran de ninguna parte y la previa no los nombraba. Las de la B son las que esos clubes ya tenían en el clásico (clasico/index.html, CLUBES). Las lee logic/dialogo.js, localidadDe.",
  "_zonas": "D4 · EL MAPA POR ZONAS. La zona de cada pueblo (norte/centro/oeste/este/sur) es lo que usa el mapa esquematico de la eleccion de club, porque el proyecto NO TIENE coordenadas de ningun pueblo y la orden dice explicitamente que no se inventen. PENDIENTE DE RODRI: revisar estas zonas y, cuando quiera, cargar x/y exactos (0..1, 0,0 arriba a la izquierda del rectangulo de la provincia) al lado de la zona. El mapa usa la coordenada SI ESTA y la zona si no: conviven, no hay que migrar nada. 15/nov (auditoría del 14/nov: Realicó e Intendente Alvear quedaban al sur de General Pico y Eduardo Castex, porque los cuatro del norte se repartían en la grilla en el orden del archivo): cada pueblo trae latlon, su latitud y longitud reales (Wikipedia y nomencladores públicos). El mapa sigue siendo por zonas, pero adentro de cada zona la grilla se llena de norte a sur y, en cada fila, de oeste a este (logic/mapa.js, ubicar). No son x/y: el mapa no se presenta como exacto.",
  "_clasicos": "EL CLASICO, DECLARADO. Antes se deducia buscando el nombre de tu pueblo ADENTRO del nombre del rival (rival.indexOf(save.pueblo) >= 0). Cruzado contra data/divisiones.json: para Toay, Eduardo Castex, Intendente Alvear y Guatrache no matcheaba NINGUN rival de NINGUNA division, y de los seis que si, cinco matcheaban SOLO en primera_a — o sea que en Primera B, donde empieza toda carrera, el clasico existia unicamente para Winifreda. En Regional, Nacional y Mundial no matcheaba nadie, porque ahi los rivales son nombres de region o de pais. El evento con mas carga emocional del juego era, para casi todo el mundo, contenido que no se veia nunca. Y la subcadena ademas PERDIA los derbis cuyo rival no lleva el nombre del pueblo. Ahora el rival clasico se declara acá y master.js compara por igualdad. Los dos que no tenian ninguno se resolvieron por vecindad REAL, no inventada: Toay y Santa Rosa son pueblos pegados y comparten la zona 'centro' en este mismo archivo, y Guatrache y Macachin son los dos del sudeste. [DECISION MIA] Esos dos son mi criterio: se revierten cambiando el string. Lo que NO se toca acá es en que division cae cada clasico — eso lo decide divisiones.json — asi que nueve de los diez clasicos viven en primera_a y solo Winifreda tiene el suyo en primera_b. Si Rodri quiere clasicos declarados tambien para Primera B, es agregar un segundo rival por pueblo. SECCION 11 (sept 2026): los rivales de Winifreda, Eduardo Castex e Intendente Alvear eran (o se leian como) clubes reales; ahora son Jagüel Viejo, Durmiente FC y Surco Hondo, ficticios."
 }

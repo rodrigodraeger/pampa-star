@@ -22,7 +22,7 @@
    "previa": [
     "En La Pampa la pelota pelea contra el viento.",
     "El equipo juega con lo que hay, y hoy hay mucho corazón.",
-    "Hoy se juega con garra pampeana.",
+    "Pelota al pie y pase corto. Quien no la tenga, que se muestre.",
     "El mediocampo es un caldén: firme, no se mueve.",
     "Si no la metés, que por lo menos el arquero tenga que volar."
    ],
@@ -59,7 +59,10 @@
    "¡Arranca el partido! Viento cruzado, como siempre.",
    "Rueda la pelota. Que se escuche hasta en {pueblo}.",
    "Se juega. La tarde está fría pero la pelota quema.",
-   "¡Vamos que empieza! El pasto está duro y el corazón también."
+   "¡Vamos que empieza! El pasto está duro y el corazón también.",
+   "Arranca el partido, con las chatas estacionadas contra el alambrado.",
+   "Pitó el árbitro. El mate a mano y los ojos en la cancha.",
+   "Se mueve la pelota. Lo que se habló en la semana, ahora se juega."
   ],
   "peligro": [
    "¡Cuidado que se viene algo grande!",
@@ -70,18 +73,18 @@
    "Atención que esto se pone caliente."
   ],
   "gambeta_win": [
-   "¡Lo sentó en el pasto! Qué cintura, familia.",
-   "¡Pasó uno {jugador}! La lleva atada.",
+   "¡{Lo|La} sentó en el pasto! Qué cintura, familia.",
+   "¡Pasó {uno|una} {jugador}! La lleva atada.",
    "Amague, quiebre y adiós: puro potrero.",
    "¡Se la llevó para adelante y no la alcanzan más!",
    "Enganche corto, salida larga: quedó sin marca.",
-   "Lo pasó como si fuera un cono de entrenamiento."
+   "{Lo|La} pasó como si fuera un cono de entrenamiento."
   ],
   "gambeta_lose": [
    "Se la sacaron con lo justo. Duele, pero se sigue.",
    "Ahí no: el defensor dijo que por ahí no pasa nadie.",
    "La quiso de más y se la comieron.",
-   "Esperó parado y le sacó la pelota sin faltar.",
+   "Esperó parad{o|a} y le sacó la pelota sin faltar.",
    "Se le fue larga y el defensor no perdona.",
    "Quiso el caño y le quedó la pierna atrás. A recuperar."
   ],
@@ -89,7 +92,7 @@
    "¡Cortada! {rival} estaba en la línea del pase.",
    "Iba con nombre y apellido y {rival} la cruzó en el camino.",
    "El pase quedó corto y la recupera {rival}.",
-   "Había un rival parado justo ahí. Pelota perdida.",
+   "Había {un rival parado|una rival parada} justo ahí. Pelota perdida.",
    "Era un pase difícil y esta vez no pasó.",
    "Le tiró la pierna y la mandó al lateral."
   ],
@@ -105,7 +108,11 @@
    "¡GOOOL! ¡GRITALO, {pueblo}!",
    "¡Golazo, papá! ¡Se escuchó hasta en la ruta!",
    "¡Adentro, adentro! ¡GOL de {jugador}!",
-   "¡Explotó todo! ¡Gol nuestro!"
+   "¡Explotó todo! ¡Gol nuestro!",
+   "¡GOL! Suenan las bocinas de todas las chatas.",
+   "¡Gol, gol, gol! Se enteró todo {pueblo}.",
+   "¡Adentro! La red todavía se está moviendo.",
+   "¡GOOOL! En el almacén van a pedir que se los cuenten de nuevo."
   ],
   "gol_rival": [
    "Gol de {rival}… silencio en la tribuna.",
@@ -117,25 +124,39 @@
    "¡La sacó el arquero rival! Qué manos, por favor.",
    "¡Voló el arquero rival y la manoteó! Se salvaron.",
    "El arquero dijo que no: esa no entraba ni con permiso.",
-   "La sacó de las manos del gol. Aplauso para el arquero rival."
+   "La sacó de las manos del gol. Aplauso para el arquero rival.",
+   "Llegó el arquero rival. Un poco más al palo y era gol.",
+   "Se agrandó el arquero rival. Hay que seguir probando.",
+   "Cerca. El arquero rival llegó con lo justo.",
+   "Buen remate y mejor respuesta del arquero rival."
   ],
   "afuera": [
    "¡Afuera! Por un jeme, como dicen los viejos.",
    "Se fue besando el palo. Uf.",
    "La tiró a las casuarinas. Habrá otra.",
-   "Se fue arriba, a la altura de los pájaros."
+   "Se fue arriba, a la altura de los pájaros.",
+   "Se fue por arriba. La están buscando atrás del alambrado.",
+   "Afuera. Esa la trae el perro de la cancha.",
+   "Le pegó con ganas y se fue desviada.",
+   "A la calle de tierra. Alguien va a tener que saltar el alambre."
   ],
   "palo": [
    "¡PALO! Sonó el caño y la pelota no quiso entrar.",
    "¡En el palo! Todo el alambrado se agarró la cabeza.",
-   "¡Pegó en el palo y se fue! Faltó un dedo."
+   "¡Pegó en el palo y se fue! Faltó un dedo.",
+   "¡PALO! Todavía está temblando el arco.",
+   "La devolvió el palo. Por nada, por nada."
   ],
   "_arquero_mio": "Revisión de OJOS (tanda 1.0): estas frases salen después de una atajada de tu arquero ('te rematan' y la Definición defensiva). Desde OJOS esa atajada se ve con arquero_despeje_celeste, un despeje de puño, y la lógica dice que la retuvo (resolverAtajada: retiene, salís jugando desde tu área). Por eso ninguna frase dice cómo fue ('la retuvo' contradecía el dibujo; 'la sacó' o 'manotazo' contradicen la lógica): '¡La retuvo el uno!' pasó a '¡Apareció el uno!' y '¡Manotazo salvador!' a '¡Mano salvadora!'. Cuando haya arte de tu arquero que la agarra con los ojos abiertos (pedido en el _pedido_arte de arquero_despeje_celeste, data/poses_manifest.json), pueden volver.",
   "arquero_mio": [
    "¡ATAJADÓN NUESTRO! Abrácenlo que no es de goma.",
-   "¡Apareció el uno! Tranquilidad para el fondo.",
+   "¡Apareció {el|la} uno! Tranquilidad para el fondo.",
    "¡Qué arquero tenemos, mamita querida!",
-   "¡Mano salvadora! Sigue todo igual."
+   "¡Mano salvadora! Sigue todo igual.",
+   "¡Estaba ahí! Esa no entraba.",
+   "¡Qué reacción! Respira toda la tribuna.",
+   "¡Firme nuestro arquero! A salir jugando.",
+   "Nos salvamos. Un aplauso largo para ese arco."
   ],
   "urgente": [
    "¡Últimos minutos! Corazón en la boca, se define todo.",
@@ -147,7 +168,10 @@
    "Entretiempo: mate, naranja y a pensar el segundo tiempo.",
    "Se va el primer tiempo. Lo que no se corrió, se corre ahora.",
    "Quince minutos de descanso y a volver con otra cara.",
-   "Primer tiempo terminado: se charla en la ronda y se vuelve."
+   "Primer tiempo terminado: se charla en la ronda y se vuelve.",
+   "Entretiempo. Se arma la cola para la torta frita.",
+   "Al vestuario. Afuera sigue soplando.",
+   "Se terminó el primero. Hay tiempo para calentar otra pava."
   ],
   "_final": "Sexta auditoría del 7/nov: el FINAL sonaba igual con 4-0 que con empate ('A la ducha fría' después de golear). La lista final queda para cuando no hay marcador; match.js relatar elige la lista por el resultado (goleada es de tres goles o más) y la memoria del relator no repite una frase en la sesión ni en la temporada del Master.",
   "final": [
@@ -174,7 +198,7 @@
   ],
   "final_pierde": [
    "Pitó el árbitro y se terminó. A la ducha fría y a pensar en el domingo.",
-   "Se acabó. El fútbol pampeano no perdona ni regala.",
+   "Se acabó. {rival} no regaló nada y se queda con el partido.",
    "Final. Hoy no alcanzó, y el domingo que viene hay revancha.",
    "Terminó el partido. Duele, pero la tabla es larga y la temporada sigue."
   ],
@@ -188,32 +212,44 @@
    "¡Uno-dos limpio! La devolvieron justo y quedó de cara.",
    "Pared de potrero: tocó, picó al hueco y se la dieron redonda.",
    "Toque y devolución. El defensor quedó mirando el pasto.",
-   "¡Qué pared! Se entendieron sin mirarse."
+   "¡Qué pared! Se entendieron sin mirarse.",
+   "Tuya, mía, tuya. La marca ni la vio.",
+   "¡Toque y a correr! La pared salió redonda."
   ],
   "pared_lose": [
    "La pared quedó a mitad de camino. Se la cortaron en el medio.",
    "Tocó para la devolución y la devolución nunca llegó.",
    "Le cortaron el uno-dos. Pelota de {rival}.",
-   "Se metió uno en el medio de la pared y se terminó la jugada."
+   "Se metió {uno|una} en el medio de la pared y se terminó la jugada.",
+   "La pared era buena. La devolución, no.",
+   "Se la esperaban: la cortaron en la vuelta."
   ],
   "corte_win": [
    "¡Cortada! Leyó el pase y se quedó con la pelota.",
    "Se cruzó en la línea del pase. Pelota nuestra.",
    "Ese pase iba con dirección y lo interceptó en el camino.",
-   "Se anticipó y la pelota cambió de camino."
+   "Se anticipó y la pelota cambió de camino.",
+   "¡La vio venir desde antes! Pelota nuestra.",
+   "Metió el pie justo en el camino y es nuestra.",
+   "Se apuró {rival} con el pase y la agarramos."
   ],
   "bloqueo_win": [
    "¡Bloqueado! Se tiró al piso y se la comió con el cuerpo.",
    "Puso el cuerpo donde duele. Remate tapado.",
    "Se le puso adelante justo cuando armaba el remate.",
-   "Pierna firme y pelota afuera de peligro."
+   "Pierna firme y pelota afuera de peligro.",
+   "¡Le tapó el remate! El pelotazo se escuchó desde acá.",
+   "Se cruzó a tiempo y el tiro murió ahí.",
+   "¡Qué cruce! Esa iba al arco."
   ],
   "defensa_lose": [
    "Ganaron el mano a mano y siguen de largo. A volver rápido.",
    "Fue a buscarla y llegó tarde. {rival} sigue con la pelota.",
    "Un amague y adelante. Hay que cerrar atrás.",
    "Se escapó por al lado. Ahora a correr para atrás.",
-   "Le ganaron la posición. La pelota sigue siendo de {rival}."
+   "Le ganaron la posición. La pelota sigue siendo de {rival}.",
+   "Encaró y pasó. Ahora hay que llegar a cubrir.",
+   "Se fue por afuera. A cerrar el medio, rápido."
   ],
   "gol_rival_empatan": [
    "Lo empató {rival}. Todo de nuevo.",
@@ -299,30 +335,37 @@
    "El árbitro marca el descuento. Una jugada lo define todo."
   ],
   "quite_win": [
-   "¡Se la sacó de raíz! Quite pampeano, sin vueltas.",
+   "¡Se la sacó de raíz! Quite seco, sin vueltas.",
    "¡Uh, qué manera de meter la pierna! Pelota nuestra.",
    "Le adivinó la intención y se la robó limpita.",
    "¡Recuperó abajo! De eso también se hace un partido.",
-   "Metió el cuerpo y la pelota cambió de dueño."
+   "Metió el cuerpo y la pelota cambió de dueño.",
+   "¡Se la sacó limpia! Ni falta ni nada.",
+   "Fue firme abajo y salió con la pelota.",
+   "¡Qué quite! Aplauden desde el alambrado."
   ],
   "saque_gol": [
    "Del medio otra vez, que el partido no terminó.",
    "Pelota al centro y a empezar de nuevo.",
    "Se acomodan, saca el otro, y la historia sigue.",
-   "Vuelve a rodar: acá nadie se guarda nada."
+   "Vuelve a rodar: acá nadie se guarda nada.",
+   "Otra vez al círculo central. A jugar.",
+   "Se atan los botines, pelota al medio y se sigue."
   ],
   "arranca_2t": [
    "¡Arranca el segundo tiempo! Cambio de lado y la tarde sigue abierta.",
    "Se juega la segunda parte. Ahora atacamos para el otro lado.",
    "Segundo tiempo: mismo viento, distinta cancha.",
-   "Vuelven del vestuario y ahora el arco a defender es el otro."
+   "Vuelven del vestuario y ahora el arco a defender es el otro.",
+   "Segundo tiempo en marcha. El mate ya va lavado.",
+   "Empieza el complemento. Lo que falta, se juega acá."
   ],
   "bloqueo": [
    "¡Se la bloquearon! Se metió en el camino y se la comió con el cuerpo.",
    "Le puso la pierna y la sacó. Metió el cuerpo donde duele.",
    "¡Tapada! Se tiró de cara y la pelota le rebotó en el alma.",
    "No hubo ni lugar para patear. Ahí había un muro.",
-   "Se la bloqueó con todo. Después se levanta y sigue, esos son de fierro.",
+   "Se la bloqueó con todo. Después se levanta y sigue: es de fierro.",
    "Llegó primero y se le puso adelante. Puro oficio."
   ],
   "bloqueo_leido": [
@@ -342,9 +385,11 @@
    "La bloquearon pero la pelota se le quedó cerca. ¡Otra vez!"
   ],
   "saque_arquero": [
-   "La abrazó el arquero. Se la queda él y saca desde el fondo.",
+   "La abrazó el arquero. Se la queda y saca desde el fondo.",
    "Se fue afuera. Saque de arco para el rival y a empezar de nuevo.",
-   "La tiene el arquero rival. Ahora hay que ir a buscarla otra vez."
+   "La tiene el arquero rival. Ahora hay que ir a buscarla otra vez.",
+   "Se la queda el arquero rival y acomoda a su defensa.",
+   "Saca el arquero rival. A esperarla en el medio."
   ],
   "falta_a_favor": [
    "¡Falta! El árbitro la vio clarita y cobra para {pueblo}.",
@@ -398,27 +443,36 @@
   "localidad": [
    "En {localidad} cierran el almacén temprano cuando juega {rival}.",
    "La gente de {localidad} sigue al equipo en camioneta y mira el partido apoyada en el alambrado.",
-   "En {localidad} el club es el bar, la pileta y la cancha. Hoy viajó toda la comisión.",
-   "Desde {localidad} vienen con el bombo y la radio pegada a la oreja."
+   "En {localidad} el club es el bar, la pileta y la cancha, y la comisión no falta a ningún partido.",
+   "La hinchada de {localidad} va con el bombo y con la radio pegada a la oreja.",
+   "Desde {localidad}, a {rival} lo siguen dos colectivos y una chata con la bandera atada a la caja.",
+   "{rival} entrena de noche en {localidad}, con las luces del tinglado prendidas."
   ],
   "localidad_dicha": [
    "Allá cierran el almacén temprano cuando juega {rival}.",
    "La gente de allá sigue al equipo en camioneta y mira el partido apoyada en el alambrado.",
-   "Allá el club es el bar, la pileta y la cancha. Hoy viajó toda la comisión.",
-   "De allá vienen con el bombo y la radio pegada a la oreja."
+   "Allá el club es el bar, la pileta y la cancha, y la comisión no falta a ningún partido.",
+   "La hinchada de allá va con el bombo y con la radio pegada a la oreja.",
+   "A {rival} lo siguen dos colectivos y una chata con la bandera atada a la caja.",
+   "Allá se entrena de noche, con las luces del tinglado prendidas."
   ],
-  "_localidad_dicha": "Revisión del 23/oct: la estrella es de la localidad del rival y su apodo ya la nombra («El Bagual de Winifreda»), así que esta página no la vuelve a decir. no_repetir: las palabras que la previa no dice dos veces; cada página toma, desde la que le toca, la primera frase que no repite una ya dicha (logic/dialogo.js, previaDeLaFecha).",
+  "misma_localidad": [
+   "{rival} es el otro club de la localidad. Hoy media cuadra no se saluda.",
+   "{rival} también es de acá: en la panadería se habló de este partido toda la semana.",
+   "Contra {rival} se juega en familia: quien gana lo hace acordar hasta la revancha."
+  ],
+  "_localidad_dicha": "Revisión del 23/oct: cuando el nombre del club ya dice la localidad (Tranquera de Realicó), esta página no la vuelve a decir. misma_localidad (25/dic): cuando el rival es de la tuya. Las dos sirven de local y de visitante. no_repetir: las palabras que la previa no dice dos veces; cada página toma, desde la que le toca, la primera frase que no repite una ya dicha (logic/dialogo.js, previaDeLaFecha).",
   "no_repetir": ["caldén", "mate", "viento", "radio", "alambrado"],
   "sin_localidad": [
    "A {rival} lo siguen dos colectivos y una chata con la bandera atada a la caja.",
    "{rival} entrena de noche, con las luces del tinglado prendidas.",
    "En la cancha de {rival} el viento sopla siempre hacia el mismo arco.",
-   "La radio de la localidad de {rival} transmite con dos micrófonos y un mate."
+   "A {rival} lo sigue una radio con dos micrófonos y un mate."
   ],
   "lejos": [
-   "{rival} viene de lejos, con muchas horas de ruta encima.",
-   "{rival} nunca jugó con este viento pampeano en contra.",
-   "{rival} llega con plantel largo y bolsos nuevos, y la cancha es la misma de siempre."
+   "De la localidad a la cancha de {rival} hay muchas horas de viaje.",
+   "{rival} no sabe lo que es jugar cada domingo con viento en contra.",
+   "{rival} tiene plantel largo y bolsos nuevos. A la cancha entran once, como en cualquier lado."
   ],
   "_jefe": "Equipos jefe del 7/nov: la página propia de los partidos contra un equipo jefe (divisiones.json jefes, o el clásico de tu localidad), después de la del rival. jefe_puntero sale solo si el rival va primero en la tabla de verdad (logic/dialogo.js previaDeLaFecha).",
   "jefe": [

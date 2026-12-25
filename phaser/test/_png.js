@@ -9,8 +9,8 @@
    tests corren con node pelado) y para un ícono alcanza con lo justo: PNG
    de 8 bits por canal, sin entrelazado, en RGBA (tipo 6) o RGB (tipo 2), que
    es lo que son icon-192.png e icon-512.png (medido en su cabecera IHDR), y
-   con paleta (tipo 3), que es la tarjeta del link (og-card.png). Escribe
-   solo RGBA.
+   con paleta (tipo 3), que es la tarjeta del link (og-card.png), y gris
+   (tipo 0), que son las máscaras de zonas. Escribe solo RGBA.
    zlib viene con node.
    ========================================================================== */
 "use strict";
@@ -51,7 +51,7 @@ function leer(buf) {
   if (!ihdr) throw new Error("PNG sin IHDR");
   /* L08: también con PALETA (tipo 3, 8 bits): así sale phaser/og-card.png,
      la tarjeta del link, bajada a 256 colores para que pese menos de 300 KB */
-  if (ihdr.bits !== 8 || (ihdr.color !== 6 && ihdr.color !== 2 && ihdr.color !== 3) || ihdr.entrelazado || (ihdr.color === 3 && !paleta)) {
+  if (ihdr.bits !== 8 || (ihdr.color !== 6 && ihdr.color !== 2 && ihdr.color !== 3 && ihdr.color !== 0) || ihdr.entrelazado || (ihdr.color === 3 && !paleta)) {
     throw new Error("PNG no soportado: bits " + ihdr.bits + ", color " + ihdr.color + ", entrelazado " + ihdr.entrelazado);
   }
   var cpp = ihdr.color === 6 ? 4 : ihdr.color === 2 ? 3 : 1, W = ihdr.ancho, H = ihdr.alto, fila = W * cpp;
@@ -73,7 +73,8 @@ function leer(buf) {
   if (cpp === 1) {
     for (var k = 0; k < W * H; k++) {
       var e = px[k];
-      rgba[k * 4] = paleta[e * 3]; rgba[k * 4 + 1] = paleta[e * 3 + 1]; rgba[k * 4 + 2] = paleta[e * 3 + 2];
+      if (paleta) { rgba[k * 4] = paleta[e * 3]; rgba[k * 4 + 1] = paleta[e * 3 + 1]; rgba[k * 4 + 2] = paleta[e * 3 + 2]; }
+      else rgba[k * 4] = rgba[k * 4 + 1] = rgba[k * 4 + 2] = e;
       rgba[k * 4 + 3] = trns && e < trns.length ? trns[e] : 255;
     }
     return { ancho: W, alto: H, datos: rgba };

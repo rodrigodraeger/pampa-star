@@ -83,11 +83,18 @@
        que dice la pegada con los botones. En la PC entra y no se mueve. */
     /* la lectura de arriba (LO TAPA EL 4, ¡bien perfilado!...) va al medio de
        la cancha; en el teléfono, con la letra grande, llegaba al rótulo de
-       arriba a la izquierda (· DE FRENTE AL ARCO ·) y se corre lo justo */
+       arriba a la izquierda (· DE FRENTE AL ARCO ·) y se corre lo justo. Si
+       corrida choca con la primera pegada (las cuatro del tiro libre) o se
+       sale de la pantalla, va debajo de la leyenda, a lo ancho */
     frenteLectura(fr, txt) {
-      fr.lectura.setText(txt).setX(W / 2 - 60);
+      fr.lectura.setText(txt).setPosition(W / 2 - 60, 54);
       var bRot = fr.rotulo.getBounds(), bLec = fr.lectura.getBounds();
       if (txt && bLec.x < bRot.right + 8 && bLec.y < bRot.bottom) fr.lectura.x += bRot.right + 8 - bLec.x;
+      var izqBot = X_BOT - ANCHO_BOT / 2 - 8, b0 = fr.botones[0];
+      var tope = b0 && b0.b.visible && b0.b.y - b0.b.height / 2 < bLec.bottom ? izqBot : W - 8;
+      if (fr.lectura.getBounds().right > tope) {
+        fr.lectura.setPosition(izqBot / 2, fr.leyenda.getBounds().bottom + 4 + bLec.height / 2);
+      }
     },
     frenteColumna(fr, rotulo, dichos) {
       var sobra = fr.ayuda.getBounds().bottom - 536;
@@ -764,7 +771,7 @@
       this.SFX && this.SFX.kickFuerte && this.SFX.kickFuerte();
       if (this.esfuerzoDe) this.esfuerzoDe(fr.j);
       if (!fr.penalArq && q >= this.BAL.patada_epica.frente_q_min) this.patadaEpica();
-      this.frenteLectura(fr, fr.penalArq ? "¡PATEÓ!" : C.tipos[fr.tipo].n + " · " + (q > 0.75 ? "¡buen perfil!" : q > 0.35 ? "con el perfil a medias" : "a destiempo"));
+      this.frenteLectura(fr, fr.penalArq ? "¡PATEÓ!" : C.tipos[fr.tipo].n + " · " + (q > 0.75 ? "¡buen perfil!" : q > 0.35 ? "un poco mordida" : "a destiempo"));
       if (fr.dice) fr.dice.setText(fr.penalArq ? "" : C.tipos[fr.tipo].dice);
       if (fr.penal) {
         if (fr.dedoTxt) fr.dedoTxt.setText(fr.penalArq ? "Te tirás " + this.penalLado(res.penal.dir) : "El arquero se tira " + this.penalLado(res.penal.dir));

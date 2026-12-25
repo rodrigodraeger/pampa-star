@@ -62,12 +62,10 @@
          entrarCine, y los globos quedaban encima del arco. Se callan como en
          el cine; el remate sigue en el cine, y salirCine suelta lo pendiente */
       if (window.PampaTribunaUI) window.PampaTribunaUI.callar(this);
-      /* 24/dic: la bajada del pase ("le cae a 2,8 m") quedaba encima de la ayuda de controles */
-      if (this.cineSub) { this.tweens.killTweensOf(this.cineSub); this.cineSub.setAlpha(0); }
       this.cineBG.clear();
       var arqT = this.toqueFondo();
       /* teñir las poses ahora y no en el golpe (cada una cuesta su tirón) */
-      [self.corridaDe ? self.corridaDe(j, false) : "corriendo", "recibiendo", "remate", "volea", "cabezazo", "chilena"].forEach(function (p) { self.poseDePlano(p, j, false); });
+      if (j.esVos) [self.corridaDe ? self.corridaDe(j, false) : "corriendo", "recibiendo", "remate", "volea", "cabezazo", "chilena"].forEach(function (p) { self.poseDePlano(p, j, false); });
       var alta = e.anillo.tecnica === "cabezazo", baja = e.T.h <= C.tecnicas.remate.h[1];
       var tq = this._tq = { e: e, j: j, alFinal: alFinal, pre: guia ? guia.pre_s : 0.8, obj: null, teclado: false, ev: [], teclas: [], alta: alta, arq: arqT };
       tq.sombra = this.add.ellipse(0, 0, 32, 12, 0x000000, 0.4);
@@ -89,6 +87,10 @@
       var propia = origen === "propia";
       tq.propia = propia;
       tq.lectura = this.add.text(W / 2, 64, propia ? "¡ACOMODALA!" : "¡AHÍ VIENE!", { fontFamily: window.PF.display, fontSize: "24px", color: "#ffd84d", stroke: "#0a1f13", strokeThickness: 6 }).setOrigin(0.5);
+      /* 24/dic: en el teléfono la letra crece y este cartel pisaba los dos
+         renglones de la izquierda: baja, y con él lo que le sigue */
+      var baja = tq.baja = Math.max(0, Math.round(info.getBounds().bottom + tq.lectura.height / 2 - 64));
+      tq.lectura.setY(64 + baja);
       /* revisión del 22/oct: con un compañero los textos le hablaban a quien
          juega ("tu PIE", "¡LA PIFIASTE!"); ahora dicen su nombre */
       var otro = j.esVos ? null : String(j.nombre || "").toUpperCase();
@@ -100,12 +102,16 @@
          vez va grande y en dos renglones; después, corto. Ola 3: la primera
          vez de todas, guardada con el resto del tutorial (logic/tutorial.js) */
       var primera = !guia && !!(this.cartelTutorial && this.cartelTutorial("toque", {}));
+      /* 24/dic: la explicación se leía con la pelota en el aire. La primera
+         vez la pelota se queda quieta hasta que quien juega la pide */
+      tq.espera = guia || primera ? (tactil ? "TOCÁ LA PANTALLA: SALE LA PELOTA" : "CLIC O ESPACIO: SALE LA PELOTA") : null;
+      if (tq.espera) tq.lectura.setText("SIN APURO");
       /* con el Profe, sus renglones van en el lugar de la consigna, al lado de
          su cara. Revisión jugando del 4/nov: en el teléfono la letra crece
          (index.html, tamReal) y el renglón de mirar se cortaba en el borde */
-      tq.consigna = guia ? this.add.text(W / 2 - 250, 96, guia.quien + "\n" + guia.mirar + "\n" + (tactil ? guia.pegar_tactil : guia.pegar_teclado),
+      tq.consigna = guia ? this.add.text(W / 2 - 250, 96 + baja, guia.quien + "\n" + guia.mirar + "\n" + (tactil ? guia.pegar_tactil : guia.pegar_teclado),
         { fontFamily: window.PF.texto, fontSize: "16px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 5, backgroundColor: "#0a1f13b8", padding: { x: 8, y: 4 }, lineSpacing: 2, wordWrap: { width: W / 2 + 250 - 18 } })
-      : this.add.text(W / 2, 104, primera
+      : this.add.text(W / 2, 104 + baja, primera
         ? (otro ? "Acomodá a " + otro : "Acomodate") + " para que la SOMBRA de la pelota\ncaiga en el ANILLO " +
           (alta ? (otro ? "· viene alta: le da de CABEZA" : "· viene alta: le das de CABEZA") : (otro ? "de su PIE " : "de tu PIE ") + pie)
         : "la sombra de la pelota, en el anillo",
@@ -115,7 +121,7 @@
       if (guia && this.textures.exists("relator_profe")) {
         var R = this.game.registry.get("portraits").relator.retratos.profe, tex = this.textures.get("relator_profe");
         if (!tex.has("profe")) tex.add("profe", 0, R.cara[0], R.cara[1], R.cara[2], R.cara[2]);
-        tq.profe = this.add.image(W / 2 - 290, 96, "relator_profe", "profe").setOrigin(0.5, 0).setDisplaySize(64, 64);
+        tq.profe = this.add.image(W / 2 - 290, 96 + baja, "relator_profe", "profe").setOrigin(0.5, 0).setDisplaySize(64, 64);
         this.cineContent.add(tq.profe);
       }
       tq.abajo = [ayuda];
@@ -143,7 +149,7 @@
       var bajar = function (p) {
         if (self._tq !== tq) return;
         if (p.wasTouch) tq.obj = self.toqueAMundo(p.x, p.y);
-        else self.toquePegar();
+        if (!p.wasTouch || tq.espera) self.toquePegar();
       };
       var tecla = function (ev) { if (self._tq === tq) { if (ev && ev.preventDefault) ev.preventDefault(); self.toquePegar(); } };
       this.input.on("pointermove", mover); this.input.on("pointerdown", bajar);
@@ -204,12 +210,8 @@
       }
       if (tq.pre > 0) {
         tq.pre -= dt;
-        /* segunda revisión del 22/oct: con un compañero, en tercera persona */
-        var vos = tq.j.esVos;
-        var viene = tq.propia ? "TE LA LEVANTÁS" : "VIENE";
-        if (tq.pre <= 0) tq.lectura.setText(tq.alta ? (vos ? viene + " ALTA · ponete abajo y saltá" : "VIENE ALTA · se pone abajo y salta")
-          : (e.T.h <= this.BAL.toque.tecnicas.remate.h[1] ? (tq.propia ? "TE LA DEJÁS BAJA · que caiga en tu pie" : vos ? "VIENE BAJA · que caiga en tu pie" : "VIENE BAJA · que caiga en su pie") : viene + " A MEDIA ALTURA · de volea"));
-      } else {
+        if (tq.pre <= 0) { if (tq.espera) tq.lectura.setText(tq.espera); else this.toqueLectura(); }
+      } else if (!tq.espera) {
         var antes = { x: e.jug.x, z: e.jug.z };
         window.PampaToque.paso(e, dt, tq.obj);
         tq.corre = Math.hypot(e.jug.x - antes.x, e.jug.z - antes.z) > 0.002;
@@ -219,9 +221,20 @@
       if (e.fin) this.toqueResolver();
     },
 
+    /* la pelota sale: por dónde viene y qué hacer */
+    toqueLectura() {
+      var tq = this._tq, e = tq.e;
+      /* segunda revisión del 22/oct: con un compañero, en tercera persona */
+      var vos = tq.j.esVos;
+      var viene = tq.propia ? "TE LA LEVANTÁS" : "VIENE";
+      tq.lectura.setText(tq.alta ? (vos ? viene + " ALTA · ponete abajo y saltá" : "VIENE ALTA · se pone abajo y salta")
+          : (e.T.h <= this.BAL.toque.tecnicas.remate.h[1] ? (tq.propia ? "TE LA DEJÁS BAJA · que caiga en tu pie" : vos ? "VIENE BAJA · que caiga en tu pie" : "VIENE BAJA · que caiga en su pie") : viene + " A MEDIA ALTURA · de volea"));
+    },
+
     toquePegar() {
       var tq = this._tq;
       if (!tq || tq.pre > 0 || tq.e.golpe || tq.e.fin) return;
+      if (tq.espera) { tq.espera = null; this.toqueLectura(); return; }
       if (window.PampaToque.pegar(tq.e)) this.SFX && this.SFX.whoosh();
     },
 
@@ -322,7 +335,7 @@
       tq.lectura.setText(zona.dice);
       /* BRECHA 7, 7/nov: abajo, en palabras cortas, qué falló o qué salió bien */
       var pq = T.porQue(res, C, !tq.j.esVos);
-      var t2 = this.add.text(W / 2, 88, texto + " · " + zona.n + (pq ? "\n" + pq : ""), { fontFamily: window.PF.texto, fontSize: "20px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 5, align: "center", lineSpacing: 4 }).setOrigin(0.5, 0);
+      var t2 = this.add.text(W / 2, 88 + tq.baja, texto + " · " + zona.n + (pq ? "\n" + pq : ""), { fontFamily: window.PF.texto, fontSize: "20px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 5, align: "center", lineSpacing: 4 }).setOrigin(0.5, 0);
       this.cineContent.add(t2);
       tq.porque = t2;
       this.tweens.add({ targets: tq.lectura, scale: 1.25, duration: 160, yoyo: true });

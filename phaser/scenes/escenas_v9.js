@@ -29,6 +29,7 @@
       this.cineLayer.setVisible(true);
       this.uiCam.setZoom(1); this.uiCam.centerOn(W / 2, H / 2);
       this.limpiarContenido();
+      this.placasCine = null;
       /* el cartel y la bajada de la viñeta anterior no cruzan a esta: un pase
          cortado que termina en remate dejaba su bajada escrita sobre la placa
          de quien te patea, con el menú del arquero abierto */
@@ -93,7 +94,7 @@
       /* B3-D: antes solo teñía la pose 'corriendo' — en el resto salía el
          celeste del PNG aunque hubieras elegido otra camiseta. */
       var kh = (j && j.esVos && this.poseHeroeTenida) ? this.poseHeroeTenida(j, poseId) : null;
-      if (kh) return kh;
+      if (kh && kh !== k) return kh;   // 25/dic: la jugadora sin tintes seguía de largo con las rayas del rival
       /* V10: tus defensores con bloqueo/barrida salían con la camiseta del
          rival (esas dos poses solo existen con ese kit): van vestidos con la nuestra */
       return this.poseDelEquipo ? (this.poseDelEquipo(poseId, j) || k) : k;
@@ -152,7 +153,10 @@
       var t = this.add.text(x, y, (j && j.esVos ? "VOS" : (esRival ? "RIVAL · " : "TU EQUIPO · ") + ((j && j.nombre) || "").toUpperCase().slice(0, 12)),
         { fontFamily: window.PF.display, fontSize: "16px", color: "#0a1f13", backgroundColor: esRival ? "#FF8A50" : "#4FC3F7", padding: { left: 30, right: 8, top: 3, bottom: 3 } }).setOrigin(0.5);
       this.cineContent.add(t);
-      this.cineContent.add(this.marcaDeBando(this.add.graphics(), t.x - t.displayWidth / 2 + 16, t.y, esRival, 7, 0x0a1f13));
+      var marca = this.marcaDeBando(this.add.graphics(), t.x - t.displayWidth / 2 + 16, t.y, esRival, 7, 0x0a1f13);
+      this.cineContent.add(marca);
+      /* las de la franja del título se apagan cuando cae (punch), como en escenaCine */
+      if (y > H * 0.8) (this.placasCine = this.placasCine || []).push(t, marca);
       return t;
     },
 

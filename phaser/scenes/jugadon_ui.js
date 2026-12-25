@@ -45,6 +45,10 @@
       this.cineLayer.setVisible(true);
       this.uiCam.setZoom(1); this.uiCam.centerOn(W / 2, H / 2);
       this.limpiarContenido();
+      /* 25/dic: el cartel y la bajada de la viñeta anterior, si la salteaste
+         entrando, seguían apareciendo y quedaban escritos sobre el tiro libre */
+      var self = this;
+      [this.cineBig, this.cineSub].forEach(function (o) { if (o) { self.tweens.killTweensOf(o); o.setAlpha(0); } });
       var g = this.cineBG;
       g.clear();
       g.fillStyle(0x081c10, 1); g.fillRect(0, 0, W, H);

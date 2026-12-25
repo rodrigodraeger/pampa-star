@@ -68,6 +68,8 @@ window.PampaEditor = class PampaEditor extends Phaser.Scene {
         });
       });
     }
+    /* 25/dic: el equipo lleva una sola camiseta, la tuya (match.js, camisetaDelEquipo) */
+    this.personajes.forEach(p => { p.look.tCam = this.personajes[0].look.tCam; });
     this.sel = 0;
     /* 4/nov, pedido de Rodri: JUGADOR o JUGADORA. Es tuyo (no de los amigos)
        y viaja con los avatares; el de la carrera llega por el registry */
@@ -92,7 +94,8 @@ window.PampaEditor = class PampaEditor extends Phaser.Scene {
     this.tabs = [];
     const tw = Math.min(170, (W - 40) / this.personajes.length - 8);
     let tx0 = W / 2 - (this.personajes.length * (tw + 8) - 8) / 2 + tw / 2;
-    this.personajes.forEach((p, i) => {
+    /* 25/dic: sin amistades en el save no hay entre quiénes elegir: sin pestaña */
+    if (this.personajes.length > 1) this.personajes.forEach((p, i) => {
       const r = this.add.rectangle(tx0, 80, tw, 36, 0x0d2a18, 1).setStrokeStyle(2, 0xf6c11d, 0.7).setInteractive({ useHandCursor: true });
       const t = this.add.text(tx0, 80,(i === 0 ? "★ " : "♥ ") + p.nombre.toUpperCase(), { fontFamily: window.PF.display, fontSize: "13px", color: "#f6efdc" }).setOrigin(0.5);
       r.on("pointerdown", () => { const S = window.PampaSFX; if (S && S.ui) S.ui("mover"); this.sel = i; this.refrescar(); });
@@ -105,7 +108,8 @@ window.PampaEditor = class PampaEditor extends Phaser.Scene {
        molestaba. Queda SOLO la cara ilustrada, grande y centrada. */
     this.imgCara = this.add.image(250, 240, "__WHITE").setScale(1.5);
     this.imgCancha = null;
-    this.txtLabel = this.add.text(210, 372, "", { fontFamily: window.PF.texto, fontSize: "13px", color: "#cfe9d4", align: "center", wordWrap: { width: 320 }, backgroundColor: "#0a1f13e6", padding: { x: 10, y: 6 } }).setOrigin(0.5);
+    /* 25/dic: debajo del busto (termina en 385): encima tapaba la camiseta que estabas eligiendo */
+    this.txtLabel = this.add.text(190, 390, "", { fontFamily: window.PF.texto, fontSize: "13px", color: "#cfe9d4", align: "center", wordWrap: { width: 320 }, backgroundColor: "#0a1f13e6", padding: { x: 10, y: 6 } }).setOrigin(0.5, 0);
     /* mientras falte alguna ilustración de jugadora (logic/genero.js,
        faltanVariantes), con JUGADORA se dice, así nadie ve una jugadora con
        las poses de varón sin aviso; cuando estén todas, se apaga solo */
@@ -160,7 +164,8 @@ window.PampaEditor = class PampaEditor extends Phaser.Scene {
          desparramada de punta a punta. Ahora [◄ valor ►] se lee como una sola
          cosa, y el grupo entero termina en x=914 (46px de aire al filo). */
       mk(cx - 18, -1); mk(cx + 198, 1);
-      this.filas[c.k] = this.add.text(cx + 90, fy, "", { fontFamily: window.PF.texto, fontSize: "13px", color: "#f6efdc", align: "center" }).setOrigin(0.5);
+      /* entre flecha y flecha hay 164: con la letra del teléfono "Original (colorado)" va en dos renglones */
+      this.filas[c.k] = this.add.text(cx + 90, fy, "", { fontFamily: window.PF.texto, fontSize: "13px", color: "#f6efdc", align: "center", wordWrap: { width: 160 } }).setOrigin(0.5);
       this.filaRects.push(lbl);
       /* la caja del foco es la FILA ENTERA, no la etiqueta: de la etiqueta
          (cx-235) hasta el filo de la flecha derecha (cx+198+26). Va declarada
@@ -365,7 +370,7 @@ window.PampaEditor = class PampaEditor extends Phaser.Scene {
         let vueltas = 0;
         while (!this.tinteValido(cara, v) && vueltas++ < nT) v = ((v + (d > 0 ? 1 : -1)) % nT + nT) % nT;
       }
-      p.look[T] = v;
+      (T === "tCam" ? this.personajes : [p]).forEach(q => { q.look[T] = v; });
       /* V7 §1: piel/pelo se sincronizan al catálogo (cancha y bloques siguen la
          elección); la CAMISETA no — look.camiseta es la FORMA (lisa/banda/cuello)
          del kit de cancha, y el tono del busto no la pisa */
