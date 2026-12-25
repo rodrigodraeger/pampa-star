@@ -616,7 +616,8 @@
 
   function atender(escena, dt) {
     var capa = escena._figuras3d, cand = [];
-    var va = prendidas() && !fallo && !escena._sinFiguras3d;
+    /* sin contexto, el lienzo de la capa sale vacío: van los dibujos hasta que vuelva */
+    var va = prendidas() && !fallo && !escena._sinFiguras3d && !(capa && capa.gl.getContext().isContextLost());
     bustoDeVos = escena.game.registry.get("bustoElegido") || null;
     if (va) recorrer(escena.children.list, true, cand);
     else if (escena._huboFiguras3d) { escena._huboFiguras3d = false; soltarTodas(escena.children.list); }

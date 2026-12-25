@@ -91,7 +91,12 @@
 
     tickCancha3D(time, delta) {
       var c = this._c3d;
-      if (!c || c.apagada) return;
+      if (!c) return;
+      /* si el navegador le saca el contexto al lienzo 3D, el partido sigue
+         con la pintura hasta que lo devuelva (antes quedaba congelado) */
+      var perdida = c.mundo.gl.getContext().isContextLost();
+      if (perdida !== !!c.perdida) { c.perdida = perdida; this.ponerCancha3D(!perdida && prendida()); }
+      if (c.apagada) return;
       var dt = Math.min(0.06, (delta || 16) / 1000);
       var cineVivo = this.cineLayer && this.cineLayer.visible && this.cineFondo && this.cineFondo.visible && this.cineFondo.texture && this.cineFondo.texture.key === c.key && c.cine;
       var panelVivo = this.panel3d && this.panel3d.visible && this.panelLayer && this.panelLayer.visible && !(this.cineLayer && this.cineLayer.visible && this.cineBG);
@@ -396,9 +401,20 @@
       var v = !prendida();
       guardar(v);
       if (v && !this._c3d) this.panelCancha3D();
-      if (this.panel3d) this.panel3d.setVisible(v && !(this._prof && this._prof.activo));
-      if (this._c3d) { this._c3d.apagada = !v; this._c3d.cine = null; }
+      this.ponerCancha3D(v);
       return v;
+    },
+
+    /* prende o apaga en el acto, sin tocar la opción. Al apagar, el mapa
+       vuelve de la esquina a su lugar (ahí se toca) y el panel muestra otra
+       vez a quien lleva la pelota */
+    ponerCancha3D(v) {
+      var c = this._c3d;
+      if (!c) return;
+      c.apagada = !v; c.cine = null;
+      if (!v && c.munecos) { c.munecos.grupo.visible = false; c.munecos.capa.setVisible(false); }
+      if (!v && this._mini3d) this.miniMapa3D(false);
+      this.modoLateralVisible(!(this._prof && this._prof.activo));
     },
 
     /* el gol: la red se infla en el arco que corresponde */
