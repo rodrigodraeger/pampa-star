@@ -28,7 +28,7 @@ CPS = 30
 A_BLENDER = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))
 
 # las casillas de color liso: fila de 32 px debajo de la tela, en un lienzo de 256
-CASILLAS = ["piel", "pelo", "manga", "brazo", "antebrazo", "mano", "pantalon", "medias", "botines"]
+CASILLAS = ["piel", "pelo", "manga", "brazo", "antebrazo", "mano", "pantalon", "medias", "botines", "vincha"]
 CARA = (0.5, 0.625, 0.375, 0.375)   # u, v, ancho, alto de la cara en el lienzo (v desde arriba)
 
 
@@ -103,6 +103,27 @@ class Malla:
         perfil = [(0, y_abajo - q), (r_abajo * 0.8, y_abajo - q * 0.5), (r_abajo, y_abajo),
                   (r_arriba, y_arriba), (r_arriba * 0.8, y_arriba + q * 0.5), (0, y_arriba + q)]
         return self.torno(perfil, seg, pos, hueso, uv, escala)
+
+    def tira(self, ruta, anchos, grueso, hueso, uv):
+        """un mechón chato que sigue `ruta` (puntos) y mira para afuera del cráneo; ancho 0 lo cierra en punta"""
+        anillos = []
+        for i, p in enumerate(ruta):
+            t = (ruta[min(i + 1, len(ruta) - 1)] - ruta[max(i - 1, 0)]).normalized()
+            afuera = p - CABEZA
+            afuera = (afuera - t * afuera.dot(t)).normalized()
+            lado = t.cross(afuera) * anchos[i]
+            puntos = [p] if anchos[i] == 0 else [p - lado, p + afuera * grueso, p + lado, p - afuera * grueso * 0.6]
+            anillos.append(list(range(len(self.verts), len(self.verts) + len(puntos))))
+            self.verts += puntos
+            self.huesos += [hueso] * len(puntos)
+        caras = [anillos[0]]
+        for a, b in zip(anillos, anillos[1:]):
+            for j in range(4):
+                k = (j + 1) % 4
+                caras.append([a[j], b[j], b[k], a[k]] if len(b) > 1 else [a[j], b[0], a[k]])
+        for c in caras:
+            self.caras.append(c)
+            self.uvs.append([uv_casilla(uv)] * len(c))
 
     def objeto(self, nombre):
         me = bpy.data.meshes.new(nombre)
@@ -179,8 +200,9 @@ def cuerpo(mujer, guantes):
     return m, hombro
 
 
-# ── EL PELO: mechones grandes en punta que salen del cráneo, como en muneco3d ──
+# ── EL PELO: cada corte es el del retrato dibujado (assets/poses/caras) ──
 def mechon(m, direc, largo, ancho, dobla=(0, 0, 0), centro=None, chato=1.0):
+    """un mechón suelto en punta que sale del cráneo"""
     v = Vector(direc).normalized()
     giro = Vector((0, 1, 0)).rotation_difference(v).to_matrix()
     d = Vector(dobla)
@@ -204,72 +226,146 @@ def casco(m, hasta, atras, grueso=1.07):
     m.torno(perfil, 12, (CABEZA.x, CABEZA.y + 0.012, CABEZA.z - 0.012), "cabeza", "pelo", (1, 1.04, 1), giro)
 
 
+def en_cabeza(az, th, r):
+    """un punto a `r` radios del centro. En grados: az, desde el frente hacia la derecha; th, desde la coronilla"""
+    a, t = math.radians(az), math.radians(th)
+    return CABEZA + Vector((math.sin(t) * math.sin(a), math.cos(t) * 1.04, math.sin(t) * math.cos(a) * 0.98)) * RADIO * r
+
+
+def peinado(m, az0, th0, az1, th1, ancho=0.085, vuelo=0.16):
+    """un mechón peinado sobre el cráneo, de (az0, th0) a la punta en (az1, th1); vuelo: cuánto se despega"""
+    ruta, anchos = [], []
+    for i in range(6):
+        s = i / 5
+        ruta.append(en_cabeza(az0 + (az1 - az0) * s ** 1.5, th0 + (th1 - th0) * s, 1.07 + vuelo * math.sin(math.pi * s * 0.85)))
+        anchos.append(ancho * min(1, 0.6 + s) * (1 - s * s))
+    m.tira(ruta, anchos, 0.04, "cabeza", "pelo")
+
+
+def colgado(m, az, largo, ancho, abre):
+    """un mechón que sale de abajo de la vincha y cuelga `largo`, con la punta corrida `abre` para afuera"""
+    arriba, medio = en_cabeza(az, 70, 1.1), en_cabeza(az, 92, 1.17)
+    afuera = Vector((math.sin(math.radians(az)), 0, math.cos(math.radians(az)))) * abre
+    baja = Vector((0, -largo, 0))
+    m.tira([arriba, medio, medio + baja * 0.55 + afuera * 0.4, medio + baja + afuera], [ancho, ancho, ancho * 0.8, 0], 0.045, "cabeza", "pelo")
+
+
+def cola(m, en_puntas):
+    """la cola de caballo: el pelo tirante hacia el nudo, arriba y atrás, y la cola que cae a un costado para que se vea de frente"""
+    nudo = CABEZA + Vector((-0.1, 0.2, -0.26))
+    for s in (-1, 1):
+        for desde in ((60, 82), (80, 100), (112, 116), (148, 120)):
+            a, b = en_cabeza(s * desde[0], desde[1], 1.06), nudo
+            medios = [CABEZA + (a.lerp(b, q) - CABEZA).normalized() * RADIO * 1.14 for q in (0.3, 0.6)]
+            m.tira([a] + medios + [b], [0.05, 0.075, 0.07, 0.04], 0.035, "cabeza", "pelo")
+    m.bola(0.085, tuple(nudo), "cabeza", "pelo", (1, 1, 1), 6, 4)
+    if en_puntas:
+        # la colorada: abierta en abanico, cada mechón con su punta
+        for x, y, z in ((-0.36, 0.0, -0.06), (-0.37, -0.17, -0.02), (-0.31, -0.33, -0.04), (-0.21, -0.44, -0.08), (-0.1, -0.46, -0.14)):
+            fin = Vector((x, y, z))
+            ruta = [nudo, nudo + Vector((x * 0.3, 0.07, -0.09)), nudo + Vector((x * 0.62, y * 0.3 + 0.05, z * 0.6 - 0.07)), nudo + Vector((x * 0.85, y * 0.68 + 0.01, z * 0.8 - 0.03)), nudo + fin]
+            m.tira(ruta, [0.05, 0.08, 0.085, 0.055, 0], 0.05, "cabeza", "pelo")
+        return
+    for ruta in (((-0.08, 0.07, -0.08), (-0.17, 0.0, -0.09), (-0.22, -0.16, -0.06), (-0.21, -0.36, -0.02), (-0.16, -0.54, 0.02)),
+                 ((-0.03, 0.06, -0.12), (-0.09, -0.02, -0.17), (-0.13, -0.18, -0.16), (-0.12, -0.38, -0.11), (-0.06, -0.56, -0.07))):
+        m.tira([nudo] + [nudo + Vector(q) for q in ruta], [0.06, 0.09, 0.1, 0.095, 0.07, 0], 0.07, "cabeza", "pelo")
+
+
+PUAS = [
+    ((0, 1, 0.1), 0.3, 0.13, (0.25, 0, 0)), ((-0.5, 1, 0), 0.28, 0.13, (-0.3, 0, 0)), ((0.5, 1, 0.05), 0.28, 0.13, (0.3, 0, 0)),
+    ((-0.95, 0.75, -0.1), 0.26, 0.12, (-0.1, 0.3, 0)), ((0.95, 0.75, -0.1), 0.26, 0.12, (0.1, 0.3, 0)),
+    ((-1, 0.25, -0.35), 0.22, 0.11, (0, 0.35, 0)), ((1, 0.25, -0.35), 0.22, 0.11, (0, 0.35, 0)),
+    ((0, 0.9, -0.7), 0.28, 0.14, (0, 0.3, 0)), ((-0.6, 0.6, -0.9), 0.26, 0.13, (0, 0.3, 0)), ((0.6, 0.6, -0.9), 0.26, 0.13, (0, 0.3, 0)),
+    ((0, 0.2, -1), 0.22, 0.13, (0, 0.4, 0)), ((-0.7, 0, -0.9), 0.2, 0.12, (0, 0.4, 0)), ((0.7, 0, -0.9), 0.2, 0.12, (0, 0.4, 0)),
+]
+
+
 def pelo(corte, mujer):
     m = Malla()
+    lados = (-1, 1)
     if corte == "rapado":
         casco(m, 1.3, -0.3, 1.025)
     elif corte == "corto" and not mujer:
-        casco(m, 1.5, -0.45)
-        for q in [
-            ((0, 1, 0.1), 0.46, 0.15, (0.25, 0, 0)), ((-0.5, 1, 0), 0.44, 0.15, (-0.3, 0, 0)), ((0.5, 1, 0.05), 0.44, 0.15, (0.3, 0, 0)),
-            ((-0.95, 0.75, -0.1), 0.42, 0.14, (-0.1, 0.3, 0)), ((0.95, 0.75, -0.1), 0.42, 0.14, (0.1, 0.3, 0)),
-            ((-1, 0.25, -0.35), 0.36, 0.13, (0, 0.35, 0)), ((1, 0.25, -0.35), 0.36, 0.13, (0, 0.35, 0)),
-            ((0, 0.9, -0.7), 0.44, 0.16, (0, 0.3, 0)), ((-0.6, 0.6, -0.9), 0.4, 0.15, (0, 0.3, 0)), ((0.6, 0.6, -0.9), 0.4, 0.15, (0, 0.3, 0)),
-            ((0, 0.2, -1), 0.36, 0.15, (0, 0.4, 0)), ((-0.7, 0, -0.9), 0.3, 0.13, (0, 0.4, 0)), ((0.7, 0, -0.9), 0.3, 0.13, (0, 0.4, 0)),
-            ((0, 0.95, 0.75), 0.3, 0.11, (0, -0.5, 0.15)), ((-0.45, 0.9, 0.68), 0.27, 0.1, (-0.15, -0.5, 0.1)), ((0.45, 0.9, 0.68), 0.27, 0.1, (0.2, -0.5, 0.1)),
-        ]:
+        # el clásico: la raya al costado y el flequillo en puntas
+        casco(m, 1.48, -0.55, 1.05)
+        for az0, az1, th1 in ((-44, -66, 98), (-36, -46, 82), (-30, -26, 88), (-24, -4, 77), (-14, 18, 86), (4, 40, 78), (24, 62, 96)):
+            peinado(m, az0, 16, az1, th1, 0.09, 0.2)
+        for d, dobla in (((0.35, 1, -0.45), (0.5, 0, 0)), ((-0.3, 0.9, -0.75), (-0.4, 0.1, 0)), ((0.1, 0.7, -1), (0.2, 0.2, 0))):
+            mechon(m, d, 0.19, 0.11, dobla)
+        for s in lados:
+            for az0, az1, th1 in ((70, 80, 106), (92, 106, 102), (118, 132, 120), (146, 156, 126)):
+                peinado(m, s * az0, 18, s * az1, th1, 0.09, 0.12)
+        peinado(m, 180, 18, 180, 128, 0.1, 0.12)
+    elif corte == "puas" and not mujer:
+        # el colorado: corto y parado
+        casco(m, 1.48, -0.5, 1.05)
+        for q in PUAS:
             mechon(m, *q)
-    elif corte == "corto":
-        # la jugadora del pelo clásico: flequillo abierto y cola de caballo alta
-        casco(m, 1.6, -0.5)
-        for i in range(-2, 3):
-            mechon(m, (i * 0.3, 0.9, 0.72), 0.22, 0.1, (i * 0.06, -0.5, 0.1))
-        for s in (-1, 1):
-            mechon(m, (s * 1, 0.3, 0.3), 0.3, 0.09, (0, -0.9, 0))
-        nudo = CABEZA + Vector((0, RADIO * 0.62, -RADIO * 1.0))
-        m.bola(0.09, tuple(nudo), "cabeza", "pelo", (1, 1, 1), 6, 4)
-        mechon(m, (0, -0.25, -1), 0.7, 0.13, (0, -0.55, 0), nudo)
-        mechon(m, (0.25, -0.1, -1), 0.5, 0.1, (0, -0.5, 0), nudo)
-        mechon(m, (-0.25, -0.1, -1), 0.5, 0.1, (0, -0.5, 0), nudo)
+        for az, th in ((-52, 84), (-30, 74), (-8, 70), (14, 73), (36, 77), (56, 86)):
+            peinado(m, az * 0.7, 22, az, th, 0.075, 0.2)
+        for s in lados:
+            peinado(m, s * 72, 25, s * 80, 104, 0.07, 0.1)
+    elif corte in ("corto", "puas"):
+        # la clásica y la colorada: el flequillo abierto, dos mechones a los costados y la cola
+        casco(m, 1.5, -0.5, 1.05)
+        for az0, az1, th1 in ((-8, -60, 98), (-6, -40, 82), (-3, -20, 74), (4, 0, 70), (6, 20, 74), (8, 40, 82), (10, 60, 98)):
+            peinado(m, az0, 18, az1, th1, 0.08, 0.2 if corte == "puas" else 0.14)
+        for s in lados:
+            peinado(m, s * 40, 25, s * 72, 128, 0.055, 0.14)
+        cola(m, corte == "puas")
     elif corte == "flequillo":
-        casco(m, 1.75, -0.35)
-        for i in range(-3, 4):
-            mechon(m, (i * 0.26, 0.82, 0.8 - abs(i) * 0.06), 0.24 - abs(i) * 0.015, 0.1, (i * 0.04, -0.75, 0.12))
-        for s in (-1, 1):
-            mechon(m, (s * 1, 0.25, 0.25), 0.34, 0.1, (0, -0.9, 0))
-        for i in range(-2, 3):
-            mechon(m, (i * 0.4, -0.15, -1), 0.5 if mujer else 0.26, 0.13, (0, -0.6 if mujer else -0.5, 0))
+        # las puntas llegan a los ojos y el pelo tapa las orejas
+        casco(m, 1.6, -0.45, 1.05)
+        baja = -8 if mujer else 0
+        for az0, az1, th1 in ((-34, -62, 112), (-26, -40, 93), (-16, -20, 86), (-6, 2, 95), (6, 20, 86), (18, 40, 94), (32, 62, 112)):
+            peinado(m, az0, 14, az1, th1 + baja, 0.085, 0.2)
+        for s in lados:
+            peinado(m, s * 66, 18, s * 84, 122, 0.085, 0.24)
+            if not mujer:
+                for az0, az1 in ((92, 108), (118, 132), (146, 156)):
+                    peinado(m, s * az0, 18, s * az1, 132, 0.095, 0.2)
+        if mujer:
+            cola(m, False)
+        else:
+            peinado(m, 180, 18, 180, 136, 0.1, 0.2)
     elif corte == "rulos":
         casco(m, 1.5, -0.4)
-        n = 30 if mujer else 24
-        for i in range(n):
+        for i in range(24):
             a = i * 2.399
-            hh = 0.12 + (i / n) * (1.9 if mujer else 1.45)
+            hh = 0.12 + (i / 24) * 1.45
             rr = RADIO * 1.08
             z = math.sin(a) * math.sin(hh) * rr - 0.04
             y = math.cos(hh) * rr + 0.02
             if z > RADIO * 0.55 and y < RADIO * 0.55:
                 continue
             m.bola(0.105 + (i % 3) * 0.012, (math.cos(a) * math.sin(hh) * rr, CABEZA.y + y, z), "cabeza", "pelo", (1, 1, 1), 5, 3)
+        if mujer:
+            # la cola de rulos, atrás y a un costado
+            for x, y, z, r in ((-0.2, 0.2, -0.32, 0.12), (-0.34, 0.12, -0.3, 0.125), (-0.41, -0.02, -0.27, 0.12), (-0.27, -0.02, -0.38, 0.12), (-0.36, -0.16, -0.27, 0.11), (-0.29, -0.28, -0.27, 0.09)):
+                m.bola(r, (x, CABEZA.y + y, z), "cabeza", "pelo", (1, 1, 1), 5, 3)
     elif corte == "melena":
-        casco(m, 1.9, -0.25)
-        for i in range(-3, 4):
-            mechon(m, (i * 0.24, 0.85, 0.78 - abs(i) * 0.05), 0.2, 0.1, (i * 0.05, -0.7, 0.1))
-        for i in range(11):
-            a = math.pi * (0.02 + i / 10 * 0.96)
-            largo = (0.78 if mujer else 0.52) + (i % 2) * 0.06
-            mechon(m, (math.cos(a) * 1.02, -0.05, -math.sin(a) * 0.95 - 0.05), largo, 0.15, (0, -0.85, 0))
-        for s in (-1, 1):
-            mechon(m, (s * 0.98, 0.1, 0.3), 0.5, 0.11, (0, -0.95, 0))
+        # la vincha blanca por encima de todo; abajo de ella, el flequillo y el pelo hasta los hombros
+        casco(m, 1.25, 0, 1.08)
+        rv = RADIO * 1.2
+        m.torno([(0, -0.04), (rv, -0.04), (rv * 0.96, 0.04), (0, 0.04)], 16, (0, CABEZA.y + 0.14, 0), "cabeza", "vincha", (1, 1, 0.98), Euler((0.12, 0, 0)).to_matrix())
+        for i in range(14):
+            peinado(m, i * 25.7, 8, i * 25.7 + 9, 78, 0.09, 0.12)
+        for az, th in ((-50, 99), (-29, 88), (-10, 94), (12, 87), (31, 93), (51, 100)):
+            peinado(m, az, 75, az * 1.08, th, 0.06, 0.07)
+        # el largo de atrás frena arriba del número de la espalda
+        largos = (0.53, 0.56, 0.48, 0.42, 0.44) if mujer else (0.2, 0.26, 0.27, 0.29, 0.31)
+        for az, largo, ancho in zip((64, 88, 113, 140, 166), largos, (0.06, 0.08, 0.09, 0.095, 0.095)):
+            for s in lados:
+                colgado(m, s * az, largo, ancho, 0.01 if mujer else 0.07)
     elif corte == "mohicano":
-        casco(m, 1.3, -0.3, 1.02)
-        for i in range(7):
-            a = -0.7 + i * 0.42
-            mechon(m, (0, math.cos(a), -math.sin(a)), 0.3 - abs(i - 2.5) * 0.02, 0.12, (0, 0, -0.15), None, 0.45)
+        # la franja sola, de la frente a la nuca: los costados van rapados
+        for i in range(11):
+            a = -0.85 + i * 0.28
+            mechon(m, (0, math.cos(a), -math.sin(a)), 0.25 - abs(i - 4) * 0.012, 0.115, (0, 0, -0.2), None, 0.62)
     return m
 
 
-CORTES = ["corto", "rulos", "melena", "rapado", "flequillo", "mohicano"]
+CORTES = ["corto", "puas", "rulos", "melena", "rapado", "flequillo", "mohicano"]
 
 
 # ── LAS ANIMACIONES: las poses de muneco3d.posar, cuadro por cuadro ──
