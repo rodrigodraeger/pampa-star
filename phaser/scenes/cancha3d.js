@@ -102,6 +102,7 @@
       var panelVivo = this.panel3d && this.panel3d.visible && this.panelLayer && this.panelLayer.visible && !(this.cineLayer && this.cineLayer.visible && this.cineBG);
       if (!cineVivo && !panelVivo) return;
       c.mundo.vivir(dt, this._hin);
+      if (!cineVivo && this.paseEn3D()) { this.paseCancha3D(c); c.tex.source[0].update(); return; }
       var donde = this.jugadaEnCancha3D();
       var k = 1 - Math.pow(0.04, dt);
       c.camX += (donde.x - c.camX) * k;
@@ -130,6 +131,30 @@
         this.panel3d.x = -((c.camX - xs) / q) * (SW / (c.mundo.baja ? 320 : RW));
       }
       c.tex.source[0].update();
+    },
+
+    /* EL PASE LARGO Y EL SAQUE (25/dic): el plano profundo de match.js dibuja
+       una cancha plana en la franja de arriba, y en medio del 3D cortaba a eso.
+       Con la cancha a pantalla entera va la de verdad: la cámara sale de atrás
+       de quien la tira, le pasa por al lado y avanza con la pelota */
+    paseEn3D() { return !!(this._prof && this._prof.activo && this.panel3d && this.munecosEnPartido() && this.cancha3DEntera()); },
+    paseCancha3D(c) {
+      var p = this._prof, t = p.t, llega = 1 - (1 - t) * (1 - t), F = 620, CY = 2.7, HY = 190;
+      var camX = 4 + (this.game.registry.get("movimiento") === "suave" ? 5 : 18) * t * t * (3 - 2 * t);
+      /* de metros en la cancha a la pantalla: lo que mide un metro a esa distancia */
+      var poner = function (o, x, y, z, alto) {
+        var m = F / Math.max(0.1, x - camX);
+        o.setPosition(SW / 2 + m * z, HY + m * (CY - y)).setScale(m * alto / o.height).setAlpha(1).setVisible(x - camX > 1.2);
+        return m;
+      };
+      p.g.setVisible(false);
+      if (c.munecos) { c.munecos.grupo.visible = false; c.munecos.capa.setVisible(false); }
+      poner(p.tirador, 10, 0, -1.3, 1.9);
+      p.sombraR.setScale(poner(p.receptor, 36, 0, 0.9, 1.9) / 40).setPosition(p.receptor.x, p.receptor.y);
+      poner(p.pelota, 10.8 + 24.6 * llega, 0.25 + 18 * t * (1 - t), -1 + 1.8 * llega, 0.5);
+      if (this.panel3d.frame.name !== "cine") this.panel3d.setFrame("cine");
+      this.panel3d.setPosition(0, 0);
+      c.mundo.dibujar({ modo: "cine", fondo: "pase", x: camX, y: CY, z: 0, giro: -Math.PI / 2, f: F, hy: HY });
     },
 
     /* los planos del cine: el horizonte, el arco y el centro óptico salen de
@@ -464,11 +489,12 @@
     try { this.panelCancha3D(); } catch (e) { console.error("[cancha3d] panel: " + (e && e.message)); }
   };
 
-  /* el modo profundo del panel apaga el lateral: el 3D se apaga con él */
+  /* el modo profundo del panel apaga el lateral: el 3D se apaga con él, salvo
+     que el pase vaya en la cancha 3D */
   var lateralViejo = proto.modoLateralVisible;
   proto.modoLateralVisible = function (v) {
     lateralViejo.call(this, v);
-    if (this.panel3d) this.panel3d.setVisible(v && !(this._c3d && this._c3d.apagada));
+    if (this.panel3d) this.panel3d.setVisible((v || this.paseEn3D()) && !(this._c3d && this._c3d.apagada));
   };
 
   /* el gol propio también infla la red y hace saltar la tribuna 3D */

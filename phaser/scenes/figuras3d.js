@@ -667,17 +667,17 @@
       catch (e) { console.error("[figuras3d] no se pudo armar: " + (e && e.message)); fallo = true; return; }
     }
     escena._huboFiguras3d = true;
-    var usados = {}, fr = escena._fr;
+    var usados = {}, fr = escena._fr, pase = escena._prof;
     grupos.forEach(function (grupo, n) {
       /* la hoja va en el lugar de la primera figura visible, dentro de su mismo contenedor */
       var hoja = capa.hoja(n), im = capa.imagenDe(hoja), primera = grupo.primera, padre = grupo.padre, puestas = [];
       if (primera) {
-        if (padre) { if (im.parentContainer !== padre) padre.add(im); padre.moveBelow(im, primera); }
-        else {
-          if (im.parentContainer) { im.parentContainer.remove(im); escena.children.add(im); }
-          escena.children.moveBelow(im, primera);
-          im.setDepth(primera.depth);
-        }
+        var lista = padre || escena.children;
+        if ((im.parentContainer || null) !== padre) { if (padre) padre.add(im); else { im.parentContainer.remove(im); escena.children.add(im); } }
+        /* moveBelow no toca lo que ya está más abajo: en el pase largo la hoja
+           quedaba donde estaba la corrida, tapada por el pasto */
+        if (lista.getIndex(im) !== lista.getIndex(primera) - 1) { lista.bringToTop(im); lista.moveBelow(im, primera); }
+        if (!padre) im.setDepth(primera.depth);
         im.setScrollFactor(primera.scrollFactorX, primera.scrollFactorY);
       }
       im.setVisible(!!primera);
@@ -693,7 +693,8 @@
         var circ = circuloDe(o);
         var B = c.m.busto || !!circ, CU = c.m.cuerpo, PJ = c.m.personaje, q = B || CU ? { j: c.m.j || null, rival: !!c.m.rival, arq: !!(c.m.j && c.m.j.pos === "ARQ") } : deQuien(escena, c.m), pose = B || CU ? POSES.parado : POSES[DE_DIBUJO[c.m.id]];
         /* el dibujo de espaldas es uno solo, parado: el modelo le pega */
-        if (fr && fr.resuelto && o === fr.tirador) pose = fr.pie === "izq" ? POSES.patear_espaldas_izq : POSES.patear_espaldas;
+        var tira = !!pase && pase.activo && o === pase.tirador;
+        if (tira || (fr && fr.resuelto && o === fr.tirador)) pose = !tira && fr.pie === "izq" ? POSES.patear_espaldas_izq : POSES.patear_espaldas;
         var look = c.m.look || null, vos = !!c.m.vos;
         if (CU) {
           var quien = escena.personajes && escena.personajes[escena.sel | 0];
@@ -709,7 +710,7 @@
         /* el centro del dibujo, con su origen y su giro */
         var w = Math.abs(o.displayWidth), h = Math.abs(o.displayHeight), ox = (0.5 - o.originX) * w, oy = (0.5 - o.originY) * h;
         var cs = Math.cos(o.rotation), sn = Math.sin(o.rotation);
-        var cambio = o._f3dKey !== o.texture.key;
+        var cambio = o._f3dKey !== o.texture.key || (tira && pase.t === 0);
         o._f3dKey = o.texture.key;
         var pinta = capa.modelos[clave] ? null : (PJ ? pintaDePersonaje(PJ) : ((B || CU) && (look || vos) ? pintaDeVos(escena, look) : pintaDe(escena, q.j, q.rival, q.arq)));
         var cx = o.x + ox * cs - oy * sn + ox0, cy = o.y + ox * sn + oy * cs + oy0;

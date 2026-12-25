@@ -48,7 +48,7 @@ function imagen(key, x, y, w, h) {
   return { type: "Image", texture: { key: key }, frame: { name: "__BASE" }, x: x, y: y, displayWidth: w, displayHeight: h, originX: 0.5, originY: 0.5, rotation: 0, scaleX: 1, alpha: 1, visible: true, depth: 0, scrollFactorX: 1, scrollFactorY: 1 };
 }
 function escena(lista) {
-  var E = { game: W.PAMPA_GAME, puestas: [], bolas: [], children: { list: lista, moveBelow: function () {} } };
+  var E = { game: W.PAMPA_GAME, puestas: [], bolas: [], children: { list: lista, moveBelow: function () {}, bringToTop: function () {}, getIndex: function (o) { return lista.indexOf(o); } } };
   var hoja = { setDepth: function () {}, setScrollFactor: function () {}, setVisible: function () {}, setPosition: function () {} };
   var hechos = {};
   E._figuras3d = {
