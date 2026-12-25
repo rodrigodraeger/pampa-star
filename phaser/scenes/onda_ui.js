@@ -51,12 +51,19 @@
   }
 
   /* el corte seco: figuras, pintura y lo dibujado en el fondo saltan juntos a
-     otro encuadre, sin tween. Los carteles (cineInfo, cineBig) no se tocan. */
+     otro encuadre, sin tween. Los carteles (cineInfo, cineBig) no se tocan, y
+     las placas con los nombres, que van con las figuras, quedan donde estaban
+     y de su tamaño: agrandadas, RIVAL · LARA G. se cortaba en el borde */
   function encuadre(sc, s, fx, fy) {
     var px = fx * (1 - s), py = fy * (1 - s);
     sc.cineContent.setScale(s).setPosition(px, py);
     sc.cineBG.setScale(s).setPosition(px, py);
     if (sc.cineFondo && sc.cineFondo.visible) sc.cineFondo.setScale(s).setPosition(px + W / 2 * s, py + H / 2 * s);
+    (sc.placasCine || []).forEach(function (o) {
+      if (!o || !o.active) return;
+      var p = o._suLugar = o._suLugar || { x: o.x, y: o.y };
+      o.setScale(1 / s).setPosition((p.x - px) / s, (p.y - py) / s);
+    });
   }
 
   function focoDe(sp, sr) {

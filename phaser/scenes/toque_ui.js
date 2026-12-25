@@ -65,7 +65,7 @@
       this.cineBG.clear();
       var arqT = this.toqueFondo();
       /* teñir las poses ahora y no en el golpe (cada una cuesta su tirón) */
-      if (j.esVos) [self.corridaDe ? self.corridaDe(j, false) : "corriendo", "recibiendo", "remate", "volea", "cabezazo", "chilena"].forEach(function (p) { self.poseDePlano(p, j, false); });
+      if (j.esVos) [self.corridaDe ? self.corridaDe(j, false) : "corriendo", "recibiendo", "remate", "cabezazo", "chilena"].forEach(function (p) { self.poseDePlano(p, j, false); });
       var alta = e.anillo.tecnica === "cabezazo", baja = e.T.h <= C.tecnicas.remate.h[1];
       var tq = this._tq = { e: e, j: j, alFinal: alFinal, pre: guia ? guia.pre_s : 0.8, obj: null, teclado: false, ev: [], teclas: [], alta: alta, arq: arqT };
       tq.sombra = this.add.ellipse(0, 0, 32, 12, 0x000000, 0.4);
@@ -188,11 +188,17 @@
       l.lineStyle(5, 0xffffff, 1);
       l.lineBetween(g1.x, g1.y, t1.x, t1.y); l.lineBetween(g2.x, g2.y, t2.x, t2.y); l.lineBetween(t1.x, t1.y, t2.x, t2.y);
       this.cineContent.add(l);
-      var karq = this.poseRivalNaranja ? this.poseRivalNaranja("arquero_ataja") : null;
+      /* 25/dic: quien ataja espera en guardia, como en el frente (Rodri, 15/nov:
+         "está siempre en la misma postura"). La de rodillas tiene el hueco de
+         la pelota: va recién cuando la agarra (toqueAgarra). Sin el arte de
+         la guardia, la de antes */
+      var kg = this.poseKey ? this.poseKey("arquero_guardia") : null;
+      var karq = kg || (this.poseRivalNaranja ? this.poseRivalNaranja("arquero_ataja") : null);
       if (!karq) karq = this.figuraArquero("ataja", "toque (arquero rival)", true);
-      var pa = P(12.1, 2.5);
+      var pa = P(12.1, 2.5), altoArq = 1.9 * HPX * pa.s;
       var arq = this.add.image(pa.x, pa.y, karq).setOrigin(0.5, 1);
-      arq.setScale(this.escalaDePose("arquero_ataja", 1.9 * HPX * pa.s, arq));
+      arq.setScale(kg ? this.escalaDePose("arquero_guardia", altoArq * this.BAL.frente.camara.arquero_guardia_alto, arq) : this.escalaDePose("arquero_ataja", altoArq, arq));
+      arq._guardia = kg ? pa.s : 0;
       this.cineContent.add(arq);
       return arq;
     },
@@ -412,11 +418,23 @@
         targets: tq.bola, x: meta.x, y: meta.y, scale: tq.bolaEsc * (meta.s || 0.8), duration: this.msV(520), ease: "Quad.easeOut",
         onComplete: function () {
           d.sentir();
+          if (res.outcome === "atajada" && tq.arq._guardia) self.toqueAgarra(tq);
           self.punch(d.titulo, d.sub, d.color);
           if (despues) self.tweens.add({ targets: tq.bola, x: despues.x, y: despues.y, alpha: 0.4, duration: self.msV(380), ease: "Quad.easeOut" });
           self.time.delayedCall(self.msV(C.desenlace_leer_ms), function () { self.salirCine(); });
         }
       });
+    },
+
+    /* la agarró: deja la guardia y va de rodillas, con la pelota en el hueco de
+       ese dibujo y por detrás (lo mismo que ponerArqueroQueAtaja en el cine) */
+    toqueAgarra(tq) {
+      var a = tq.arq, pel = this.game.registry.get("poses").poses.arquero_ataja.pelota;
+      a.setTexture(this.poseRivalNaranja("arquero_ataja"));
+      a.setScale(this.BAL.cine.arquero_en_arco.agarra.alto * 2.44 * HPX * a._guardia / a.height);
+      var p = this.puntoDePose(a, pel), TP = this.texPelota(Math.max(16, pel.r * 2 * a.displayHeight));
+      tq.bola.setTexture(TP.key).setScale(TP.esc).setPosition(p.x, p.y);
+      this.cineContent.moveBelow(tq.bola, a);
     }
   });
 })();

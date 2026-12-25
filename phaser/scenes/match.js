@@ -1780,9 +1780,10 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        existían y había que usar 'corriendo', que es de PERFIL: el que la tira
        te mostraba el costado en vez de darte la espalda, y era lo que más se
        notaba del modo. Llegaron con la tanda de las 32.
-         de_espaldas  → el que la tira, alejándose de la cámara
+         de_espaldas_sin_pelota → el que la tira, alejándose de la cámara (la
+                        otra trae la pelota pintada y se veían dos)
          recibiendo   → el que espera el pase, de frente y chico al fondo */
-    const kT = this.poseMia(this.poseKey("de_espaldas") ? "de_espaldas" : "corriendo", opts.de || this.st.mios[this.st.ctrl]);
+    const kT = this.poseMia(this.poseKey("de_espaldas_sin_pelota") ? "de_espaldas_sin_pelota" : "corriendo", opts.de || this.st.mios[this.st.ctrl]);
     if (kT) { p.tirador.setTexture(kT).setVisible(true).setOrigin(0.5, 1).setAlpha(1); }
     /* el que recibe: si es del rival, su pose naranja; si es un compañero, la
        de recibir de frente */
@@ -2821,8 +2822,9 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     r.on("pointerdown", (p, x, y, ev) => { ev && ev.stopPropagation && ev.stopPropagation(); this._uiTocado = this.time.now; this.onBotonAccion(); });
     /* Anime A: botón secundario CHICO de ciclado manual en defensa (48px, mobile) */
     if (this._vista4) {
-      const bc = this.add.rectangle(838, 396, 150, 48, 0xdcd6c2, 0.92).setStrokeStyle(2, 0x0a1f13).setInteractive({ useHandCursor: true });
       const bct = this.add.text(838, 396, "⇄ MARCAR CON OTRO", { fontFamily: window.PF.texto, fontSize: "13px", color: "#0a1f13", fontStyle: "bold" }).setOrigin(0.5);
+      /* 25/dic: con la letra del teléfono el rótulo se salía por los dos lados */
+      const bc = this.add.rectangle(838, 396, Math.max(150, Math.ceil(bct.width) + 16), 48, 0xdcd6c2, 0.92).setStrokeStyle(2, 0x0a1f13).setInteractive({ useHandCursor: true });
       this.hudLayer.add([bc, bct]);
       this._btnCambiar = [bc, bct];
       bc.on("pointerdown", (p, x, y, ev) => {
@@ -3556,7 +3558,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         SW: FLU ? {
           texto: aereo && aereo.zona ? "CENTRO" : "PASE ALTO",
           sub: aereo ? "a " + (st.mios[aereo.idx].esVos ? "VOS" : String(st.mios[aereo.idx].nombre || "").toUpperCase()) + " · " + aereo.pct + "%" : null,
-          bloqueada: !aereo, motivo: aereo ? null : "NADIE PARA RECIBIRLA",
+          bloqueada: !aereo, motivo: aereo ? null : "NADIE LA RECIBE",
           cb: () => this.confirmarCentro(aereo)
         } : null,
         /* 20/oct, Rodri: adentro del área el remate lo decide EL TOQUE. Con un
@@ -3568,7 +3570,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         E: { texto: "TIRO", sub: !puedeT ? null : (this.FLAGS.v8_tiro_comandos !== false && !(this.frenteActivo() && !P.pelotaAltaVigente(st)) && this.toqueEnArea()) ? (libre || rivalIdx == null ? "EL TOQUE · acomodate y pegá" : window.PampaDuel.lecturaDuelo(chance(tir)) + ", " + this.BAL.aguante.costo_tiro + " aguante · TOQUE") : libre || rivalIdx == null ? this.BAL.aguante.costo_tiro + " aguante · " + desde
           /* sexta auditoría del 7/nov: con marca, el % se leía como chance de gol. Es el duelo con el
              que te marca: arranca por su nombre (lo último que corta encajarTexto) y dice desde dónde */
-          : "contra " + String(rival.nombre || "el rival").toUpperCase() + " " + Math.round(chance(tir) * 100) + "% · " + (L.cerca < 0.35 ? "de lejos" : L.cerca > 0.8 ? "de cerca" : "de media distancia") + " · si ganás, pateás · " + this.BAL.aguante.costo_tiro + " aguante" + porque, bloqueada: !puedeT || tir.bloqueada, motivo: !puedeT ? "de tu campo no llega" : tir.motivo, cb: () => this.resolverTiro(false, rivalIdx, libre) }
+          : "contra " + String(rival.nombre || "el rival").toUpperCase() + " " + Math.round(chance(tir) * 100) + "% · " + (L.cerca < 0.35 ? "de lejos" : L.cerca > 0.8 ? "de cerca" : "de media distancia") + " · si ganás, pateás · " + this.BAL.aguante.costo_tiro + " aguante" + porque, bloqueada: !puedeT || tir.bloqueada, motivo: !puedeT ? "de acá no llega" : tir.motivo, cb: () => this.resolverTiro(false, rivalIdx, libre) }
       },
       centro: unico || (listos ? {
         texto: "★ ESPECIAL", sub: listos + (listos === 1 ? " para usar" : " para elegir"),
@@ -6381,7 +6383,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       this.txtEnvion, this.txtEnvionEstado, this.txtFichas, this.txtMano, this.tickerTxt];
     /* 22/oct, Rodri: el rótulo del portador ("▲ 10 · VALEN") quedaba encima
        del panel del final */
-    apagar.push(this.radarMarco, this._radarTuArco, this._rotDefensa, this._rotEstrella, this.panelNombre);
+    apagar.push(this.radarMarco, this._radarTuArco, this._rotDefensa, this._rotEstrella, this.panelNombre, this.panelMarca);
     apagar.forEach(o => o && o.setVisible(false));
     (this.radarNumsMios || []).forEach(t => t.setVisible(false));
     if (this.radarVos) this.radarVos.setVisible(false);
@@ -6405,7 +6407,6 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        línea. Todo entre la línea (337) y las salidas (arriba en ~465) */
     this.anotarGoles();
     const gano = st.golesMio > st.golesRival, empate = st.golesMio === st.golesRival;
-    const franja = this.add.rectangle(480, 396, 960, 132, P.n.caja, 0.94);
     const titulo = this.add.text(480, 352, empate ? "EMPATE" : (gano ? "GANASTE" : "PERDISTE"),
       { fontFamily: window.PF.display, fontSize: "18px", color: empate ? "#f6efdc" : (gano ? P.acento : P.calido) }).setOrigin(0.5);
     const cifra = this.add.text(480, 378, "VOS " + st.golesMio + " - " + st.golesRival + " " + this.nombreRival,
@@ -6437,10 +6438,19 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       hito = primerGol && primeraVictoria ? "Tu primer gol y tu primera victoria de la carrera"
         : primerGol ? "Tu primer gol de la carrera" : primeraVictoria ? "Tu primera victoria de la carrera" : null;
     }
-    const textos = renglones.map((r, i) => this.add.text(480, 402 + i * 16, r,
+    const textos = renglones.map(r => this.add.text(480, 402, r,
       { fontFamily: window.PF.texto, fontSize: "14px", color: "#f6efdc", align: "center", wordWrap: { width: 900 } }).setOrigin(0.5));
-    if (hito) textos.push(this.add.text(480, 402 + renglones.length * 16, hito,
+    if (hito) textos.push(this.add.text(480, 402, hito,
       { fontFamily: window.PF.texto, fontSize: "14px", color: "#ffd84d", fontStyle: "bold" }).setOrigin(0.5));
+    /* en el teléfono la letra crece: los renglones se separan lo que miden, y si
+       el bloque llega a las escuadras del cursor de las salidas (457) sube por
+       la franja del relator, ya apagada */
+    const alto = Math.min(...textos.map(t => t.height)), tel = window.PampaPiel.factorDe(this.game) > 1, paso = tel ? alto : 16;
+    let y = tel ? cifra.getBounds().bottom : 394;
+    textos.forEach(t => { const h = paso * (t.height / alto || 1); t.setY(y + h / 2); y += h; });
+    const sube = Math.max(0, Math.ceil(y - (tel ? 454 : 462)));
+    [linea, titulo, cifra].concat(textos).forEach(o => o.setY(o.y - sube));
+    const franja = this.add.rectangle(480, 396 - sube / 2, 960, 132 + sube, P.n.caja, 0.94);
     this.menuLayer.add([franja, linea, titulo, cifra].concat(textos));
   }
   /* cada gol con quién y el minuto: lo llama el update y el pitazo. El que
@@ -7222,6 +7232,12 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this.lblGuts = this.add.text(MD.xEtq, MD.yGuts, "AGUANTE", { fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2" }).setOrigin(0, 0.5);
     this.txtGuts = this.add.text(MD.xNum, MD.yGuts, "", { fontFamily: window.PF.display, fontSize: "13px", color: "#f6efdc" }).setOrigin(1, 0.5);
     this.gutsG = this.add.graphics();
+    /* 25/dic: con la letra del teléfono "AGUANTE RIVAL" llega al número y la
+       barra quedaba dibujada encima. Ahí la barra va arriba del renglón, en la
+       fila libre de ENVIÓN y a todo lo ancho */
+    this.lblGuts.setText("AGUANTE RIVAL");
+    if (MD.xEtq + this.lblGuts.width > MD.xBarra) { MD.xBarra = MD.xEtq; MD.wBarra = MD.xNum - MD.xEtq; MD.yBarra = MD.yEnvion; }
+    this.lblGuts.setText("AGUANTE");
     this.hudLayer.add([barra, this.txtMarcador, this.txtDivision, this.txtReloj, this.gutsG, this.lblGuts, this.txtGuts]);
     /* V6 §2 R3: el MEDIDOR DE ENVIÓN — barra + NÚMERO siempre (accesibilidad).
        La poda del 22/oct lo apaga con balance.flags.envion */
@@ -7585,7 +7601,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     /* PIEL P5: la barra va en su fila, entre la etiqueta y el número, y NO
        toca el borde de abajo (antes llegaba a y=542 con el canvas en 540). */
     const MD = this.MEDIDORES;
-    const bx = MD.xBarra, by = MD.yGuts - 5, bw = MD.wBarra, bh = 10;
+    const bx = MD.xBarra, by = (MD.yBarra || MD.yGuts) - 5, bw = MD.wBarra, bh = 10;
     const g = this.gutsG; g.clear();
     g.fillStyle(0x0a1f13, 0.85); g.fillRect(bx - 2, by - 2, bw + 4, bh + 4);
     g.fillStyle(color, 1); g.fillRect(bx, by, bw * frac, bh);

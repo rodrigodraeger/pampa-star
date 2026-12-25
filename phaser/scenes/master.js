@@ -940,11 +940,14 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     this.vaciarVista();
     this._atrasVista = () => this.scene.restart();   // L04: como ◀ VOLVER A LA TABLA
     this.fondoDeEstilo("master.vistaCodigo");
-    this.add.text(W / 2, 46, "CÓDIGO DE CARRERA", { fontFamily: window.PF.display, fontSize: "16px", color: "#ffd84d" }).setOrigin(0.5);
+    const titCod = this.add.text(W / 2, 46, "CÓDIGO DE CARRERA", { fontFamily: window.PF.display, fontSize: "16px", color: "#ffd84d" }).setOrigin(0.5);
     /* revisión L03: PEGAR UN CÓDIGO está en elegir club, que no aparece si el
        teléfono ya tiene una carrera; ahí está en ✕ empezar otra carrera */
-    this.add.text(W / 2, 74, "Tu carrera entera, en un texto. Guardalo en un mensaje o en una nota: si el teléfono borra el juego, o si cambiás de teléfono, lo pegás en JUGAR CARRERA → PEGAR UN CÓDIGO y seguís desde esta fecha (si ese teléfono ya tiene otra carrera: ✕ empezar otra carrera → PEGAR UN CÓDIGO EN SU LUGAR).", {
+    const ayudaCod = this.add.text(W / 2, 74, "Tu carrera entera, en un texto. Guardalo en un mensaje o en una nota: si el teléfono borra el juego, o si cambiás de teléfono, lo pegás en JUGAR CARRERA → PEGAR UN CÓDIGO y seguís desde esta fecha (si ese teléfono ya tiene otra carrera: ✕ empezar otra carrera → PEGAR UN CÓDIGO EN SU LUGAR).", {
       fontFamily: window.PF.texto, fontSize: "14px", color: "#f6efdc", align: "center", wordWrap: { width: 780 }, lineSpacing: 2 }).setOrigin(0.5, 0);
+    /* en el teléfono la letra crece y la ayuda pisaba la ficha: sube con el título lo que le falte */
+    const sube = Math.max(0, Math.ceil(ayudaCod.getBounds().bottom) - 146);
+    titCod.y -= sube; ayudaCod.y -= sube;
     /* lo que lleva, con números: así se reconoce un código viejo de uno nuevo */
     const t = this.save.temporada || {};
     const div = (this.Ma.DIVISIONES.find(d => d.id === this.save.division) || {}).n || this.save.division;
@@ -1126,8 +1129,10 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     /* 23/oct, Rodri: los menús sin música. El mapa y la entrevista suenan
        con el tema del título */
     this.pedirMusica("espera");
-    this.add.text(W / 2, 26, "ARMÁ TU CARRERA", { fontFamily: window.PF.display, fontSize: "18px", color: "#ffd84d" }).setOrigin(0.5);
-    this.add.text(W / 2, 54, "de la PRIMERA B de tu localidad al MUNDIAL · el campeón SUBE de división", { fontFamily: window.PF.texto, fontSize: "13px", color: "#f6efdc" }).setOrigin(0.5);
+    /* en el teléfono la letra crece y la bajada pisaba el primer nombre del mapa */
+    const sube = window.PampaPiel.factorDe(this.game) > 1 ? 9 : 0;
+    this.add.text(W / 2, 26 - sube, "ARMÁ TU CARRERA", { fontFamily: window.PF.display, fontSize: "18px", color: "#ffd84d" }).setOrigin(0.5);
+    this.add.text(W / 2, 54 - sube, "de la PRIMERA B de tu localidad al MUNDIAL · el campeón SUBE de división", { fontFamily: window.PF.texto, fontSize: "13px", color: "#f6efdc" }).setOrigin(0.5);
 
     /* tu club: pueblo del roster con su apodo (stepper con flechas dibujadas) */
     const roster = this.game.registry.get("roster");
@@ -1566,9 +1571,9 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     renglones.push(this.add.text(fx + medioF, fichaY + 44, this.Ma.nombreDeTuClub(sel, this.game.registry.get("roster")), { fontFamily: window.PF.texto, fontSize: "15px", fontStyle: "bold", color: "#f6efdc", align: "center", wordWrap: { width: 200 } }).setOrigin(0.5));
     /* si el nombre ya trae la localidad ("El Bagual de Winifreda"), abajo no se repite */
     if (this.Ma.nombreDeTuClub(sel, this.game.registry.get("roster")).indexOf(sel) < 0) renglones.push(this.add.text(fx + medioF, fichaY + 82, "de " + sel, { fontFamily: window.PF.texto, fontSize: "13px", color: "#7ee08a", align: "center", wordWrap: { width: 200 } }).setOrigin(0.5));
-    renglones.push(this.add.text(fx + medioF, fichaY + 112, "arranca en " + divN, { fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2" }).setOrigin(0.5));
+    renglones.push(this.add.text(fx + medioF, fichaY + 106, "arranca en " + divN, { fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2" }).setOrigin(0.5));
     const zN = (M.ZONAS[info.zona] || {}).n || "—";
-    renglones.push(this.add.text(fx + medioF, fichaY + 132, "zona " + zN.toLowerCase(), { fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2" }).setOrigin(0.5));
+    renglones.push(this.add.text(fx + medioF, fichaY + 126, "zona " + zN.toLowerCase(), { fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2" }).setOrigin(0.5));
     capa.add(renglones);
     /* en el teléfono la letra crece: los renglones bajan y la ficha se estira */
     const antes = renglones.map(t => t.y);
