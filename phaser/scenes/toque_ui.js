@@ -65,7 +65,7 @@
       this.cineBG.clear();
       var arqT = this.toqueFondo();
       /* teñir las poses ahora y no en el golpe (cada una cuesta su tirón) */
-      if (j.esVos) [self.corridaDe ? self.corridaDe(j, false) : "corriendo", "recibiendo", "remate", "volea", "cabezazo", "chilena"].forEach(function (p) { self.poseDePlano(p, j, false); });
+      if (j.esVos) [self.corridaDe ? self.corridaDe(j, false) : "corriendo", "recibiendo", "remate", "cabezazo", "chilena"].forEach(function (p) { self.poseDePlano(p, j, false); });
       var alta = e.anillo.tecnica === "cabezazo", baja = e.T.h <= C.tecnicas.remate.h[1];
       var tq = this._tq = { e: e, j: j, alFinal: alFinal, pre: guia ? guia.pre_s : 0.8, obj: null, teclado: false, ev: [], teclas: [], alta: alta, arq: arqT };
       tq.sombra = this.add.ellipse(0, 0, 32, 12, 0x000000, 0.4);

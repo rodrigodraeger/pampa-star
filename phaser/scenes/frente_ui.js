@@ -84,16 +84,20 @@
     /* la lectura de arriba (LO TAPA EL 4, ¡bien perfilado!...) va al medio de
        la cancha; en el teléfono, con la letra grande, llegaba al rótulo de
        arriba a la izquierda (· DE FRENTE AL ARCO ·) y se corre lo justo. Si
-       corrida choca con la primera pegada (las cuatro del tiro libre) o se
-       sale de la pantalla, va debajo de la leyenda, a lo ancho */
+       corrida se sale de la pantalla, va en dos renglones en ese mismo lugar
+       (debajo de la leyenda tapaba los números de quienes defienden); si
+       choca con la primera pegada (las cuatro del tiro libre), va debajo de
+       la leyenda, a lo ancho */
     frenteLectura(fr, txt) {
+      fr.lecturaDe = txt;
       fr.lectura.setText(txt).setPosition(W / 2 - 60, 54);
       var bRot = fr.rotulo.getBounds(), bLec = fr.lectura.getBounds();
       if (txt && bLec.x < bRot.right + 8 && bLec.y < bRot.bottom) fr.lectura.x += bRot.right + 8 - bLec.x;
       var izqBot = X_BOT - ANCHO_BOT / 2 - 8, b0 = fr.botones[0];
       var tope = b0 && b0.b.visible && b0.b.y - b0.b.height / 2 < bLec.bottom ? izqBot : W - 8;
       if (fr.lectura.getBounds().right > tope) {
-        fr.lectura.setPosition(izqBot / 2, fr.leyenda.getBounds().bottom + 4 + bLec.height / 2);
+        if (tope > izqBot) fr.lectura.setText(txt.replace(/ · (?!.* · )/, "\n")).setPosition((bRot.right + W) / 2, 54);
+        else fr.lectura.setPosition(izqBot / 2, fr.leyenda.getBounds().bottom + 4 + bLec.height / 2);
       }
     },
     frenteColumna(fr, rotulo, dichos) {
@@ -737,7 +741,7 @@
         txt = "PENAL · " + this.penalAdonde(window.PampaPenal.zonaDe(L.mira.u, L.mira.h, PC)).toUpperCase() + (Math.abs(L.mira.u) > PC.esquina_desde ? " · AL ÁNGULO" : "");
       }
       if (fr.cpu) txt = fr.esRival ? "¡TE PATEAN EL TIRO LIBRE!" : txt;
-      if (fr.lectura.text !== txt) this.frenteLectura(fr, txt);
+      if (fr.lecturaDe !== txt) this.frenteLectura(fr, txt);
       /* la barra del perfil */
       var B = fr.barra, PF = C.perfil, bg = fr.barraG, pos = this.frentePos(fr);
       bg.clear();
