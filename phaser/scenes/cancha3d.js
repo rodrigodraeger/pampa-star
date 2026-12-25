@@ -159,8 +159,13 @@
       /* cancha alta: la cámara subida mirando la tribuna de enfrente, con el
          horizonte donde la escena lo pide (y0); los arcos los dibuja la escena */
       if (cn.tipo === "cancha_alta") {
-        var y0 = o.y0 || Math.round(SH * 0.34), hc = 5 + Math.max(0, (y0 - 184) / 40);
-        return { modo: "cine", fondo: "alta_" + y0, x: (cn.x0 || 0) + t * 0.6, y: hc, z: -2, giro: 0, f: 700 * entra, hy: y0, sinArco: 2 };
+        var y0 = o.y0 || Math.round(SH * 0.34);
+        /* EL TOQUE (y0 262) apoya a quien remata desde y 300: con el horizonte
+           en y0 flotaba delante de la tribuna. Ahí y0 es el alambrado, a 35,5 m
+           de la cámara, y el plano va en un sector de la cancha sin líneas: el
+           área la dibuja la escena */
+        if (y0 > 200) return { modo: "cine", fondo: "toque_" + y0, x: 18 + t * 0.6, y: 7, z: -2, giro: 0, f: 700 * entra, hy: y0 - Math.round(700 * 7 / 35.5), sinArco: 2 };
+        return { modo: "cine", fondo: "alta_" + y0, x: (cn.x0 || 0) + t * 0.6, y: 5, z: -2, giro: 0, f: 700 * entra, hy: y0, sinArco: 2 };
       }
       /* escena: a la altura de los ojos, de costado, con la cámara que se
          desliza despacio mientras la pose queda quieta */

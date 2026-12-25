@@ -437,7 +437,7 @@
         (PUNTAS[h] || []).forEach(function (q) { ver(H[h].localToWorld(V.set(q[0], q[1], q[2]))); });
       }
       var M = 0.13;
-      return { w: hi[0] - lo[0] + M * 2, h: hi[1] - lo[1] + M * 2, cx: (hi[0] + lo[0]) / 2, cy: (hi[1] + lo[1]) / 2 };
+      return { w: hi[0] - lo[0] + M * 2, h: hi[1] - lo[1] + M * 2, cx: (hi[0] + lo[0]) / 2, cy: (hi[1] + lo[1]) / 2, m: M };
     },
     /* una figura para este cuadro. d: x, y (centro en pantalla), w, h (lo que
        ocupa), giroZ, espejo, pose (de POSES), clave, pinta, reinicia */
@@ -516,6 +516,12 @@
         m.caja.scale.setScalar(s);
         m.caja.rotation.set(0, 0, -(d.giroZ || 0));
         m.caja.position.set(d.x - SW / 2, SH / 2 - d.y, 0);
+        /* la imagen que la escena apoya por la base (origen abajo): el modelo
+           pisa ahí, y no queda centrado en la caja con los pies en el aire */
+        if (d.base && !d.busto && !d.cuerpo) {
+          var baja = d.h / 2 - s * (e.h / 2 - e.m), gz = d.giroZ || 0;
+          m.caja.position.x -= Math.sin(gz) * baja; m.caja.position.y -= Math.cos(gz) * baja;
+        }
         m.caja.visible = true;
         /* la pelota de esta figura entra en su misma pasada: el cuerpo la tapa o no según dónde quede */
         self.pelotas.forEach(function (p) {
@@ -709,7 +715,7 @@
         var cx = o.x + ox * cs - oy * sn + ox0, cy = o.y + ox * sn + oy * cs + oy0;
         if (circ) { cx = circ.x; cy = circ.y; w = h = circ.r * 2.1; }
         if (cerca && pinta) pinta.fino = 3;
-        var puesta = capa.poner({ x: cx, y: cy, w: w, h: h, giroZ: circ ? 0 : o.rotation, espejo: (!!o.flipX !== (o.scaleX < 0)) !== !!c.m.izq, pose: pose, clave: clave, busto: !!B, cuerpo: !!CU, redondo: circ ? circ.r : 0, giro: CU ? 0 : null, gesto: PJ ? PERSONAJES[PJ].gesto : (cerca ? "esfuerzo" : null), cerca: cerca, arq: q.arq, pinta: pinta, reinicia: cambio && !B && !CU });
+        var puesta = capa.poner({ x: cx, y: cy, w: w, h: h, giroZ: circ ? 0 : o.rotation, base: o.originY === 1, espejo: (!!o.flipX !== (o.scaleX < 0)) !== !!c.m.izq, pose: pose, clave: clave, busto: !!B, cuerpo: !!CU, redondo: circ ? circ.r : 0, giro: CU ? 0 : null, gesto: PJ ? PERSONAJES[PJ].gesto : (cerca ? "esfuerzo" : null), cerca: cerca, arq: q.arq, pinta: pinta, reinicia: cambio && !B && !CU });
         puesta.imagen = o;
         if (!B && !CU) puestas.push(puesta);
       });
