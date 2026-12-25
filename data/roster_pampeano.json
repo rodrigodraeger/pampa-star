@@ -109,7 +109,7 @@
    "clasico": "Surco Hondo"
   },
   "Guatraché": {
-   "apodo": "El Piquillín de Guatraché",
+   "apodo": "El Tala de Guatraché",
    "jugadores": [
     9,
     19,
@@ -299,7 +299,7 @@
   {
    "id": 9,
    "nombre": "Tomi", "nombre_jugadora": "Tami",
-   "apodo": "El Piquillín de Guatraché",
+   "apodo": "El Tala de Guatraché",
    "pueblo": "Guatraché",
    "posicion": "ARQ",
    "posicion_motor": "ARQ",
@@ -499,7 +499,7 @@
   {
    "id": 19,
    "nombre": "Lucho", "nombre_jugadora": "Luli",
-   "apodo": "El Piquillín de Guatraché",
+   "apodo": "El Tala de Guatraché",
    "pueblo": "Guatraché",
    "posicion": "DEF",
    "posicion_motor": "DEF",
@@ -699,7 +699,7 @@
   {
    "id": 29,
    "nombre": "Damián", "nombre_jugadora": "Dani",
-   "apodo": "El Piquillín de Guatraché",
+   "apodo": "El Tala de Guatraché",
    "pueblo": "Guatraché",
    "posicion": "MED",
    "posicion_motor": "VOL",
@@ -899,7 +899,7 @@
   {
    "id": 39,
    "nombre": "Tiziano", "nombre_jugadora": "Tiziana",
-   "apodo": "El Piquillín de Guatraché",
+   "apodo": "El Tala de Guatraché",
    "pueblo": "Guatraché",
    "posicion": "DEL",
    "posicion_motor": "ATA",
@@ -1099,7 +1099,7 @@
   {
    "id": 49,
    "nombre": "Tomás F.", "nombre_jugadora": "Tamara F.",
-   "apodo": "El Piquillín de Guatraché",
+   "apodo": "El Tala de Guatraché",
    "pueblo": "Guatraché",
    "posicion": "ARQ",
    "posicion_motor": "ARQ",
