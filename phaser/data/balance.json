@@ -967,7 +967,8 @@
       "barra_sobra_a_grande": true
     },
     "momento_ms": 950,
-    "_momento": "D3 · cuanto dura el momento de una accion de la semana (la pose con anticipacion y rebote sobre el escenario). Se puede saltear tocando. En 0 no se muestra."
+    "momento_charla_ms": 3400,
+    "_momento": "D3 · cuanto dura el momento de una accion de la semana (la pose con anticipacion y rebote sobre el escenario). Se puede saltear tocando. En 0 no se muestra. momento_charla_ms (25/dic): lo mismo cuando ademas alguien te dice algo, para que se llegue a leer."
   },
   "piel": {
     "_nota": "TANDA DE PIEL (7/ago): LA PALETA, en un solo lugar. Antes los ~250 tonos de marco estaban a mano en 9 archivos. OJO: el VERDE DE LA CANCHA no vive acá — el pasto es campo de juego, no marco, y no se toca desde este bloque.",
@@ -1608,7 +1609,7 @@
       "efecto": { "n": "CON EFECTO", "dice": "la abre y la cierra", "arco": 0.3, "curva": 26, "vel": 1.0, "error": 1.3, "sube": 0, "bonus": 2, "arquero": 0.95, "dice_pie": { "interna": "de cara interna: la abre y la cierra", "tres_dedos": "de tres dedos: curva menos y cuesta más" } },
       "por_arriba": { "n": "POR ARRIBA", "dice": "por arriba de la barrera", "arco": 0.95, "curva": 6, "vel": 0.8, "error": 0.85, "sube": 0, "bonus": 0, "arquero": 1, "h_min": 0.55 },
       "rasante": { "n": "RASANTE", "dice": "al ras del piso", "arco": 0, "curva": 0, "vel": 1.15, "error": 0.8, "sube": 0, "bonus": 2, "arquero": 1, "h_max": 0.12 },
-      "al_palo": { "n": "AL PALO DEL ARQUERO", "dice": "fuerte, al palo donde está él", "arco": 0.1, "curva": 0, "vel": 1.3, "error": 1.1, "sube": 0.04, "bonus": 4, "arquero": 1, "al_palo_arquero": true }
+      "al_palo": { "n": "AL PALO DEL ARQUERO", "dice": "fuerte, al palo que cubre", "arco": 0.1, "curva": 0, "vel": 1.3, "error": 1.1, "sube": 0.04, "bonus": 4, "arquero": 1, "al_palo_arquero": true }
     },
     "menu_remate": ["fuerte", "colocado", "efecto"],
     "menu_libre": ["por_arriba", "al_palo", "rasante", "efecto"],

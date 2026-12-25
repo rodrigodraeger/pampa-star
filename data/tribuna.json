@@ -176,19 +176,19 @@
       "intercambios": [
         {
           "a": "Lo hizo {goleador}. Esa la venía pidiendo.",
-          "b": "¡{goleador}! Te dije que ese tenía gol, Nelda."
+          "b": "¡{goleador}! Te dije que {ese|esa} tenía gol, Nelda."
         },
         {
           "a": "{goleador} la pidió y la tuvo. Así se juega.",
-          "b": "¡Qué bárbaro, {goleador}! Le pago el café a la salida."
+          "b": "¡Qué bárbar{o|a}, {goleador}! Le pago el café a la salida."
         },
         {
           "a": "Bien, {goleador}. Que no festeje mucho, que sigue.",
-          "b": "Dejalo, Nelda. Hoy a {goleador} no lo para nadie."
+          "b": "Dej{alo|ala}, Nelda. Hoy a {goleador} no {lo|la} para nadie."
         },
         {
-          "a": "La mandó {goleador}, el que nadie miraba.",
-          "b": "Yo sí lo miraba. Un poco, entre mate y mate."
+          "a": "La mandó {goleador}, {el|la} que nadie miraba.",
+          "b": "Yo sí {lo|la} miraba. Un poco, entre mate y mate."
         },
         {
           "a": "{goleador} apareció donde tenía que aparecer.",
@@ -390,11 +390,11 @@
       "evento": "atajada",
       "intercambios": [
         {
-          "a": "Bien parado. Achicó justo a tiempo.",
+          "a": "Bien parad{o|a}. Achicó justo a tiempo.",
           "b": "Yo cerré los ojos. Me enteré por el grito."
         },
         {
-          "a": "Esa la saca uno de cada diez.",
+          "a": "Esa la saca {uno|una} de cada diez.",
           "b": "Y la sacó el nuestro. Alcanzame el mate."
         },
         {
@@ -402,7 +402,7 @@
           "b": "Suerte o santo, gracias igual."
         },
         {
-          "a": "Aplaudilo, que el fondo lo dejó solo.",
+          "a": "Aplaudil{o|a}, que el fondo {lo|la} dejó sol{o|a}.",
           "b": "Aplaudo, pero sentado. Se me fue la sangre."
         },
         {
@@ -458,7 +458,7 @@
           "b": "Para mí vale más. Me salvó el corazón."
         },
         {
-          "a": "Bien el uno. Le salió de memoria.",
+          "a": "Bien {el|la} uno. Le salió de memoria.",
           "b": "Y yo me olvidé hasta de cómo se grita."
         }
       ]
@@ -701,11 +701,11 @@
     {
       "evento": "penal_en_contra",
       "intercambios": [
-        { "a": "Penal en contra. Que el arquero lo mire a los ojos.", "b": "Que se tire para algún lado, por lo menos." },
+        { "a": "Penal en contra. Que el arquero {lo|la} mire a los ojos.", "b": "Que se tire para algún lado, por lo menos." },
         { "a": "Fijate cómo se para el que patea. Siempre avisa.", "b": "Yo me fijo en los botines, Nelda." },
-        { "a": "Ahora todo depende del uno.", "b": "Dale, que este lo ataja. Lo siento." },
+        { "a": "Ahora todo depende {del|de la} uno.", "b": "Dale, que {este|esta} lo ataja. Lo siento." },
         {
-          "a": "Penal en contra. El uno puede.",
+          "a": "Penal en contra. {El|La} uno puede.",
           "b": "Puede, pero yo no puedo mirar."
         },
         {

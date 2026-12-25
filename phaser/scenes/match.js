@@ -277,6 +277,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        encolado al final de la fecha 1 no puede salir en la fecha 2. */
     this._avisos = [];
     this._avisosCola = [];
+    this._titCruz = null;
     /* y el ticker: la línea que espera, si es una ficha (prioridad) y hasta
        cuándo la ficha a la vista no se deja pisar. _relPendiente no se
        reiniciaba: una frase que quedó esperando al final de la fecha 1 salía
@@ -292,6 +293,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this._tickerDesde = null;        // L04b: cuándo se pintó la frase a la vista (apartarTicker)
     /* 20/oct · la viñeta del relator es de esta escena: se rearma en cada partido */
     this._vin = null; this._vinTxt = null; this._vinPendiente = null; this._vinTiempo = null;
+    this._tribuna = null;            // la franja de la tribuna del partido anterior
     /* ══════════════════════════════════════════════════════════════════
        TANDA 1.0 · LA MEMORIA DEL PARTIDO ARRANCA DE CERO.
 
@@ -770,7 +772,9 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const relatos = this.game.registry.get("relatos") || {};
     if (this._masterPartido) this._memFinal = this._masterPartido.relator || {};
     else { this._memFinal = this.game.registry.get("relator_final") || {}; this.game.registry.set("relator_final", this._memFinal); }
-    Object.keys(relatos.relator || {}).filter(k => /^final_/.test(k)).forEach(k => { this._memFinal[k] = this._memFinal[k] || []; });
+    /* crítica del 24/dic: en la fecha 2 ya repetía "¡ATAJADÓN NUESTRO!". La
+       memoria vale para todas las situaciones, no solo las del final */
+    Object.keys(relatos.relator || {}).filter(k => k[0] !== "_").forEach(k => { this._memFinal[k] = this._memFinal[k] || []; });
     this.REL = (this.FLAGS.v4_relator && window.PampaRelator)
       ? window.PampaRelator.crear(relatos, { memoria: this._memFinal })
       : null;
@@ -1020,6 +1024,11 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
      también cuando la resolución no relata (mostrarResolucion) */
   olvidarRelatoViejo() {
     if (this._relPendiente && !this._relPendientePrio) this._relPendiente = null;
+    /* crítica del 24/dic: "¡Apareció el uno!" salía en la jugada siguiente y la
+       tribuna quedaba tres jugadas con lo mismo. La viñeta que esperaba y los
+       globos se van con la jugada que comentaban */
+    this._vinPendiente = null;
+    if (this._tribuna) { this._tribuna.pendiente = null; window.PampaTribunaUI.callar(this); }
   }
   _pintarRelato(linea, prio) {
     if (!this.tickerTxt) return;
@@ -2904,15 +2913,15 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this.estado = "TUTORIAL";
     this.st.modo = "congelado";
     const velo = this.add.rectangle(480, 270, 960, 540, 0x06120b, 0.55).setInteractive();
-    /* R2: FRANJA PROPIA abajo del panel (ocupa 30..304), el dibujo queda
-       limpio. El anillo amarillo sí puede subir, porque señala, no escribe. */
-    const franjaTut = this.add.rectangle(480, 372, 960, 108, 0x0a1f13, 0.94);
-    const lineaTut = this.add.rectangle(480, 319, 960, 2, 0xf5c400, 0.65);
-    const caja = this.add.text(480, 360, c.texto, { fontFamily: window.PF.texto, fontSize: "16px", color: "#f6efdc", align: "center", lineSpacing: 6 }).setOrigin(0.5);
-    const pie = this.add.text(480, 413, (tactil ? "tocá" : "clic o ENTER") + " para seguir ▸", { fontFamily: window.PF.texto, fontSize: "13px", color: "#ffd84d" }).setOrigin(0.5);
-    /* en el teléfono los tres renglones crecen: el pie baja y la franja con él */
-    const finTut = window.PampaPiel.apilarSiPisa([caja, pie], 2) + 8;
-    if (finTut > 426) franjaTut.setSize(960, finTut - 318).setY((318 + finTut) / 2);
+    /* crítica del 24/dic: la franja iba de 318 a 426, arriba del mapa que
+       señala. Ahora termina donde empieza el anillo del mapa (sin mapa, donde
+       estaba) y crece hacia arriba con la letra del teléfono */
+    const pisoTut = mapa ? mapa.y - mapa.h / 2 - 4 : 426;
+    const pie = this.add.text(480, pisoTut - 8, (tactil ? "tocá" : "clic o ENTER") + " para seguir ▸", { fontFamily: window.PF.texto, fontSize: "13px", color: "#ffd84d" }).setOrigin(0.5, 1);
+    const caja = this.add.text(480, pie.y - pie.height - 6, c.texto, { fontFamily: window.PF.texto, fontSize: "16px", color: "#f6efdc", align: "center", lineSpacing: 6 }).setOrigin(0.5, 1);
+    const techoTut = caja.y - caja.height - 12;
+    const franjaTut = this.add.rectangle(480, (techoTut + pisoTut) / 2, 960, pisoTut - techoTut, 0x0a1f13, 0.94);
+    const lineaTut = this.add.rectangle(480, techoTut, 960, 2, 0xf5c400, 0.65);
     const anillo = this.add.graphics();
     anillo.lineStyle(4, 0xffd84d, 1);
     ANILLOS.forEach(a => { if (a) anillo.strokeRoundedRect(a.x - a.w / 2, a.y - a.h / 2, a.w, a.h, 12); });
@@ -3155,6 +3164,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
   encajarTexto(t, ancho) {
     while (t.width > ancho && t.text.indexOf(" · ") > 0) t.setText(t.text.slice(0, t.text.lastIndexOf(" · ")));
     if (t.width > ancho) t.setText(t.text.replace(/^[^\p{L}\p{N}¡¿~+(]+\s+/u, ""));
+    /* "contra JULIETA C. 47%" con la letra del teléfono: se va la inicial */
+    if (t.width > ancho) t.setText(t.text.replace(/ \p{Lu}\.(?= )/u, ""));
     return t;
   }
   /* 23/oct, Rodri: el aguante de TIRO iba pegado al borde de abajo. Con el
@@ -3196,12 +3207,19 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        tapaban la primera y la última palabra. El techo es la punta de las
        escuadras, que queda arriba de los retratos (313) */
     const pn = this.panelNombre && this.panelNombre.visible ? this.panelNombre.getBounds() : null;
+    /* el título trae su corte de renglón: se usa si de corrido ocupa los mismos */
+    const corrido = String(cfg.titulo).replace("\n", " ");
+    tit.setText(corrido);
     if (pn && tit.getBounds().x < pn.right + 6) tit.setWordWrapWidth(2 * (480 - pn.right - 8));
+    const alto = tit.height;
+    if (corrido !== cfg.titulo && tit.setText(cfg.titulo).height > alto) tit.setText(corrido);
     const bTit = tit.getBounds();
     const cartaN = this.BAL.legibilidad.cruz.N, F = this.BAL.piel.foco;
     const techo = Math.floor(cartaN[1] - cartaN[3] / 2 - F.margen - cartaN[3] * (F.escala - 1) / 2 - (F.grosor + F.contorno) / 2);
     if (bTit.bottom > techo) tit.y -= bTit.bottom - techo;
     this.menuLayer.add([strip, tit]);
+    this._titCruz = tit;
+    this.acomodarAvisos();
     if (cfg.izq) this.retratoPanel(104, cfg.izq.j, !!cfg.izq.esRival, cfg.izq.aguante);
     if (cfg.der) this.retratoPanel(856, cfg.der.j, cfg.der.esRival !== false, cfg.der.aguante);
     /* L09 · A 13 PX Y SIN PISARSE. Los rótulos iban a 10 px (7,2 reales en
@@ -3507,12 +3525,13 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
 
     const volverCruz = () => this.abrirMenuAtaque(rivalIdx, libre);
     const listos = especiales.filter(o => !o.bloqueada).length;
-    const tut = this.cartelTutorial("menu_ataque", { rival: rival ? (rival.nombre || "el rival") : null, sinAguante: acc.some(a => a.motivo === "SIN AGUANTE") });
+    const tut = this.cartelTutorial("menu_ataque", { rival: rival ? (rival.nombre || "el rival") : null, sinAguante: acc.some(a => a.motivo === "SIN AGUANTE") })
+      || (rival && puedeT && !tir.bloqueada ? this.cartelTutorial("porcentaje", { rival: rival.nombre || "el rival" }) : null);
     /* la poda del 22/oct: si el único especial es el SÚPER TIRO, el centro
        es ese botón, sin grilla; la grilla vuelve si se prende otro */
     const unico = especiales.length === 1 && especiales[0].superTiro ? especiales[0] : null;
     this.abrirMenuCruz({
-      titulo: tut ? tut.texto : rival ? "¡" + (rival.nombre || "el rival").toUpperCase() + " te sale al cruce! (eligen en secreto: quite>gambeta · corte>pared · bloqueo>tiro; el % depende de cómo lea el rival)" : (tituloFlujo || "¿Qué hacés? (✕ o ESC = seguir corriendo)"),
+      titulo: tut ? tut.texto : rival ? "¡" + (rival.nombre || "el rival").toUpperCase() + " te sale al cruce! Si te adivina, te la saca (el % depende de cómo lea el rival).\nquite>gambeta · corte>pared · bloqueo>tiro" : (tituloFlujo || "¿Qué hacés? (✕ o ESC = seguir corriendo)"),
       izq, der,
       opciones: {
         N: {
@@ -3616,7 +3635,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const listos = especiales.filter(o => !o.bloqueada).length;
     const tut = this.cartelTutorial("menu_defensa", { rival: this.nombreRival, sinAguante: acc.some(a => a.motivo === "SIN AGUANTE") });
     this.abrirMenuCruz({
-      titulo: tut ? tut.texto : "¡" + this.nombreRival + " avanza! Adivinale la intención (el % depende de qué elija)",
+      titulo: tut ? tut.texto : "¡" + this.nombreRival + " avanza! Adivinale la intención (el % depende de qué elija).\nQUITE a la gambeta, CORTE al pase, BLOQUEO al tiro",
       izq, der,
       opciones: {
         N: { texto: "QUITE", sub: sub(qui), bloqueada: qui.bloqueada, motivo: qui.motivo, cb: () => this.resolverAccionDefensa(qui) },
@@ -6068,7 +6087,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         etiqueta: "· PARED ESPECIAL 3 de 3 ·", jugada: "centro",
         cortador: res.win ? null : st.rivales[st.portadorRival], win: res.win, pateador: compa, receptor: vos,
         titulo: res.win ? "¡TE LA TIRA " + nom + "!" : "¡LA CORTARON!",
-        sub: res.win ? "te cae a " + res.caida.h.toFixed(1).replace(".", ",") + " m de altura" : "Se la llevó de arriba. Pelota del rival.",
+        sub: res.win ? "te cae " + this.dondeCae(res.caida.h) : "Se la llevó de arriba. Pelota del rival.",
         alFinal: despues
       });
     };
@@ -6277,6 +6296,11 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       : "¿Qué hacés? Pasala, tirá un centro o seguí (✕ o ESC)";
     this.abrirMenuAtaque(null, true);
   }
+  /* la altura del centro dicha como en la cancha (decía "a 1,6 m de altura") */
+  dondeCae(h) {
+    const F = this.BAL.flujo.firuletes, T = this.BAL.toque.tecnicas;
+    return h >= F.chilena.h_desde ? "a la cabeza" : h >= F.palomita.h_desde ? "al pecho" : h > T.remate.h[1] ? "a media altura" : "al pie";
+  }
   /* EL CENTRO / PASE AL AIRE: la escena del pase y, si cae en la zona, el
      firulete del que la recibe o EL TOQUE si sos VOS */
   confirmarCentro(rec) {
@@ -6298,8 +6322,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       this.escenaPase({
         etiqueta: res.zona ? "· el centro ·" : "· al aire ·", jugada: res.zona ? "centro" : "aire",
         cortador: res.win ? null : st.rivales[st.portadorRival], win: res.win, pateador: pateador, receptor: receptor,
-        titulo: res.win ? (res.devolucion != null ? "¡" + nombre + " TE LA BAJA!" : res.zona ? "¡CENTRO PARA " + nombre + "!" : "¡LA BAJA " + nombre + "!") : "¡LA CORTARON!",
-        sub: res.win ? (res.devolucion != null ? "picaste al área: la definís vos" : res.zona ? "le cae a " + res.caida.h.toFixed(1).replace(".", ",") + " m de altura" : "la baja y sigue la jugada") : "Se la llevó de arriba. Pelota del rival.",
+        titulo: res.win ? (res.devolucion != null ? "¡" + nombre + " TE LA BAJA!" : res.zona ? "¡CENTRO PARA " + nombre + "!" : receptor.esVos ? "¡LA BAJÁS VOS!" : "¡LA BAJA " + nombre + "!") : "¡LA CORTARON!",
+        sub: res.win ? (res.devolucion != null ? "picaste al área: la definís vos" : res.zona ? (receptor.esVos ? "te cae " : "le cae ") + this.dondeCae(res.caida.h) : receptor.esVos ? "la dejás al pie y seguís" : "la deja al pie y sigue la jugada") : "Se la llevó de arriba. Pelota del rival.",
         alFinal: despues
       });
       return;
@@ -7120,6 +7144,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
      su palabra. Forma y palabra, nunca solo el color */
   dibujarLoQueViste(g, R, RF) {
     const st = this.st, F = this._fichasMapa.riv;
+    /* con la cruz abierta las cartas cortaban los rótulos por la mitad */
+    const aLaVista = this.estado !== "MENU";
     const defs = st.rivales.map((j, i) => ({ j, f: F[i] })).filter(o => o.j.pos === "DEF").sort((a, b) => a.f.y - b.f.y);
     const rot = (k, txt) => {
       if (!this[k]) {
@@ -7141,13 +7167,19 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
          amarillas entre sus triángulos son su línea de defensa, y el rótulo
          lo dice entero */
       const t = rot("_rotDefensa", "SU LÍNEA DE DEFENSA"), top = defs[0].f;
-      t.setPosition(Phaser.Math.Clamp(top.x, R.x + t.width / 2 + 2, R.x + R.w - t.width / 2 - 2), Math.max(R.y + t.height + 2, top.y - RF - 4)).setVisible(true);
+      t.setPosition(Phaser.Math.Clamp(top.x, R.x + t.width / 2 + 2, R.x + R.w - t.width / 2 - 2), Math.max(R.y + t.height + 2, top.y - RF - 4)).setVisible(aLaVista);
     }
     const e = F[this._estrellaIdx];
     if (e) {
       g.lineStyle(2, 0xffd84d, 1); g.strokeCircle(e.x, e.y, RF + 6);
-      const t = rot("_rotEstrella", "ESTRELLA");
-      t.setPosition(Phaser.Math.Clamp(e.x, R.x + t.width / 2 + 2, R.x + R.w - t.width / 2 - 2), Math.min(R.y + R.h - 2, e.y + RF + 6 + t.height + 2)).setOrigin(0.5, 1).setVisible(true);
+      const t = rot("_rotEstrella", "ESTRELLA"), yo = this._fichasMapa.mios[st.mios.findIndex(j => j.esVos)];
+      let x = e.x, y = Math.min(R.y + R.h - 2, e.y + RF + 6 + t.height + 2);
+      /* 25/dic: en el saque del medio caía encima de tu ficha y parecía que la
+         estrella eras vos. Si te tapa, va al costado de la suya */
+      if (yo && Math.abs(yo.x - e.x) < t.width / 2 + RF && yo.y > e.y && yo.y - RF - 27 < y) {
+        x += (yo.x > e.x ? -1 : 1) * (RF + 10 + t.width / 2); y = e.y + t.height / 2;
+      }
+      t.setPosition(Phaser.Math.Clamp(x, R.x + t.width / 2 + 2, R.x + R.w - t.width / 2 - 2), y).setOrigin(0.5, 1).setVisible(aLaVista);
     }
   }
 
@@ -8247,12 +8279,13 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     /* revisión del 25/oct: en el teléfono el renglón del relator va en dos
        renglones y crece para arriba; "Su estrella es el 9..." le tapaba
        "ESTA FECHA". Si el relator está a la vista y se cruzan, los avisos
-       apoyan arriba de él (en la PC no se tocan y nada se mueve) */
-    const tk = this.tickerTxt;
-    if (tk && tk.active && tk.alpha > 0 && tk.text) {
+       apoyan arriba de él (en la PC no se tocan y nada se mueve). 25/dic: lo
+       mismo con el título de la cruz, que en el teléfono va en dos renglones */
+    [this.tickerTxt, this._titCruz].forEach(tk => {
+      if (!tk || !tk.active || !(tk.alpha > 0) || !tk.text) return;
       const b = tk.getBounds();
       if (b.x < A.x + A.ancho + 20 && b.y < y) y = Math.min(y, Math.floor(b.y) - A.gap);
-    }
+    });
     for (let i = this._avisos.length - 1; i >= 0; i--) {
       const o = this._avisos[i].obj;
       if (!o || !o.active) continue;

@@ -2591,7 +2591,6 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     if (op) this.figuraDeAccion(op, PX - PW / 2 + 72, PY + 34, 66, { x: PX - PW / 2 + 2, y: PY - 40, w: 140, h: 80 });
     this.add.rectangle(fx, PY, fw, PH - 14, 0x0a1f13, 0.86);
     this.children.bringToTop(tFranja); this.children.bringToTop(rFranja);
-    const repaso = !op ? null : this.add.text(W / 2, 246, "Esta semana " + op.repaso + ".", { fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2", align: "center", wordWrap: { width: 880 } }).setOrigin(0.5);
     const touch = this.sys.game.device.input.touch;
     this.add.text(W / 2, 282, el ? "ELEGISTE " + op.n + " · " + (cambio || "la podés cambiar") : "¿QUÉ HACÉS ESTA SEMANA? · una sola cosa" + (touch ? "" : " (teclas 1 a 6)"),
       { fontFamily: window.PF.display, fontSize: "13px", color: el ? "#7ee08a" : "#ffd84d" }).setOrigin(0.5);
@@ -2604,6 +2603,10 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
        va esto, y los botones bajan dentro de la tarjeta sin agrandarla: más alta,
        en el teléfono de 640 JUGAR se sale de la pantalla */
     const AIRE_FOCO = 10;
+    /* crítica del 24/dic: con 46 de alto y su canto, los botones de ENTRENAR
+       tapaban «+8 esta fecha, +1 para siempre». Van más bajos (la zona del
+       dedo no cambia); con número y letra agrandada, los 46 de antes */
+    const altoB = touch ? 40 : window.PampaPiel.factorDe(this.game) > 1 ? 46 : 38;
     const yC = Math.round(window.PampaPiel.yDeOpcion(0, 2, altoC, piel));
     const TECLAS = ["ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX"];
     const foco = [];
@@ -2628,16 +2631,16 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
       const izqT = T.num ? T.num.getBounds().right + 4 : cx - anchoC / 2 + 5, derT = cx + anchoC / 2 - 5;
       T.tit = this.add.text((izqT + derT) / 2, top + 6, (elegida ? "✓ " : "") + c.n, { fontFamily: window.PF.texto, fontSize: "15px", fontStyle: "bold", color: "#0a1f13", align: "center", wordWrap: { width: derT - izqT } }).setOrigin(0.5, 0);
       T.efe = this.add.text(cx, top + 28, c.efecto, { fontFamily: window.PF.texto, fontSize: "13px", color: "#365a41", align: "center", lineSpacing: -2, wordWrap: { width: anchoC - 14 } }).setOrigin(0.5, 0);
-      T.fec = this.add.text(cx, top + altoC - 6, this.textoDeLaFecha(c.id, elegida ? el.que : null), { fontFamily: window.PF.texto, fontSize: "13px", color: "#365a41", align: "center", wordWrap: { width: anchoC - 12 } }).setOrigin(0.5, 1);
+      T.fec = this.add.text(cx, top + altoC - 6, this.textoDeLaFecha(c.id, elegida ? el.que : null), { fontFamily: window.PF.texto, fontSize: "13px", color: "#365a41", align: "center", lineSpacing: -4, wordWrap: { width: anchoC - 12 } }).setOrigin(0.5, 1);
       if (c.id !== "entrenar") { tocar(T.r, () => this.ponerCuatro(c.id, null)); return T; }
       S.ENTRENABLES.forEach((k, q) => {
         /* revisión final del 23/oct: medían 46x23 px reales en el teléfono. El
            dibujo crece y la zona táctil llega al piso de un dedo (piel.tap_min
            de alto, a 740x360 son 44 px reales) */
-        const sel = elegida && el.que === k, bx = cx + (q - 1) * 72, by = Math.max(top + 90, T.efe.getBounds().bottom + AIRE_FOCO + 23), bw = 70, bh = 46;
+        const sel = elegida && el.que === k, bx = cx + (q - 1) * 72, by = Math.max(top + 90, T.efe.getBounds().bottom + AIRE_FOCO + altoB / 2), bw = 70, bh = altoB;
         const b = this.add.rectangle(bx, by, bw, bh, sel ? 0x0a1f13 : 0xffffff, 1).setStrokeStyle(sel ? 4 : 2, 0x0a1f13, 1);
-        const n = !touch ? this.add.text(bx, by - 11, String(foco.length + 1), { fontFamily: window.PF.display, fontSize: "13px", color: sel ? "#ffd84d" : "#365a41" }).setOrigin(0.5) : null;
-        const t = this.add.text(bx, touch ? by : by + 9, k.toUpperCase(), { fontFamily: window.PF.texto, fontSize: "13px", fontStyle: "bold", color: sel ? "#f6efdc" : "#0a1f13" }).setOrigin(0.5);
+        const n = !touch ? this.add.text(bx, by - (bh === 46 ? 11 : 9), String(foco.length + 1), { fontFamily: window.PF.display, fontSize: "13px", color: sel ? "#ffd84d" : "#365a41" }).setOrigin(0.5) : null;
+        const t = this.add.text(bx, touch ? by : by + (bh === 46 ? 9 : 8), k.toUpperCase(), { fontFamily: window.PF.texto, fontSize: "13px", fontStyle: "bold", color: sel ? "#f6efdc" : "#0a1f13" }).setOrigin(0.5);
         if (n) window.PampaPiel.separarRenglones(n, t, 0);
         const zt = Math.max(bh, (piel.tap_min || 61) + 6);
         tocar(b, () => this.ponerCuatro("entrenar", k), new Phaser.Geom.Rectangle(-1, (bh - zt) / 2, bw + 2, zt));
@@ -2648,44 +2651,40 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     let yJugar = Math.round(window.PampaPiel.yDeOpcion(2, 3, 64, piel));
     /* EL TELÉFONO LEGIBLE (25/oct). Con la letra grande el efecto y lo de la
        fecha van en tres renglones y no entran en 140: la tarjeta crece a lo
-       que pide la más llena, lo de arriba (la franja, el repaso y la pregunta)
-       sube hasta 8 debajo de los medidores y JUGAR baja lo que haga falta. En
-       la PC entran y nada se mueve. */
-    const pideC = Math.max(...tarjetas.map(T => {
-      const medio = T.botones.length ? 46 + 12 : 8;
+       que pide la más llena, lo de arriba (la franja y la pregunta)
+       sube hasta 8 debajo de los medidores y JUGAR baja lo que haga falta.
+       25/dic: siempre, también en la PC. Dependía de que la más llena pasara
+       los 140 y, desde que cada una tiene su escena abajo, si no pasaba
+       JUGAR quedaba fuera de la pantalla. */
+    const pideC = Math.max(altoC, ...tarjetas.map(T => {
+      const medio = T.botones.length ? AIRE_FOCO + altoB + 8 : 8;   // 8: el canto del botón
       return Math.ceil(6 + T.tit.height + 2 + T.efe.height + medio + T.fec.height + 6);
     }));
     const telefono = window.PampaPiel.factorDe(this.game) > 1;
-    if (pideC > altoC) {
-      const arriba = this.children.list.slice(desdePanel, hastaPanel);
-      const sube = Math.max(0, PY - PH / 2 - (yMed + 18 + 8));
-      arriba.forEach(o => { o.y -= sube; });
-      const pregunta = this.children.list[hastaPanel - 1];
-      /* [DECISIÓN MÍA] con algo elegido, el repaso ("Esta semana te quedaste
-         pateando...") ya se vio en la escena de lo que elegiste: si las
-         tarjetas no entran, se deja para la PC */
-      if (repaso) repaso.setVisible(false);
-      pregunta.setY(Math.ceil(PY + PH / 2 - sube + 6 + pregunta.height / 2));
-      /* 4/nov · [DECISIÓN MÍA] en el teléfono también la franja de arriba
-         (así llegás, con números): el lugar es para la escena de cada una.
-         Los números siguen en los medidores y en cada tarjeta, y lo elegido
-         se ve entero en el momento de la acción */
-      if (telefono) {
-        arriba.slice(0, -1).forEach(o => o.setVisible(false));
-        pregunta.setY(Math.ceil(yMed + 18 + 8 + pregunta.height / 2));
-      }
-      const topC = Math.ceil(pregunta.getBounds().bottom + 6);
-      yJugar = Math.max(yJugar, topC + pideC + 8 + 26);
-      tarjetas.forEach(T => {
-        window.PampaPiel.estirar(T.r, anchoC, pideC).setY(topC + pideC / 2);
-        if (T.num) T.num.setY(topC + 6);
-        T.tit.setY(topC + 6);
-        T.efe.setY(T.tit.getBounds().bottom + 2);
-        const by = T.efe.getBounds().bottom + AIRE_FOCO + 23;
-        T.botones.forEach(([b, n, t]) => { const dy = by - b.y; b.y += dy; t.y += dy; if (n) n.y += dy; });
-        T.fec.setY(topC + pideC - 6);
-      });
+    const arriba = this.children.list.slice(desdePanel, hastaPanel);
+    const sube = Math.max(0, PY - PH / 2 - (yMed + 18 + 8));
+    arriba.forEach(o => { o.y -= sube; });
+    const pregunta = this.children.list[hastaPanel - 1];
+    pregunta.setY(Math.ceil(PY + PH / 2 - sube + 6 + pregunta.height / 2));
+    /* 4/nov · [DECISIÓN MÍA] en el teléfono también la franja de arriba
+       (así llegás, con números): el lugar es para la escena de cada una.
+       Los números siguen en los medidores y en cada tarjeta, y lo elegido
+       se ve entero en el momento de la acción */
+    if (telefono) {
+      arriba.slice(0, -1).forEach(o => o.setVisible(false));
+      pregunta.setY(Math.ceil(yMed + 18 + 8 + pregunta.height / 2));
     }
+    const topC = Math.ceil(pregunta.getBounds().bottom + 6);
+    yJugar = Math.max(yJugar, topC + pideC + 8 + 26);
+    tarjetas.forEach(T => {
+      window.PampaPiel.estirar(T.r, anchoC, pideC).setY(topC + pideC / 2);
+      if (T.num) T.num.setY(topC + 6);
+      T.tit.setY(topC + 6);
+      T.efe.setY(T.tit.getBounds().bottom + 2);
+      const by = T.efe.getBounds().bottom + AIRE_FOCO + altoB / 2;
+      T.botones.forEach(([b, n, t]) => { const dy = by - b.y; b.y += dy; t.y += dy; if (n) n.y += dy; });
+      T.fec.setY(topC + pideC - 6);
+    });
     /* 4/nov · LA ESCENA DE CADA UNA, abajo de su tarjeta: el lugar, la pose y
        lo que hacés, en palabras. La elegida lleva marco grueso; con una
        elegida, las otras quedan con el lugar apagado (no solo por color).
@@ -2735,7 +2734,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
   }
   opDeLaSemana(D, el) {
     const c = D.cuatro.find(o => o.id === el.id), q = c.que ? c.que[el.que] : null;
-    return { id: c.id, n: q ? c.n + " " + el.que.toUpperCase() : c.n, sub: q ? q.sub : c.sub, lugar: c.lugar, pose: q ? q.pose : c.pose, repaso: q ? q.repaso : c.repaso };
+    return { id: c.id, n: q ? c.n + " " + el.que.toUpperCase() : c.n, sub: q ? q.sub : c.sub, lugar: c.lugar, pose: q ? q.pose : c.pose };
   }
   ponerCuatro(id, que) {
     const S = window.PampaSemana;
@@ -2745,6 +2744,9 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     this.guardar();
     const op = this.opDeLaSemana(this.game.registry.get("semana"), this.save.eleccion);
     op.efectoCancha = this.textoDeLaFecha(id, que);
+    const D = this.game.registry.get("semana");
+    const c = S.charla(D, this.save, D.cuatro.find(o => o.id === id).quien, 1, this._semRival);
+    op.dice = c ? c.nombre + ": «" + c.texto + "»" : "";
     this.momentoDeAccion(op, "ESTA SEMANA");
     return true;
   }
@@ -2898,7 +2900,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     this.soltarAtajos();
     if (this.cerrarFoco) this.cerrarFoco();
     const W = this.scale.width, H = this.scale.height;
-    const MX = W / 2, MY = H / 2 - 10, MW = 620, MH = 300;
+    const MX = W / 2, MY = H / 2 - 10, MW = 620, MH = op.dice && window.PampaPiel.factorDe(this.game) > 1 ? 440 : 300;
     const x0 = MX - MW / 2, y0 = MY - MH / 2;
     const capa = this.add.container(0, 0).setDepth(900);
     const velo = this.add.rectangle(W / 2, H / 2, W, H, 0x0a1f13, 0.78);
@@ -2945,9 +2947,9 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     const cx = x0 + bw / 2;
     const tD = this.add.text(cx, y0 + 28, typeof ranura === "string" ? ranura : (dias[ranura] || ""), { fontFamily: window.PF.display,
       fontSize: "13px", color: "#ffd84d" }).setOrigin(0.5);
-    const tN = this.add.text(cx, y0 + 96, op.n, { fontFamily: window.PF.texto, fontSize: "20px",
+    const tN = this.add.text(cx, y0 + (op.dice ? 66 : 96), op.n, { fontFamily: window.PF.texto, fontSize: "20px",
       fontStyle: "bold", color: "#f6efdc", align: "center", wordWrap: { width: bw - 28 } }).setOrigin(0.5);
-    const tS = this.add.text(cx, y0 + 176, op.sub || "", { fontFamily: window.PF.texto,
+    const tS = this.add.text(cx, y0 + (op.dice ? 98 : 176), op.sub || "", { fontFamily: window.PF.texto,
       fontSize: "14px", color: "#dcd6c2", align: "center", wordWrap: { width: bw - 28 } }).setOrigin(0.5);
     /* lo que te deja, con numeros: la misma linea que muestra la tarjeta */
     const tE = this.add.text(cx, y0 + MH - 30, op.efectoCancha || this.textoEfecto(op), { fontFamily: window.PF.texto,
@@ -2955,6 +2957,13 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
 
     const marco = this.add.rectangle(MX, MY, MW, MH, 0x000000, 0).setStrokeStyle(4, 0x7ee08a, 0.9);
     capa.add([marco, tD, tN, tS, tE]);
+    /* crítica del 24/dic: las charlas estaban en un rincón. Quien está ahí te habla */
+    if (op.dice) {
+      const tC = this.add.text(cx, y0 + 130, op.dice, { fontFamily: window.PF.texto, fontSize: "18px", color: "#f6efdc", align: "center", wordWrap: { width: bw - 28 } }).setOrigin(0.5, 0);
+      const desde = window.PampaPiel.apilarSiPisa([tD, tN, tS], 6), hasta = tE.getBounds().y;
+      tC.setY(Math.max(desde + 6, (desde + hasta - tC.height) / 2));
+      capa.add(tC);
+    }
     if (window.PampaFeel) window.PampaFeel.pulsar(this, tN);
     const S = window.PampaSFX;
     if (S && S.temaCampo) S.temaCampo("rival");
@@ -2968,7 +2977,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
       capa.destroy(true);
       this.vistaSemana(rival, alJugar);
     };
-    const ms = ((this.game.registry.get("balance") || {}).semana || {}).momento_ms;
+    const ms = ((this.game.registry.get("balance") || {}).semana || {})[op.dice ? "momento_charla_ms" : "momento_ms"];
     this._momentoSem = this.time.delayedCall(ms != null ? ms : 950, cerrar);
     velo.setInteractive().on("pointerdown", cerrar);
     /* y con teclado también se saltea (el dedo ya podía) */
@@ -3293,8 +3302,10 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
         : "Elegí dónde jugás y con qué número: en la cancha te vas a ver con ese número y la palabra VOS.", {
         fontFamily: window.PF.texto, fontSize: "14px", color: "#f6efdc", align: "center", wordWrap: { width: 760 }, backgroundColor: "#0a1f13cc", padding: { x: 10, y: 6 } }).setOrigin(0.5, 0);
       /* 15/nov · auditoría del 14: "barrita" no se explicaba en ningún lado */
-      const pb = cfg.barrita, nm = (k) => cfg.nombres[k].toLowerCase();
-      const expl = this.add.text(W / 2, Math.max(140, Math.ceil(intro.y + intro.height) + 12), "La barrita de tu puesto la vas a ver arriba a la derecha de la tabla. Se llena jugando: " + pb.por_partido + " por partido, " + pb.por_gol_tuyo + " más por cada gol tuyo de " + nm("ATA") + ", " + pb.por_triunfo + " por ganar de " + nm("VOL") + " y " + pb.por_valla_invicta + " por no recibir goles de " + nm("DEF") + ".", {
+      /* crítica del 24/dic: eran tres renglones con la cuenta de los tres puestos
+         antes de ver una barrita. Acá, una línea por puesto en su botón */
+      const suma = { DEF: "no recibir goles destraba ", VOL: "ganar destraba ", ATA: "tus goles destraban " };
+      const expl = this.add.text(W / 2, Math.max(140, Math.ceil(intro.y + intro.height) + 12), "La barrita de tu puesto se llena jugando. La ves en la tabla.", {
         fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2", align: "center", wordWrap: { width: 760 }, backgroundColor: "#0a1f13cc", padding: { x: 10, y: 6 } }).setOrigin(0.5, 0);
       /* 4/dic: la explicación ocupa tres renglones y el botón de DEFENSOR, fijo
          en y=200, le tapaba el último. Los botones (52 de alto, más el marco
@@ -3303,7 +3314,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
       PU.PUESTOS.forEach((p, i) => {
         const d = cfg.destrabes[p][0];
         const prog = ((this.save.barrita || {})[p]) | 0;
-        const sub = "tu barrita destraba " + d.nombre + (prog ? " · vas " + Math.min(prog, d.umbral) + " de " + d.umbral : "");
+        const sub = suma[p] + d.nombre + (prog ? " · vas " + Math.min(prog, d.umbral) + " de " + d.umbral : "");
         const y = y0 + i * 80;
         const elegido = this.save.puesto === p;
         /* segunda auditoría del 4/nov noche: las teclas 1 a 3 eligen, como en

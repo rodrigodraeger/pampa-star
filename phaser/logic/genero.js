@@ -91,6 +91,9 @@
     [/\bel otro arquero\b/g, "la otra arquera"], [/\b([Ee])se arquero\b/g, "$1sa arquera"], [/\b([Oo])tro arquero\b/g, "$1tra arquera"], [/\b([Nn])uestro arquero\b/g, "$1uestra arquera"], [/\b([Uu])n arquero\b/g, "$1na arquera"],
     [/\bAbrácenlo\b/g, "Abrácenla"], [/\bquedó solo\b/g, "quedó sola"], [/\bMARCAR CON OTRO\b/g, "MARCAR CON OTRA"],
     [/\bdescalzo de chico\b/g, "descalza de chica"], [/, papá(?=[!.,])/g, ", mamá"],
+    /* 25/dic: los carteles del partido que hablan de una rival sin nombrar el puesto */
+    [/\bLO DEJASTE PAGANDO\b/g, "LA DEJASTE PAGANDO"], [/\bcon uno encima\b/g, "con una encima"], [/: uno se tiró\b/g, ": una se tiró"],
+    [/\b(quedó|deja) vendido\b/g, "$1 vendida"], [/\bestaba parado\b/g, "estaba parada"],
     [/\barquero(s?)\b/g, "arquera$1"], [/\bArquero(s?)\b/g, "Arquera$1"], [/\bARQUERO(S?)\b/g, "ARQUERA$1"],
     [/\b(el|un) (defensor|delantero|compañero|volante|goleador|tirador)\b/g, function (m, a, b) { return (a === "el" ? "la " : "una ") + FEMS[b]; }],
     [/\b(El|Un) (defensor|delantero|compañero|volante|goleador|tirador)\b/g, function (m, a, b) { return (a === "El" ? "La " : "Una ") + FEMS[b]; }],

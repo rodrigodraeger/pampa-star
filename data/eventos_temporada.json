@@ -729,17 +729,18 @@
     {
      "texto": "Estudio antes del partido",
      "efecto": {
-      "pase": 5,
-      "tiro": -2
+      "pase": 6,
+      "aguante": -40
      },
-     "frase_relator": "Estudiaste antes de venir: con la cabeza tranquila, jugás simple."
+     "frase_relator": "Estudiaste hasta tarde: venís con la cabeza tranquila y las piernas pesadas."
     },
     {
      "texto": "Estudio después",
      "efecto": {
-      "animo": 15
+      "animo": 15,
+      "pase": -2
      },
-     "frase_relator": "El examen puede esperar: ahora hay partido.",
+     "frase_relator": "El examen queda para después: salís con ganas y con media cabeza en la carpeta.",
      "vuelta": {
       "gano": "Esa noche estudiás en la cocina con la radio prendida bajito. Repiten el resultado cada media hora.",
       "empato": "Esa noche estudiás en la cocina con el partido todavía en las piernas. Te dormís sobre la carpeta.",
@@ -831,14 +832,15 @@
     "regional",
     "nacional"
    ],
-   "texto": "{El arquero|La arquera} se quedó hasta tarde atajando penales contra el paredón del club.",
+   "texto": "{El arquero|La arquera} se quedó hasta tarde en la cancha del club y busca quien le patee.",
    "opciones": [
     {
      "texto": "Me quedo a patearle",
      "efecto": {
-      "tiro": 6
+      "tiro": 7,
+      "aguante": -40
      },
-     "frase_relator": "Le pateaste {al arquero|a la arquera} hasta que oscureció: hoy la pelota te sale con mira."
+     "frase_relator": "Le pateaste {al arquero|a la arquera} hasta que oscureció: tenés la mira puesta y las piernas cargadas."
     },
     {
      "texto": "Me voy a descansar",
