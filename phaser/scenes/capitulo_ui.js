@@ -116,16 +116,24 @@
       var cuerpo = this.add.text(24, 128, "", { fontFamily: window.PF[EP.cuerpo_con], fontSize: EP.cuerpo_px + "px", color: CREMA, wordWrap: { width: colTexto }, lineSpacing: 10 }).setOrigin(0, 0);
       var etapa = "cortes", seguir = [];
       var opciones = [];
+      /* en el teléfono la letra crece y los capítulos largos pasaban por
+         debajo de SEGUIR: baja de a un píxel hasta que el texto entero entra */
+      var contar = function (texto, tope, alTerminar) {
+        var px = EP.cuerpo_px;
+        cuerpo.setFontSize(px).setText(texto);
+        while (px > 13 && cuerpo.getBounds().bottom > tope) cuerpo.setFontSize(--px);
+        self.escribir(cuerpo, texto, "semana", alTerminar);
+      };
       var ponerPregunta = function () {
         etapa = "pregunta";
         seguir.forEach(function (o) { o.destroy(); });
         cuerpo.setLineSpacing(10).setY(128);
-        self.escribir(cuerpo, txt(cap.pregunta), "semana", function () {
-          var D = window.PampaDialogo, pielEv = (self.game.registry.get("balance") || {}).piel;
-          /* revisión en pantalla del 5/nov: repartidas en toda la franja quedaban
-             con 68 px de aire entre una y otra y la segunda pegada al borde de
-             abajo. Van juntas, a 14 px, en el medio de la franja */
-          var F = window.PampaPiel.franja(pielEv), paso = 72 + 14;
+        /* revisión en pantalla del 5/nov: repartidas en toda la franja quedaban
+           con 68 px de aire entre una y otra y la segunda pegada al borde de
+           abajo. Van juntas, a 14 px, en el medio de la franja */
+        var F = window.PampaPiel.franja((self.game.registry.get("balance") || {}).piel), paso = 72 + 14;
+        contar(txt(cap.pregunta), F.centro - (cap.opciones.length - 1) / 2 * paso - 44, function () {
+          var D = window.PampaDialogo;
           var items = cap.opciones.map(function (o, i) {
             var y = Math.round(F.centro + (i - (cap.opciones.length - 1) / 2) * paso);
             var x = Math.round(colTexto / 2) + 24;
@@ -133,6 +141,9 @@
             self.dibujarIcono(x - colTexto / 2 + 32, y, D.iconoDeEfecto(o.efecto));
             var t1 = self.add.text(x + 20, y - 10, (self.sys.game.device.input.touch ? "" : (i + 1) + " · ") + txt(o.texto), { fontFamily: window.PF.display, fontSize: "13px", color: "#0a1f13", align: "center", wordWrap: { width: colTexto - 90 } }).setOrigin(0.5);
             var t2 = self.add.text(x + 20, y + 16, D.bajadaDeEfecto(o.efecto) + ", para siempre", { fontFamily: window.PF.texto, fontSize: "15px", color: "#365a41" }).setOrigin(0.5);
+            /* un título de dos renglones en el teléfono: se abren y la carta crece */
+            var alto = Math.ceil(window.PampaPiel.separarRenglones(t1, t2, 0)) + 8;
+            if (alto > 72) window.PampaPiel.estirar(r, colTexto, alto);
             opciones.push(r, t1, t2);
             var elegirEsta = function () { elegir(i); };
             r.on("pointerdown", function (pp, xx, yy, e2) { if (e2 && e2.stopPropagation) e2.stopPropagation(); elegirEsta(); });
@@ -155,7 +166,7 @@
         self.guardar();
         opciones.forEach(function (o) { o.destroy(); });
         var fin = txt(op.cierre) + (cap.epilogo ? "\n\n" + txt(cap.epilogo) : "");
-        self.escribir(cuerpo, fin, "semana", function () {
+        contar(fin, H - 94, function () {
           var b = self.boton(24 + 160, H - 60, 320, "▶ SEGUIR LA CARRERA", 0x7ee08a, function () { self.scene.restart(); });
           if (self.grupoFoco) self.grupoFoco([{ obj: b, cb: function () { self.scene.restart(); } }], { inicial: 0 });
         });
@@ -170,7 +181,7 @@
         var junto = cap.cortes.map(function (c) {
           return (QUIEN[c.quien] ? QUIEN[c.quien].split(" · ")[0] + ": " : "") + txt(c.texto);
         }).join("\n\n");
-        self.escribir(cuerpo, junto, "semana");
+        contar(junto, H - 94);
       };
       var avanzar = function () {
         if (etapa !== "cortes") return;
