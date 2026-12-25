@@ -10,6 +10,7 @@
        claves de siempre
    [2] el partido pide al hilo aparte esas mismas claves
    [3] el 4 dibujado se borra con la medida de cada dibujo
+   [4] el cartel de la falta dice "de la 4", también en mayúsculas
 
    Corré:  node phaser/test/jugadora_en_el_quite.test.js
    ========================================================================== */
@@ -69,6 +70,11 @@ var B = MAN.poses.barrida;
 assert(ctx.PampaVestidas.vestirYa(game, "barrida", "#4fc3f7") === "poseE_barrida_4fc3f7" && borrados[0] === B.numero.caja, "[3] el varón, con su medida");
 assert(ctx.PampaVestidas.vestirYa(game, "barrida__jugadora", "#4fc3f7") === "poseE_barrida__jugadora_4fc3f7" && borrados[1] === B.numero_jugadora.caja, "[3] la jugadora, con la suya: el 4 está más abajo");
 assert(ctx.PampaVestidas.vestirYa(game, "bloqueo__jugadora", "#4fc3f7") && borrados.length === 2, "[3] el bloqueo no trae número");
+
+/* [4] el cartel de esa misma falta, en mayúsculas */
+var G = require("../logic/genero.js");
+assert(G.feminizar("¡FALTA DEL 4 MICA SOBRE EL 9 MARTINA S.!") === "¡FALTA DE LA 4 MICA SOBRE LA 9 MARTINA S.!", "[4] " + G.feminizar("¡FALTA DEL 4 MICA SOBRE EL 9 MARTINA S.!"));
+assert(G.feminizar("SE LA SACÓ AL 9 · AL 76%") === "SE LA SACÓ A LA 9 · AL 76%", "[4] el porcentaje no es una camiseta");
 
 if (mal) { console.error("\n✗ " + mal + " fallaron, " + ok + " ok"); process.exit(1); }
 console.log("✓ TODOS OK — " + ok + " asserts, 0 fallaron.");

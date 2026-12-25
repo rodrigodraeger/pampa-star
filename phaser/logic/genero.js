@@ -105,6 +105,8 @@
     [/\bal (\d{1,2})\b(?!\s?[%'’:°]|\s?(?:a|de|min)\b|\d)/g, "a la $1"],
     [/\bel (\d{1,2})\b(?!\s?[%'’:°]|\s?(?:a|de|min)\b|\d)/g, "la $1"],
     [/\bEl (\d{1,2})\b(?!\s?[%'’:°]|\s?(?:a|de|min)\b|\d)/g, "La $1"],
+    [/\bDEL (\d{1,2})\b(?!\s?[%'’:°]|\s?(?:A|DE|MIN)\b|\d)/g, "DE LA $1"],
+    [/\bAL (\d{1,2})\b(?!\s?[%'’:°]|\s?(?:A|DE|MIN)\b|\d)/g, "A LA $1"],
     [/\bEL (\d{1,2})\b(?!\s?[%'’:°]|\s?(?:A|DE|MIN)\b|\d)/g, "LA $1"]
   ];
   var UNA = { defensor: "defensora", delantero: "delantera", "compañero": "compañera", volante: "volante", goleador: "goleadora", tirador: "tiradora" };
