@@ -62,12 +62,10 @@
          entrarCine, y los globos quedaban encima del arco. Se callan como en
          el cine; el remate sigue en el cine, y salirCine suelta lo pendiente */
       if (window.PampaTribunaUI) window.PampaTribunaUI.callar(this);
-      /* 24/dic: la bajada del pase ("le cae a 2,8 m") quedaba encima de la ayuda de controles */
-      if (this.cineSub) { this.tweens.killTweensOf(this.cineSub); this.cineSub.setAlpha(0); }
       this.cineBG.clear();
       var arqT = this.toqueFondo();
       /* teñir las poses ahora y no en el golpe (cada una cuesta su tirón) */
-      [self.corridaDe ? self.corridaDe(j, false) : "corriendo", "recibiendo", "remate", "volea", "cabezazo", "chilena"].forEach(function (p) { self.poseDePlano(p, j, false); });
+      if (j.esVos) [self.corridaDe ? self.corridaDe(j, false) : "corriendo", "recibiendo", "remate", "volea", "cabezazo", "chilena"].forEach(function (p) { self.poseDePlano(p, j, false); });
       var alta = e.anillo.tecnica === "cabezazo", baja = e.T.h <= C.tecnicas.remate.h[1];
       var tq = this._tq = { e: e, j: j, alFinal: alFinal, pre: guia ? guia.pre_s : 0.8, obj: null, teclado: false, ev: [], teclas: [], alta: alta, arq: arqT };
       tq.sombra = this.add.ellipse(0, 0, 32, 12, 0x000000, 0.4);
