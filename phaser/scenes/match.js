@@ -1238,6 +1238,16 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const mpE = this.game.registry.get("masterPartido");
     const kE = mpE && mpE.estrella != null ? pool.findIndex(j => j.id === mpE.estrella) : -1;
     let estrella = kE >= 0 ? pool.splice(kE, 1)[0] : null;
+    /* 15/nov: en el partido rápido también (no hay masterPartido, el rival
+       viene en partidoRapido): salían los mismos once contra cualquier club */
+    const prR = mpE ? null : this.game.registry.get("partidoRapido");
+    const clubR = (mpE && mpE.rival) || (prR && prR.rival);
+    /* 24/dic, crítica de afuera: en cualquier club jugaban las mismas diez
+       personas al lado tuyo. Tu equipo empieza por quienes son de tu
+       localidad y deja para el final a quienes son de la del rival */
+    const locR = clubR && roster ? window.PampaDialogo.localidadDe(clubR, roster) : null;
+    const turno = j => j.pueblo === loc ? 0 : j.pueblo === locR ? 2 : 1;
+    pool.sort((a, b) => turno(a) - turno(b));
     slots.forEach((s, i) => {
       if (mios[i].nombre) return;
       const k = pool.findIndex(j => j.posicion_motor === s);
@@ -1248,11 +1258,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     let pueblo = "RIVAL", entero = "RIVAL";
     /* revisión final del 23/oct: todos los rivales del Master salían con el
        mismo plantel (1 TOMI, 2 EZE, 3 LUCHO...), y el frente al arco los
-       nombra. Cada club saca los suyos del pozo según su nombre */
-    /* 15/nov: en el partido rápido también (no hay masterPartido, el rival
-       viene en partidoRapido): salían los mismos once contra cualquier club */
-    const prR = mpE ? null : this.game.registry.get("partidoRapido");
-    const clubR = (mpE && mpE.rival) || (prR && prR.rival);
+       nombra. Cada club saca los suyos del pozo según su nombre; el que
+       tiene localidad, primero de ahí */
     const semR = clubR ? String(clubR).split("").reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) : null;
     const rivales = slots.map((s, i) => {
       if (estrella && estrella.posicion_motor === s) {
@@ -1260,7 +1267,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         this._estrellaNombre = j.nombre;
         return { nombre: j.nombre, pos: s, stats: j.stats_auto };
       }
-      const cand = pool.reduce((arr, j, q) => (j.posicion_motor === s && arr.push(q), arr), []);
+      const todos = pool.reduce((arr, j, q) => (j.posicion_motor === s && arr.push(q), arr), []);
+      const deAhi = todos.filter(q => pool[q].pueblo === locR), cand = deAhi.length ? deAhi : todos;
       const k = semR == null ? pool.findIndex(j => j.posicion_motor === s) : (cand.length ? cand[(semR + i * 7) % cand.length] : -1);
       if (k >= 0) { const j = pool.splice(k, 1)[0]; pueblo = this.nombreCorto(j.pueblo); entero = j.pueblo; return { nombre: j.nombre, pos: s, stats: j.stats_auto }; }
       return {};
