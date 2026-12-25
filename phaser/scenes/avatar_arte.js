@@ -797,6 +797,17 @@ window.PampaAvatarArte = (function () {
     }
     return mapa;
   }
+  /* 25/dic · LA ROPA DEL EQUIPO: la ilustración k (una pose o la identidad
+     de quien juega con vos) con la tela que elegiste y el pelo de su retrato
+     (tPelo, si esa ilustración tiene zona de pelo).
+     { base, clave, mapa } como pedidoDeTinte, o null si no hay qué teñir */
+  function pedidoDeRopa(scene, k, tCam, tPelo) {
+    var Z = window.__PAMPA_ZONAS, zonas = Z && Z.def && Z.def[k] && Z.def[k].zonas;
+    if (!zonas) return null;
+    var pelo = zonas.pelo ? tPelo : 0;
+    if (!tCam && !pelo) return null;
+    return { base: k, clave: k + "_cam" + tCam + (pelo ? "p" + pelo : ""), mapa: mapaDeTinte({ tonos: {} }, { tCam: tCam, tPelo: pelo }, scene.game.registry.get("caras")) };
+  }
   /* qué hay que teñir: { base, clave, mapa } o null si nada */
   function pedidoDeTinte(scene, id, lookCrudo) {
     var A = window.PampaAvatar, base = claveDePoseDeVos(scene, id);
@@ -829,7 +840,7 @@ window.PampaAvatarArte = (function () {
   }
 
   return { cara: cara, jugador: jugador, cineJugador: cineJugador, heroico: heroico, retrato64: retrato64, velloDe: velloDe, tenirImagen: tenirImagen, renumerarImagen: renumerarImagen, KITS: KITS, bake: bake,
-    claveTenida: claveTenida, mapaDeTinte: mapaDeTinte, pedidoDeTinte: pedidoDeTinte, poseTenida: poseTenida,
+    claveTenida: claveTenida, mapaDeTinte: mapaDeTinte, pedidoDeTinte: pedidoDeTinte, pedidoDeRopa: pedidoDeRopa, poseTenida: poseTenida,
     reglasDeTinte: reglasDeTinte, tenirFilas: tenirFilas, trabajoDeTinte: trabajoDeTinte, trabajoDeTinteImagen: trabajoDeTinteImagen,
     mapaDeBusto: mapaDeBusto, zonasDe: zonasDe };
 })();

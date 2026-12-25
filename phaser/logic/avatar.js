@@ -36,7 +36,7 @@
       { id: "castano", n: "Castaño", hex: "#4a2e15" },
       { id: "rubio", n: "Rubio", hex: "#c9a227" },
       { id: "colorado", n: "Colorado", hex: "#a53f1f" },
-      { id: "canoso", n: "Canoso", hex: "#b9b4a8" }
+      { id: "canoso", n: "Ceniza", hex: "#b9b4a8" }
     ],
     ojos: [
       { id: "despiertos", n: "Despiertos" },

@@ -1179,7 +1179,7 @@
        kit:"rival" (barrida, bloqueo) están dibujadas con la del rival; cuando
        las usa un jugador tuyo, logic/vestir.js separa la tela de la piel por
        regiones de tinta y la viste de celeste LISA (sin rayas: son la marca
-       del rival). Si es VOS con una camiseta elegida, va con esa. Queda como
+       del rival), o de la camiseta que elegiste. Queda como
        textura, una por pose y color. Si algo falla, vuelve la pose original:
        nunca queda vacío.
        L08c: ACÁ YA NO SE VISTE, SE USA. La clave y el color salen de
@@ -1194,9 +1194,11 @@
       if (!src) return null;
       if (window.PampaHaloAsegurar) window.PampaHaloAsegurar(src);
       var man = this.game.registry.get("poses"), def = man && man.poses && man.poses[id];
-      if (!def || def.kit !== "rival" || !window.PampaVestir) return src;
+      /* 25/dic: quien juega con vos, con la camiseta que elegiste (match.js, conSuRopa) */
+      if (!def || def.kit !== "rival" || !window.PampaVestir) return this.conSuRopa ? this.conSuRopa(src, j) : src;
       var V = window.PampaVestir, look = null;
       if (j && j.esVos && j.look && window.PampaAvatar) look = window.PampaAvatar.validarLook(j.look);
+      else if (j && this.st && this.st.mios.indexOf(j) >= 0) look = { tCam: this.camisetaDelEquipo() };
       var CM = this.game.registry.get("caras");
       var destino = V.destinoDelLook(look, CM && CM.camisetas);
       /* 25/dic: el dibujo que se viste es el que eligió poseKey; con el id

@@ -46,27 +46,62 @@ PARAM = {
 # retoques medidos por ilustración (se agregan al revisar la hoja a ojo)
 RETOQUE = {
     # los rulos son marrón casi gris (saturación 0,27): sin tope, la sombra de la piel (0,57) entraba como pelo
-    "cara_rulos.png": {"pelo": {"smax": 0.45, "kmax": 1.8}},
-    "pose_chilena.webp": {"medir": "figura"},
+    "cara_rulos.webp": {"pelo": {"smax": 0.45, "kmax": 1.8}},
+    # la pupila negra entra como pelo y su brillo queda encerrado adentro: salía amarillo con el pelo rubio
+    "cara_flequillo.webp": {"pelo": {"fuera": [[0.683, 0.426, 0.702, 0.448]]}},
+    "cara_flequillo_jugadora.webp": {},
+    # el borde entre la luz y la sombra de la piel oscura llega a 0,8 de saturación
+    "cara_rapado.webp": {"piel": {"smax": 0.85}},
+    # "apagado": la sombra de la pierna y del short es del celeste de la tela con
+    # menos saturación (0,2 a 0,5; la tela, 0,55 o más): con la bordó salía media pierna bordó
+    "pose_chilena.webp": {"medir": "figura", "camiseta": {"apagado": 0.5}},
+    "pose_cabezazo.webp": {"camiseta": {"apagado": 0.5}},
+    "pose_remate.webp": {"camiseta": {"apagado": 0.5}},
     # los dos festejos van con los brazos arriba: arriba de todo están los puños
     "pose_celebracion.webp": {"medir": "figura"},
-    "pose_festejo.webp": {"medir": "figura"},
-    # pelo castaño muy oscuro #1c1414 con brillo #443c3c: el brillo está a 2,7 veces la base
-    "pose_de_espaldas.webp": {"pelo": {"kmax": 3.0}},
+    "pose_festejo.webp": {"medir": "figura", "camiseta": {"apagado": 0.5}},
+    # pelo castaño muy oscuro #1c1414 con brillo #413a3d: a 2,7 veces la base y casi
+    # sin color (0,11). La luz de los hombros y de la media es #aadffb
+    "pose_de_espaldas.webp": {"pelo": {"kmax": 3.0, "smin": 0.08, "dh": 60}, "camiseta": {"tol": 110, "medias": ["#54a1d5"]}},
     # puntas finas de los mechones: el núcleo erosionado no las alcanzaba y
     # quedaban naranjas (Colorado) o azules y violetas (Clásico); el pelo crece
     # adentro de su familia hasta tocar todo lo conectado
     "pose_corriendo_colorado.webp": {"pelo": {"crecer": True, "tol": 60}},
     "pose_corriendo_colorado_izq.webp": {"pelo": {"crecer": True, "tol": 60}},
-    "cara_colorado.png": {"pelo": {"crecer": True, "tol": 60}},
+    "cara_colorado.webp": {"pelo": {"crecer": True, "tol": 60, "cajas": [[0.28, 0.05, 0.32, 0.12], [0.67, 0.05, 0.7, 0.09]]}},
+    # el mechón que le cae del otro lado de la cara
+    "cara_colorado_jugadora.webp": {"pelo": {"crecer": True, "tol": 60, "cajas": [[0.745, 0.465, 0.79, 0.6]]}},
     "pose_corriendo.webp": {"pelo": {"crecer": True, "tol": 60, "dh": 60}},
     "pose_corriendo_izq.webp": {"pelo": {"crecer": True, "tol": 60, "dh": 60}},
+    # la cola de caballo toca la espalda: creciendo seguía por las líneas de la camiseta
+    "pose_corriendo_izq_jugadora.webp": {"pelo": {"tol": 60, "dh": 60}},
     # el ciclo de corrida tiene el pelo gris oscuro casi sin color (#483838,
     # saturación 0,22; el de la jugadora #383838, 0): sin piso de saturación
     "pose_corriendo_1.webp": {"pelo": {"smin": 0.0}},
     "pose_corriendo_2.webp": {"pelo": {"smin": 0.0}},
     "pose_corriendo_3.webp": {"pelo": {"smin": 0.0}},
+    # las tres jugadoras del bloqueo tienen el pelo negro sin color: con el piso
+    # de saturación entraba solo la cola y el flequillo quedaba negro
+    "pose_bloqueo_espaldas_jugadora.webp": {"pelo": {"smin": 0.0, "kmax": 4.0}},
+    "pose_bloqueo_salto_jugadora.webp": {"pelo": {"smin": 0.0, "kmax": 4.0, "mechones": [[0.42, 0.185, 0.452, 0.279], [0.546, 0.185, 0.58, 0.283]]}},
+    "pose_bloqueo_piso_jugadora.webp": {"pelo": {"smin": 0.0, "kmax": 4.0}},
+    # las medias de estas dos son de otro celeste que la tela: con la camiseta
+    # amarilla quedaban celestes (en el pase de la jugadora, una sola)
+    "pose_quite.webp": {"camiseta": {"medias": ["#82c4e6"]}},
+    # "fuera": la sombra del cuello y las líneas de la camiseta, del mismo azul que el pelo
+    "pose_cansado_jugadora.webp": {"pelo": {"fuera": [[0, 0.16, 1, 1], [0.5, 0.109, 0.64, 0.16]]}},
+    "pose_quite_jugadora.webp": {"pelo": {"fuera": [[0.40, 0.125, 0.52, 0.21]]}, "camiseta": {"medias": ["#82c4e6"]}},
+    # "mechones": la coronilla gris casi negra (#252522, saturación 0,08)
+    "pose_pase.webp": {"pelo": {"mechones": [[0.505, 0, 0.7, 0.06]]}, "camiseta": {"medias": ["#2a89a8", "#67bacc"]}},
+    # "cajas": el doblez de la media y la vira del hombro, más finos que el parche plano
+    "pose_de_espaldas_sin_pelota.webp": {"camiseta": {"cajas": [[0.5, 0.67, 0.64, 0.8]]}},
+    "jugador_colorado_remate.webp": {"camiseta": {"cajas": [[0.17, 0.54, 0.31, 0.68], [0.28, 0.14, 0.52, 0.24]]}},
 }
+# el pelo negro de esas tres, medido en la cabeza (el tono medido solo daba la sombra de la piel),
+# la cresta (el más cercano al del original era el negro de los botines: se teñían ellos)
+# y el quite (salía el de la sombra y el flequillo quedaba azul)
+PELO_JUGADORA = {"bloqueo_espaldas": "#131519", "bloqueo_salto": "#131519", "bloqueo_piso": "#131519",
+                 "corriendo_mohicano": "#0a1a2b", "corriendo_mohicano_izq": "#0a1c2b", "quite": "#2c4861"}
 
 
 def retoque(ruta):
@@ -167,6 +202,12 @@ def piel_suelta(rgb, resto, m, base, minimo=20):
     return np.isin(lab, idx[ok])
 
 
+def corte(m, caja):
+    """la caja [x0, y0, x1, y1], en fracciones de la figura, como índice de m"""
+    x0, y0, x1, y1 = caja
+    return np.s_[int(y0 * m.shape[0]):int(y1 * m.shape[0]), int(x0 * m.shape[1]):int(x1 * m.shape[1])]
+
+
 def zona(rgb, fam, base, llenar, opaco, crecer=False):
     """dos pasadas: las regiones con el tono base medido y, después, las que
     tienen el tono oscuro más frecuente de esas (la nuca de la Melena es toda
@@ -243,6 +284,37 @@ def luz_de(rgb, m, base, mediana=False):
     return {"luz": [round(ys, 1), round(ym, 1), round(yb, 1)], "rampa": [rgbhex(cs), rgbhex(base), rgbhex(cbr)]}
 
 
+def azules_sueltos(rgb, opaco, zonas, apagada=False):
+    """el brillo azul del pelo negro y la sombra azul de brazos y piernas son de
+    otro matiz que su zona y quedaban afuera: con el pelo rubio, un mechón azul.
+    Van con la zona que tocan (medido; el resto del borde es tinta): el brillo,
+    pelo y nada más; la sombra, más piel que tela, salvo que la tela de esa pose
+    ya haya soltado lo apagado"""
+    h, c, v = matiz(rgb)
+    azul = opaco & (v > 45) & (c > 0.25 * v) & (h > 185) & (h < 240)
+    libre = opaco & (luma(rgb) > 60) & (luma(rgb) < 200)
+    for d in zonas.values():
+        azul &= ~d["_m"]
+        libre &= ~d["_m"]
+    lab, _ = ndimage.label(azul, structure=np.ones((3, 3)))
+    r = max(4, int(0.008 * opaco.shape[0]))
+    for i, (y, x) in enumerate(ndimage.find_objects(lab)):
+        caja = slice(max(0, y.start - r), y.stop + r), slice(max(0, x.start - r), x.stop + r)
+        reg = lab[caja] == i + 1
+        if reg.sum() < 60:
+            continue
+        borde = ndimage.binary_dilation(reg, iterations=r) & ~reg & opaco[caja]
+        toca = {z: zonas[z]["_m"][caja][borde].mean() if z in zonas else 0 for z in CODIGO}
+        if toca["pelo"] >= 0.25 and toca["piel"] < 0.1 and toca["camiseta"] < 0.1:
+            z = "pelo"
+        elif toca["piel"] >= 0.165 and toca["pelo"] < 0.25 and (apagada or toca["camiseta"] < toca["piel"]):
+            z = "piel"
+        else:
+            continue
+        # con el filo gris que la separa de la zona (ni azul ni piel), sin la tinta ni el blanco del ojo
+        zonas[z]["_m"][caja] |= reg | (ndimage.binary_dilation(reg, iterations=2) & libre[caja])
+
+
 def mascara(ruta, tonos, revision=None):
     im = Image.open(ruta).convert("RGBA")
     a = np.asarray(im).astype(np.float32)
@@ -256,7 +328,24 @@ def mascara(ruta, tonos, revision=None):
         p = dict(PARAM[z], **ret.get(z, {}))
         base = hexrgb(tonos[z])
         fam = familia(rgb, base, p) & opaco & ~usado
+        for caja in p.get("fuera", []):
+            fam[corte(fam, caja)] = False
+        if "apagado" in p:  # solo manchas: el borde suavizado de la tela también es apagado
+            _, c, v = matiz(rgb)
+            ap = fam & (c < p["apagado"] * v)
+            fam &= ~ndimage.binary_dilation(ndimage.binary_erosion(ap, iterations=2), iterations=3, mask=ap)
         m = zona(rgb, fam, base, z == "pelo", opaco, p.get("crecer", False)) & opaco & ~usado
+        for caja in p.get("mechones", []):  # cajas con mechones sueltos, más finos que el núcleo
+            m[corte(m, caja)] |= ndimage.binary_erosion(opaco & (luma(rgb) < 75))[corte(m, caja)]
+        for caja in p.get("cajas", []):
+            m[corte(m, caja)] |= fam[corte(m, caja)]
+        for caja in p.get("fuera", []):
+            m[corte(m, caja)] = False
+        if z == "camiseta":  # la tela adentro de un número (el ojo del 9): muy chica para traer un parche del tono
+            m |= fam & ndimage.binary_fill_holes(m)
+            m |= con_semillas(fam, rgb, base, 1)
+            lab, _ = ndimage.label(fam)  # y la punta del hombro que corta el borde de abajo del retrato
+            m |= np.isin(lab, np.setdiff1d(lab[-2:], 0))
         if z == "piel":
             m |= piel_suelta(rgb, fam & ~m, m | usado, base)
             # las pecas del Colorado (#70431e, saturación 0,77) son agujeritos
@@ -268,14 +357,19 @@ def mascara(ruta, tonos, revision=None):
             if n:
                 chicos = np.isin(lab, np.nonzero(ndimage.sum(agujeros, lab, np.arange(1, n + 1)) <= 60)[0] + 1)
                 m |= piel_suelta(rgb, chicos, m, base, minimo=1)
-        usado |= m
         if m.sum() < 200:
             raise ValueError("%s: la zona %s quedó con %d píxeles (tono %s)" % (ruta, z, m.sum(), tonos[z]))
-        zonas[z] = dict(luz_de(rgb, m, base, z == "pelo"), px=int(m.sum()))
+        zonas[z] = luz_de(rgb, m, base, z == "pelo")
+        for t in p.get("medias", []):  # después de medir: la rampa es la de la tela
+            m |= con_semillas(fam, rgb, hexrgb(t), 1)
+        usado |= m
         zonas[z]["_m"] = m
+    azules_sueltos(rgb, opaco, zonas, "apagado" in ret.get("camiseta", {}))
     out = np.zeros(opaco.shape, np.uint8)
     for z, d in zonas.items():
-        out[d.pop("_m")] = CODIGO[z]
+        m = d.pop("_m")
+        d["px"] = int(m.sum())
+        out[m] = CODIGO[z]
     if revision:
         gris = np.repeat(luma(rgb)[..., None], 3, axis=-1) * 0.55 + 60
         col = {80: (230, 40, 200), 160: (40, 200, 80), 240: (240, 220, 30)}
@@ -341,7 +435,7 @@ def main():
             trabajo.append(("cara_" + c["id"] + "__jugadora", os.path.join(caras["base"], c["jugadora"]), {z: tono_cercano(rj, v) for z, v in t.items()}))
     vistos = {}
     for pid, d in poses["poses"].items():
-        if d.get("quien") != "heroe" or not d.get("tonos"):
+        if not d.get("tonos") or not (d.get("quien") == "heroe" or pid.startswith("bloqueo_")):
             continue
         t = dict(d["tonos"])
         ruta = os.path.join(poses["base"], d["archivo"])
@@ -353,7 +447,9 @@ def main():
             rj = os.path.join(poses["base"], d["jugadora"])
             tj = {z: tono_cercano(os.path.join(RAIZ, rj), v) for z, v in t.items() if z != "pelo"}
             # pelo anotado en el manifiesto (el Colorado): el más cercano a ese; si no, medido
-            if "pelo" in d["tonos"]:
+            if pid in PELO_JUGADORA:
+                tj["pelo"] = PELO_JUGADORA[pid]
+            elif "pelo" in d["tonos"]:
                 tj["pelo"] = tono_cercano(os.path.join(RAIZ, rj), d["tonos"]["pelo"])
             elif "pelo" in t:
                 tj["pelo"] = tono_de_pelo_medido(os.path.join(RAIZ, rj))
@@ -367,6 +463,16 @@ def main():
                 rc = os.path.join(poses["base"], f)
                 tc = {z: tono_cercano(os.path.join(RAIZ, rc), v) for z, v in dict(t, **propios).items()}
                 trabajo.append(("pose_" + pid + "_c" + str(i) + sufijo, rc, tc))
+    # 25/dic: tu equipo juega con la camiseta que elegiste. De quienes juegan
+    # con vos se tiñe solo la tela; piel y pelo son los de su dibujo
+    ident = json.load(open(os.path.join(RAIZ, "data/identidades_manifest.json"), encoding="utf-8"))
+    for d in ident["identidades"]:
+        if d["equipo"] != "mio":
+            continue
+        for sufijo, archivo in (("", d["archivo"]), ("_izq", d.get("izq")), ("_remate", d["remate"]["archivo"])):
+            if archivo:
+                ri = os.path.join(ident["base"], archivo)
+                trabajo.append(("ident_" + d["id"] + sufijo, ri, {"camiseta": tono_cercano(os.path.join(RAIZ, ri), d["tonos"]["camiseta"])}))
     os.makedirs(os.path.join(RAIZ, "assets/mascaras"), exist_ok=True)
     salida, fallas = {}, []
     for clave, ruta, tonos in trabajo:

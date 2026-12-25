@@ -93,7 +93,7 @@
       /* B3-D: antes solo teñía la pose 'corriendo' — en el resto salía el
          celeste del PNG aunque hubieras elegido otra camiseta. */
       var kh = (j && j.esVos && this.poseHeroeTenida) ? this.poseHeroeTenida(j, poseId) : null;
-      if (kh) return kh;
+      if (kh && kh !== k) return kh;   // 25/dic: la jugadora sin tintes seguía de largo con las rayas del rival
       /* V10: tus defensores con bloqueo/barrida salían con la camiseta del
          rival (esas dos poses solo existen con ese kit): van vestidos con la nuestra */
       return this.poseDelEquipo ? (this.poseDelEquipo(poseId, j) || k) : k;
