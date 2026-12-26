@@ -1795,7 +1795,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       const ms = window.PampaPersp.frenoDelCorte(accion, V);
       if (window.PampaFeel.hitstop) window.PampaFeel.hitstop(this, ms);
     }
-    if (accion !== "saque") this.SFX && this.SFX.whoosh && this.SFX.whoosh();   // el saque ya trae el pitazo
+    /* el saque ya trae el pitazo */
+    if (accion !== "saque" && !(this._cartelGolHasta > this.time.now)) this.SFX && this.SFX.whoosh && this.SFX.whoosh();
     this._profUltimo = accion;
     return true;
   }
