@@ -30,9 +30,12 @@ s.fondoDeCancha = s._abrirEscena = function () { };
 s.preguntarArquero = null;
 s.poseKey = function () { return null; };
 
-/* la misma tirada siempre: la bloquean, y la viñeta termina ahí */
+/* siempre la misma salida: la bloquea quien está más cerca, y la viñeta termina ahí */
 const D = E.W.PampaDefinicion, auto = D.remateRivalAuto;
-D.remateRivalAuto = function (p) { return auto(Object.assign({ rng: function () { return 0; } }, p)); };
+D.remateRivalAuto = function (p) {
+  const l = auto(p);
+  return Object.assign(l, { bloqueado: true, salida: "bloquea_mismo", motivo: "bloqueo", recupera: l.defensorMasCerca });
+};
 s.escenaRemateRival(5, false);
 assert(figs.length === 3, "control: hay tres en la línea (" + figs.length + ")");
 assert(figs[0] === st.mios[3], "[1] SÍNTOMA: la que está más cerca llega sin su número ni su pinta");
