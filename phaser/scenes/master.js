@@ -1431,13 +1431,14 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     /* EL CURSOR EN EL MAPA. Ya se navegaba con ◄► pero en una lista circular:
        en un mapa eso no tiene sentido, porque los pueblos estan en el espacio.
        Con foco geometrico, la flecha de abajo lleva al pueblo de abajo. */
-    const _focoMapa = [], blancos = [], _nombresMapa = [];
+    const _focoMapa = [], blancos = [];
     const pSel = ubic.find(p => p.nombre === sel);
     const est = pSel ? this.add.text(aX(pSel.x) - 26, aY(pSel.y), "★", { fontFamily: window.PF.texto, fontSize: "16px", color: "#ffd84d" }).setOrigin(0.5) : null;
-    if (est) _nombresMapa.push(est.getBounds());
-    /* 15/nov: el anillo de la elegida tapaba el nombre de la vecina
-       (Winifreda sobre General Pico): los nombres lo esquivan como a otro nombre */
-    if (pSel) _nombresMapa.push(new Phaser.Geom.Rectangle(aX(pSel.x) - 16, aY(pSel.y) - 16, 32, 31));
+    /* lo que un nombre no puede tapar: la estrella, el anillo de la elegida
+       (15/nov, Winifreda sobre General Pico) y los puntos de las demás
+       (25/dic, el de Eduardo Castex caía sobre el nombre de Realicó) */
+    const fijos = ubic.map(p => p === pSel ? new Phaser.Geom.Rectangle(aX(p.x) - 16, aY(p.y) - 16, 32, 31) : new Phaser.Geom.Rectangle(aX(p.x) - 6, aY(p.y) - 6, 12, 12));
+    if (est) fijos.push(est.getBounds());
     ubic.forEach(p => {
       const x = aX(p.x), y = aY(p.y);
       const esSel = p.nombre === sel;
@@ -1451,31 +1452,16 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
         capa.add([anillo, est]);
       }
       /* el nombre siempre visible: son diez, entran */
-      const nom = this.add.text(x, y + (esSel ? 16 : 11), p.nombre,
+      const nom = this.add.text(x, y, p.nombre,
         { fontFamily: window.PF.texto, fontSize: "13px",
           fontStyle: esSel ? "bold" : "normal", color: esSel ? "#ffd84d" : "#dcd6c2",
           backgroundColor: "#0a1f13cc", padding: { x: 3, y: 1 } }).setOrigin(0.5, 0);
-      /* en el teléfono la letra crece y dos nombres vecinos se pisan: el que
-         llega después prueba arriba de su punto, a la derecha y a la izquierda */
-      const d = esSel ? 16 : 11;
-      /* 15/nov: y en diagonal; si no hay lugar libre, el que menos pisa
-         (antes volvía abajo y quedaba encima del vecino) */
-      const lugares = [[x, y + d, 0.5, 0], [x, y - d, 0.5, 1], [x + d, y, 0, 0.5], [x - d, y, 1, 0.5],
-        [x + d * 0.7, y + d * 0.7, 0, 0], [x - d * 0.7, y + d * 0.7, 1, 0], [x + d * 0.7, y - d * 0.7, 0, 1], [x - d * 0.7, y - d * 0.7, 1, 1]];
-      const cuantoPisa = () => { const b = nom.getBounds(); return _nombresMapa.reduce((t, o) => t + Math.max(0, Math.min(b.right, o.right) - Math.max(b.x, o.x)) * Math.max(0, Math.min(b.bottom, o.bottom) - Math.max(b.y, o.y)), 0); };
-      const afuera = () => { const b = nom.getBounds(); return b.x < C.x || b.right > C.x + C.w; };
-      if (cuantoPisa() > 0) {
-        let mejor = 0, menos = Infinity;
-        for (let k = 0; k < lugares.length; k++) {
-          nom.setPosition(lugares[k][0], lugares[k][1]).setOrigin(lugares[k][2], lugares[k][3]);
-          if (afuera()) continue;
-          const p2 = cuantoPisa();
-          if (p2 < menos) { menos = p2; mejor = k; }
-          if (p2 === 0) break;
-        }
-        nom.setPosition(lugares[mejor][0], lugares[mejor][1]).setOrigin(lugares[mejor][2], lugares[mejor][3]);
-      }
-      _nombresMapa.push(nom.getBounds());
+      /* en el teléfono la letra crece y dos nombres vecinos se pisan: prueba
+         abajo de su punto, arriba, a los costados (el de la elegida, del otro
+         lado de su estrella) y en diagonal */
+      const d = esSel ? 16 : 8, e = d * 0.75;
+      const lugares = [[x, y + d, 0.5, 0], [x, y - d, 0.5, 1], [x + d, y, 0, 0.5], [x - (esSel ? 36 : d), y, 1, 0.5],
+        [x + e, y + e, 0, 0], [x - e, y + e, 1, 0], [x + e, y - e, 0, 1], [x - e, y - e, 1, 1]];
       capa.add(nom);
       _focoMapa.push({ obj: punto, cb: () => {
         const k = this.pueblos.indexOf(p.nombre);
@@ -1485,7 +1471,22 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
         if (k === this.pSel && this._foco && (this._botonesElegir || []).length)
           this._foco.mover(_focoMapa.length + (this._tempoFoco || []).length + (this._carreraFoco || []).length);
       } });
-      blancos.push({ nombre: p.nombre, x, y, caja: nom.getBounds() });
+      blancos.push({ nombre: p.nombre, x, y, nom, lugares });
+    });
+    /* cada nombre va al primer lugar libre o, si no hay, al que menos pisa.
+       Elige primero el más largo, que es el que menos lugares tiene, y en tres
+       vueltas: el primero también se corre si el último lo necesita */
+    const porLargo = blancos.slice().sort((a, b) => b.nom.width - a.nom.width);
+    for (let vuelta = 0; vuelta < 3; vuelta++) porLargo.forEach(b => {
+      const otros = fijos.concat(blancos.filter(o => o !== b && o.caja).map(o => o.caja));
+      let menos = Infinity, lugar = null;
+      b.lugares.forEach(l => {
+        const q = b.nom.setPosition(l[0], l[1]).setOrigin(l[2], l[3]).getBounds();
+        const afuera = q.x < C.x || q.right > C.x + C.w || q.y < C.y;
+        const pisa = otros.reduce((t, o) => t + Math.max(0, Math.min(q.right, o.right) - Math.max(q.x, o.x)) * Math.max(0, Math.min(q.bottom, o.bottom) - Math.max(q.y, o.y)), afuera ? 1e6 : 0);
+        if (pisa < menos) { menos = pisa; lugar = l; b.caja = q; }
+      });
+      b.nom.setPosition(lugar[0], lugar[1]).setOrigin(lugar[2], lugar[3]);
     });
     /* L10 · EL MAPA SE TOCA ENTERO. El punto medía 10 de diámetro (6,6 px CSS
        en el teléfono) y el nombre unos 17 de alto, contra los 61 lógicos de
