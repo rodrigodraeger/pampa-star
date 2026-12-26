@@ -13,6 +13,8 @@
          del rival en el borde
      [7] en la pantalla final, los renglones de goles y remates se pisaban, y
          quedaba el puntito del rótulo del panel
+     [8] en el penal en contra la pista más larga, y en el tiro libre con el
+         dedo AL PALO DEL ARQUERO, van en tres renglones y se salían por abajo
    node phaser/test/telefono_partido.test.js */
 "use strict";
 const fs = require("fs"), path = require("path");
@@ -56,7 +58,7 @@ function medido(s, genero) {
 function partido(visible) {
   const E = require("./_partido_de_mentira.js").escena({
     logicaAntes: ["phaser/logic/duel.js", "phaser/logic/lectura.js"],
-    logica: ["phaser/logic/cartas.js", "phaser/logic/jugadon.js", "phaser/logic/tiro.js", "phaser/logic/flujo.js"],
+    logica: ["phaser/logic/cartas.js", "phaser/logic/jugadon.js", "phaser/logic/tiro.js", "phaser/logic/flujo.js", "phaser/logic/penal.js"],
     mixins: ["tribuna", "cartas", "jugadon", "toque", "frente"].map(function (n) { return "phaser/scenes/" + n + "_ui.js"; }), tactil: visible !== PC
   });
   E.W.PF.texto = "'VT323',monospace"; E.W.PF.display = "'Archivo Black'"; E.W.PampaPiel = PIEL;
@@ -217,6 +219,53 @@ Object.keys(TELEFONOS).concat(["PC"]).forEach(function (k) {
     assert(!s.panelMarca.visible, que + ": no queda el puntito del rótulo");
     if (k === "PC" && goles === 2) assert(ren.map(function (o) { return o.y; }).join() === "402,418,434,450" && t[0].y === 352, "[7] en la PC, los lugares de siempre");
   });
+});
+
+/* ---------- [8] abajo al medio: la pista del penal y lo que dice el dedo ---------- */
+/* acá cuentan la caja y el trazo: son parte del alto */
+function conCaja(s, genero) {
+  const T = medido(s, genero);
+  return function (x, y, t, st) {
+    const o = T(x, y, t, st), pone = o.setText;
+    o.setText = function (q) { pone(q); o.height += st.strokeThickness * o.renglones + 2 * ((st.padding || {}).y || 0); return o; };
+    return o.setText(t);
+  };
+}
+const BALANCE = JSON.parse(fs.readFileSync(path.join(RAIZ, "phaser/data/balance.json"), "utf8")), PISTAS = BALANCE.penal.pista.textos;
+Object.keys(TELEFONOS).concat(["PC"]).forEach(function (k) {
+  let tres = 0;
+  ["jugador", "jugadora"].forEach(function (g) {
+    Object.keys(TIPOS).forEach(function (tipo) {
+      BALANCE.frente.gesto.palabras.forEach(function (palabra) {
+        const E = partido(TELEFONOS[k] || PC), s = E.s;
+        s.frenteElegir = function () { };
+        const fr = { dedoTxt: conCaja(s, g)(520, 466, "", { fontFamily: E.W.PF.texto, fontSize: "16px", strokeThickness: 5, wordWrap: { width: 380 } }).setOrigin(0.5, 0) };
+        s.frenteDedo(fr, { tipo: tipo, mira: { lado: -1 }, curvo: true, palabra: palabra });
+        const b = fr.dedoTxt.getBounds();
+        if (fr.dedoTxt.renglones > 2) tres++;
+        assert(b.bottom <= 540 && b.top >= 420, "[8] SÍNTOMA: a " + k + " \"" + fr.dedoTxt.text.replace("\n", " ") + "\" se sale por abajo (" + Math.round(b.top) + " a " + Math.round(b.bottom) + ")");
+        s.frenteDedo(fr, { tipo: "fuerte", mira: { lado: -1 }, palabra: "ALTA" });
+        assert(fr.dedoTxt.y === 466, "[8] a " + k + ": con dos renglones vuelve a su lugar");
+      });
+    });
+    Object.keys(PISTAS).forEach(function (dir) {
+      PISTAS[dir].forEach(function (texto) {
+        const E = partido(TELEFONOS[k] || PC), s = E.s;
+        s.add.text = conCaja(s, g);
+        const chica = { fontFamily: E.W.PF.texto, fontSize: "13px", strokeThickness: 4 }, renglon = s.add.text(18, 22, "PENAL", chica);
+        s._jg = { botones: [] };
+        s.jugadonBoton = function (x, y, w, t) { s._jg.botones.push(s.add.text(x, y, t, chica)); return s.add.rectangle(x, y, w, 52); };
+        s.frenteDibujar = s.pedirMusica = function () { }; s.cineContent = { add: function () { } };
+        const fr = s._fr = { rotulo: renglon, leyenda: renglon, lectura: s.add.text(420, 54, "", chica), botones: [], barra: { x: 731, y: 452, w: 214 } };
+        s.penalArqueroUI(fr, { cpu: { pista: { dir: dir, texto: texto }, mira: {}, calidad: 1 } });
+        const b = fr.dedoTxt.getBounds();
+        if (fr.dedoTxt.renglones > 2) tres++;
+        assert(b.bottom <= 540 && b.top >= 420, "[8] SÍNTOMA: a " + k + " la pista \"" + texto + "\" se sale por abajo (" + Math.round(b.top) + " a " + Math.round(b.bottom) + ")");
+        if (k === "PC") assert(fr.dedoTxt.y === 452, "[8] en la PC, el lugar de siempre");
+      });
+    });
+  });
+  assert(k === "PC" ? !tres : tres >= 2, "[8] a " + k + ", control: hay pistas de tres renglones solo en el teléfono (" + tres + ")");
 });
 
 console.log((mal ? "✗" : "✓") + " telefono_partido: " + ok + " ok, " + mal + " mal");

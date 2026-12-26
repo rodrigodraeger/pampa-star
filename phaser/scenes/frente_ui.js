@@ -124,6 +124,8 @@
       /* la postura: el cuerpo inclinado para el lado de la pista */
       if (fr.tirador && (lado === "izquierda" || lado === "derecha")) fr.tirador.setAngle(lado === "izquierda" ? -7 : 7);
       fr.dedoTxt = this.add.text(X_DEDO, 452, "SE LE VE: " + cfg.cpu.pista.texto, { fontFamily: window.PF.texto, fontSize: "16px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 5, backgroundColor: "#0a1f13b8", padding: { x: 8, y: 4 }, align: "center", wordWrap: { width: 380 } }).setOrigin(0.5, 0);
+      /* en el teléfono la pista más larga va en tres renglones: sube lo justo */
+      fr.dedoTxt.y = Math.min(452, 536 - fr.dedoTxt.getBounds().height);
       fr.perfilaTxt = this.add.text(fr.barra.x, fr.barra.y - 6, "SE PERFILA", { fontFamily: window.PF.display, fontSize: "13px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 4 }).setOrigin(0, 1);
       [fr.dedoTxt, fr.perfilaTxt].forEach(function (o) { self.cineContent.add(o); });
       var NOMBRES = { izquierda: "◀ IZQUIERDA", medio: "MEDIO", derecha: "DERECHA ▶", arriba: "▲ ARRIBA", abajo: "▼ ABAJO" };
@@ -664,6 +666,8 @@
         if (G.tipo !== fr.tipo) this.frenteElegir(G.tipo, true);
         var curva = G.curvo ? (G.mira.lado > 0 ? "CON CURVA A LA DERECHA" : "CON CURVA A LA IZQUIERDA") : "RECTA";
         fr.dedoTxt.setText(this.BAL.frente.tipos[G.tipo].n + " · FUERZA " + G.palabra + "\n" + curva);
+        /* AL PALO DEL ARQUERO va en tres renglones en el teléfono: sube lo justo */
+        fr.dedoTxt.y = Math.min(466, 536 - fr.dedoTxt.getBounds().height);
       } else fr.dedoTxt.setText(corto ? "Arrastrá más largo y hacia el arco" : "");
     },
 
