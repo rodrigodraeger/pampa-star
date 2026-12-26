@@ -552,7 +552,7 @@
       var rem = this.figuraDePlano("remate", tirador, true, 300, Math.round(H * 0.66), 300, false);
       /* las placas van sobre la cabeza: a los pies quedaban debajo del cartel
          ("¡LA BLOQUEÓ!" en y 452) y de su bajada (y 492), que las pisaban */
-      this.placaDePlano(300, rem.y - rem.displayHeight / 2 - 16, tirador, true);
+      this.placaDePlano(300, rem.y - rem.displayHeight / 2 - 28, tirador, true);
       /* con la pose de su identidad, la pelota va donde ese dibujo la tenía y entra con él */
       var bola = this.bolaDePlano(rem), alPie = !!bola;
       if (!bola) { bola = this.add.sprite(360, H * 0.66 + 70, "ball").setScale(2.4); this.cineContent.add(bola); }
@@ -576,7 +576,7 @@
         var jd = k === 0 ? lectura.defensorMasCerca : otros[k - 1];
         var f = this.figuraDePlano(k === 0 ? pose0 : "barrida", jd, false, 560 + k * 90, Math.round(H * 0.6) - k * 20, 230 - k * 22, k === 0 ? flip0 : true);
         figs.push(f);
-        if (jd && k === 0) this.placaDePlano(560, f.y - f.displayHeight / 2 - 16, jd, false);
+        if (jd && k === 0) this.placaDePlano(560, f.y - f.displayHeight / 2 - 28, jd, false);
       }
       /* el arquero, al fondo, solo si la bloquean: si no, su momento es el
          desenlace del cine, y dos veces el mismo salto se lee repetido */
@@ -758,7 +758,7 @@
       var rem = this.figuraDePlano("remate", tirador, true, 300, Math.round(H * 0.66), 300, false);
       this.bolaDePlano(rem);
       /* sobre la cabeza, como en el plano que sigue: a los pies tapaba la pelota */
-      this.placaDePlano(300, rem.y - rem.displayHeight / 2 - 16, tirador, true);
+      this.placaDePlano(300, rem.y - rem.displayHeight / 2 - 28, tirador, true);
       /* la pregunta, a la derecha (el rematador ocupa de x≈150 a 450) */
       var X = 700, ANCHO = 400;
       var nom = String((tirador && tirador.nombre) || "el rival").toUpperCase();
@@ -826,7 +826,7 @@
       var rem = this.figuraDePlano("remate", tirador, true, 300, Math.round(H * 0.66), 300, false);
       this.bolaDePlano(rem);
       /* sobre la cabeza, como en el plano que sigue: a los pies tapaba la pelota */
-      this.placaDePlano(300, rem.y - rem.displayHeight / 2 - 16, tirador, true);
+      this.placaDePlano(300, rem.y - rem.displayHeight / 2 - 28, tirador, true);
       var X = 700, ANCHO = 400;
       var nom = String((tirador && tirador.nombre) || "el rival").toUpperCase();
       var tf = st.tiroFigura;
