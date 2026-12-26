@@ -6,6 +6,8 @@
      [2] saca alguien del rival y la recibe quien la tiene en la cancha
      [3] con la pelota tuya (o en pausa) no se arma
      [4] el pase largo, con escenas, va directo a su viñeta
+     [5] con un gol sobre la hora, la viñeta del relator no queda debajo de la
+         franja del entretiempo
    node phaser/test/saque_del_gol.test.js */
 "use strict";
 let ok = 0, mal = 0;
@@ -52,6 +54,21 @@ P.resolverPase = function () { return { win: true, pct: 90 }; };
 s.olvidarRelatoViejo = s.animarPase = function () { };
 assert(pase(true) === 0, "[4] SÍNTOMA: el pase largo corta al plano profundo un instante antes de su viñeta");
 assert(pase(false) === 1, "[4] sin escenas el pase largo perdió su plano");
+
+/* [5] */
+const pintadas = [];
+s._pintarVinieta = function (f) { pintadas.push(f); };
+s.tickerSeLee = function () { return true; };
+s._vin = { visible: true, setVisible: function (v) { this.visible = v; } };
+s._vinTiempo = { remove: function () { } };
+s.cameras.main.fadeIn = function () { };
+s.transicionEntretiempo();
+assert(s._vin.visible === false, "[5] SÍNTOMA: la viñeta que estaba sigue abajo de la franja del entretiempo");
+s._frenado = true;
+s.vinietaRelator("¡GOL!"); s.atenderVinieta();
+assert(!pintadas.length, "[5] SÍNTOMA: la viñeta del gol sale debajo de la franja");
+s._frenado = false; s.atenderVinieta();
+assert(pintadas.length === 1, "[5] y no salió cuando la franja se fue");
 
 console.log((mal ? "✗" : "✓") + " saque_del_gol: " + ok + " ok, " + mal + " mal");
 process.exit(mal ? 1 : 0);
