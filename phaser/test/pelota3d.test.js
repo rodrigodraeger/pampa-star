@@ -30,8 +30,11 @@ V3.prototype = {
 
 /* figuras3d.js entero, con un juego y una capa que solo anotan */
 var paso = null, escenas = [];
+function PampaMatch() {}
+PampaMatch.prototype._pedidoDeBusto = function () { return null; };
 var W = {
   THREE: { Vector3: V3 },
+  PampaMatch: PampaMatch,
   PampaModelos: { cargar: function (fn) { fn({}); } },
   PampaCancha3D: { prendida: function () { return true; }, hayWebGL: function () { return true; } },
   PAMPA_GAME: {
