@@ -2233,8 +2233,11 @@
          fullscreenTarget Phaser mete el lienzo en un div propio y pone ESE a
          pantalla completa, y ahí solo se ve lo que está adentro: "Algo se
          trabó", la caja del código de carrera, el aviso del atrás y el de la
-         versión nueva quedaban fuera de la vista (scenes/pantalla_ui.js) */
-      scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: 960, height: 540, fullscreenTarget: document.documentElement },
+         versión nueva quedaban fuera de la vista (scenes/pantalla_ui.js).
+         Sin autoCenter: centra el CSS de #game. Con los dos, el lienzo se
+         corría a la derecha en el teléfono (113 px libres de un lado y 38 del
+         otro, a 844x390) y hacia abajo en una ventana alta */
+      scale: { mode: Phaser.Scale.FIT, width: 960, height: 540, fullscreenTarget: document.documentElement },
       render: { roundPixels: true, pixelArt: true },   // config base del doc v2 §2: pixel nítido, scroll sin temblor
       /* L04: mantener apretado sobre el lienzo (o el clic derecho) no abre el
          menú del navegador encima del partido */

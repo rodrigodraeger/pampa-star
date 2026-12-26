@@ -15,6 +15,8 @@
          quedaba el puntito del rótulo del panel
      [8] en el penal en contra la pista más larga, y en el tiro libre con el
          dedo AL PALO DEL ARQUERO, van en tres renglones y se salían por abajo
+     [9] el lienzo se centraba dos veces (el CSS y Phaser) y quedaba corrido:
+         113 px negros a la izquierda y 38 a la derecha, a 844x390
    node phaser/test/telefono_partido.test.js */
 "use strict";
 const fs = require("fs"), path = require("path");
@@ -266,6 +268,21 @@ Object.keys(TELEFONOS).concat(["PC"]).forEach(function (k) {
     });
   });
   assert(k === "PC" ? !tres : tres >= 2, "[8] a " + k + ", control: hay pistas de tres renglones solo en el teléfono (" + tres + ")");
+});
+
+/* ---------- [9] el lienzo, en el medio de la pantalla ---------- */
+const HTML = fs.readFileSync(path.join(RAIZ, "phaser/index.html"), "utf8");
+const CAJA = /#game\{([^}]*)\}/.exec(HTML)[1], ESCALA = /scale: \{ mode: Phaser\.Scale\.FIT([^}]*)\}/.exec(HTML)[1];
+const CENTRA = (/autoCenter: Phaser\.Scale\.(\w+)/.exec(ESCALA) || [])[1];
+/* Phaser pone la mitad de lo libre como margen; el flex reparte lo que queda */
+function arranca(libre, css, codigo) { const margen = codigo ? Math.floor(libre / 2) : 0; return margen + (css ? (libre - margen) / 2 : 0); }
+assert(arranca(151, true, true) === 113, "[9] control: con los dos centrados da los 113 px medidos en la pantalla");
+[[844, 390], [740, 360], [1024, 768]].forEach(function (v) {
+  const f = Math.min(v[0] / 960, v[1] / 540), x = v[0] - 960 * f, y = v[1] - 540 * f;
+  [["x", x, /justify-content:center/, /^CENTER_(BOTH|HORIZONTALLY)$/], ["y", y, /align-items:center/, /^CENTER_(BOTH|VERTICALLY)$/]].forEach(function (e) {
+    const d = arranca(e[1], /display:flex/.test(CAJA) && e[2].test(CAJA), e[3].test(CENTRA || ""));
+    assert(Math.abs(d - e[1] / 2) <= 1, "[9] SÍNTOMA: a " + v.join("x") + " el lienzo arranca en " + e[0] + "=" + Math.round(d) + " y el medio es " + Math.round(e[1] / 2));
+  });
 });
 
 console.log((mal ? "✗" : "✓") + " telefono_partido: " + ok + " ok, " + mal + " mal");
