@@ -481,22 +481,26 @@
     /* dónde va la pelota de quien la tiene: en la punta del cuerpo (pies,
        manos, cabeza) que más cerca queda de donde la puso el dibujo. La que
        llegó moviéndose (rodo) se queda donde la dejó la jugada, salvo que la
-       agarre quien ataja o que ya esté tocando el pie o la cabeza */
+       agarre quien ataja o que ya esté tocando el pie o la cabeza. La del pie
+       no baja más que la suela: con la pierna estirada para atrás la punta
+       mira al piso y la pelota quedaba hundida, cortada por el borde */
     pelotaEn: function (m, p) {
-      var H = m.mod.huesos, wx = p.x - SW / 2, wy = SH / 2 - p.y, mejor = null, dm = 1e9, manos = [];
+      var H = m.mod.huesos, wx = p.x - SW / 2, wy = SH / 2 - p.y, mejor = null, dm = 1e9, manos = [], suela = 1e9;
       var puntas = [[H.rodillaD, 0, -0.42, 0.2, 0, -0.4, 0], [H.rodillaI, 0, -0.42, 0.2, 0, -0.4, 0], [H.codoD, 0, -0.33, 0, 0, 0, 0], [H.codoI, 0, -0.33, 0, 0, 0, 0], [H.cabeza, 0, 0.46, 0, 0, 0.2, 0]];
       puntas.forEach(function (q, n) {
         var mano = n === 2 || n === 3;
         if (mano && p.rodo && !m.d.arq) return;
         var a = q[0].localToWorld(new T.Vector3(q[1], q[2], q[3])), b = q[0].localToWorld(new T.Vector3(q[4], q[5], q[6]));
         var dir = a.clone().sub(b).normalize(), dist = Math.hypot(a.x - wx, a.y - wy);
-        var c = { pos: a.addScaledVector(dir, p.r * 0.85), dist: dist };
+        if (n < 2) suela = Math.min(suela, a.y);
+        var c = { pos: a.addScaledVector(dir, p.r * 0.85), dist: dist, pie: n < 2 };
         if (mano) manos.push(c);
         if (dist < dm) { dm = dist; mejor = c; }
       });
       /* con las dos manos igual de cerca, la tiene entre las dos */
       var enMano = manos.indexOf(mejor) >= 0;
       if (enMano && Math.abs(manos[0].dist - manos[1].dist) < p.r * 1.5) mejor = { pos: manos[0].pos.clone().lerp(manos[1].pos, 0.5), dist: dm };
+      if (mejor.pie) mejor.pos.y = Math.max(mejor.pos.y, Math.min(wy, suela + p.r));
       return dm < (p.rodo && !enMano ? p.r * 2 : Math.max(m.d.w, m.d.h) * 0.7) ? mejor.pos : null;
     },
     dibujar: function (dt, hoja) {

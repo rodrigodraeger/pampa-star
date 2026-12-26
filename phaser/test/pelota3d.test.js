@@ -7,7 +7,8 @@
          patea, casi fuera de la pantalla, y quien patea no movía la pierna;
      [2] en la gambeta la pelota frenaba adelante y saltaba 121 px para atrás,
          al pie, con la sombra sola en el pasto. La que llega rodando se queda
-         donde la dejó la jugada; a las manos de quien ataja va siempre;
+         donde la dejó la jugada; a las manos de quien ataja va siempre, y la
+         que está en el pasto no se hunde por debajo de la suela;
      [3] el plano del esfuerzo mostraba un solo ojo, enorme y a cuadrados.
 
    Corré:  node phaser/test/pelota3d.test.js
@@ -101,6 +102,8 @@ function en(arq, x, y, rodo) { return F3.Capa.prototype.pelotaEn(cuerpo(arq), { 
 assert(en(false, 180, -160, true) === null, "a 150 px del pie, la que llegó rodando no salta para atrás");
 assert(en(false, 180, -160, false) !== null, "la del dibujo sí va al pie del modelo");
 assert(en(false, 60, -165, true) !== null, "la que ya toca el pie queda en el pie");
+assert(en(false, 40, -150, false).y >= -150, "SÍNTOMA: la que está al pie baja más de lo que la puso el dibujo (" + en(false, 40, -150, false).y.toFixed(0) + ")");
+assert(en(false, 40, -90, false).y >= -164.2 + 38 - 0.01, "SÍNTOMA: la que está al pie queda con la mitad por debajo de la suela (" + en(false, 40, -90, false).y.toFixed(0) + ")");
 var mano = en(true, 170, 30, true);
 assert(mano && mano.x > 90, "la que le llega a quien ataja queda en sus manos");
 assert(en(false, 130, 0, true) === null, "una pelota que pasa junto a la mano de quien juega en el campo no se le pega");
