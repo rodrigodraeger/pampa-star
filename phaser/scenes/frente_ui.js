@@ -776,7 +776,8 @@
       if (this.esfuerzoDe) this.esfuerzoDe(fr.j);
       if (!fr.penalArq && q >= this.BAL.patada_epica.frente_q_min) this.patadaEpica();
       this.frenteLectura(fr, fr.penalArq ? "¡PATEÓ!" : C.tipos[fr.tipo].n + " · " + (q > 0.75 ? "¡buen perfil!" : q > 0.35 ? "un poco mordida" : "a destiempo"));
-      if (fr.dice) fr.dice.setText(fr.penalArq ? "" : C.tipos[fr.tipo].dice);
+      /* vacío, el renglón dejaba a la vista su fondito oscuro */
+      if (fr.dice) fr.dice.setText(fr.penalArq ? "" : C.tipos[fr.tipo].dice).setVisible(!fr.penalArq);
       if (fr.penal) {
         if (fr.dedoTxt) fr.dedoTxt.setText(fr.penalArq ? "Te tirás " + this.penalLado(res.penal.dir) : "El arquero se tira " + this.penalLado(res.penal.dir));
         if (fr.perfilaTxt) fr.perfilaTxt.setVisible(false);
