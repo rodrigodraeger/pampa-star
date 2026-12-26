@@ -478,8 +478,8 @@
       var lectura = dada || D.remateRivalAuto({
         tirador: { x: tirador.x, y: tirador.y },
         arco: { x: 0, y: st.H / 2 },                       // mi arco vive en x=0 de la simulación
-        defensores: st.mios.filter(function (j) { return j.pos !== "ARQ"; })
-          .map(function (j) { return { x: j.x, y: j.y, nombre: j.nombre, esVos: j.esVos, aguante: j.aguante }; }),
+        /* 25/dic: iba una copia sin número ni pinta, y la viñeta dibujaba a otra persona */
+        defensores: st.mios.filter(function (j) { return j.pos !== "ARQ"; }),
         /* idem: el nivel del arquero se deriva, no sale de un campo inexistente */
         arquero: { nivel: window.PampaPartido.nivelArqueroDe(arqM && arqM.stats), aguante: arqM ? arqM.aguante : aguanteMax },
         aguanteMax: aguanteMax,
@@ -571,11 +571,12 @@
       var pb = !lectura.superDefensa && lectura.poseBloqueo ? PB[lectura.poseBloqueo.pose] : null;
       var pose0 = pb ? (this.poseKey(pb[0]) ? pb[0] : pb[1]) : "bloqueo";
       var flip0 = !(pb && lectura.poseBloqueo.pose === "espaldas");
+      var otros = (lectura.enLinea || []).filter(function (o) { return o !== lectura.defensorMasCerca; });
       for (var k = 0; k < enLinea; k++) {
-        var jd = lectura.defensorMasCerca && k === 0 ? lectura.defensorMasCerca : null;
+        var jd = k === 0 ? lectura.defensorMasCerca : otros[k - 1];
         var f = this.figuraDePlano(k === 0 ? pose0 : "barrida", jd, false, 560 + k * 90, Math.round(H * 0.6) - k * 20, 230 - k * 22, k === 0 ? flip0 : true);
         figs.push(f);
-        if (jd) this.placaDePlano(560, f.y - f.displayHeight / 2 - 16, jd, false);
+        if (jd && k === 0) this.placaDePlano(560, f.y - f.displayHeight / 2 - 16, jd, false);
       }
       /* el arquero, al fondo, solo si la bloquean: si no, su momento es el
          desenlace del cine, y dos veces el mismo salto se lee repetido */
