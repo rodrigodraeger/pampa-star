@@ -5092,7 +5092,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const C = this.BAL.cine || {};
     if (C.titulo_y != null) this.cineBig.y = C.titulo_y;
     if (C.sub_y != null) this.cineSub.y = C.sub_y;
-    (this.placasCine || []).forEach(o => { if (o && o.active) o.setVisible(false); });
+    (this.placasCine || []).forEach(o => { if (o && o.active && !o._queda) o.setVisible(false); });
     this.cineBig.setText(big).setColor(hex).setAlpha(1).setScale(0.2).setAngle(-6);
     this.tweens.killTweensOf(this.cineBig);
     /* B2 · el cartel entra con rebote calibrado desde balance.oficio, no con
@@ -6392,7 +6392,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       this.txtEnvion, this.txtEnvionEstado, this.txtFichas, this.txtMano, this.tickerTxt];
     /* 22/oct, Rodri: el rótulo del portador ("▲ 10 · VALEN") quedaba encima
        del panel del final */
-    apagar.push(this.radarMarco, this._radarTuArco, this._rotDefensa, this._rotEstrella, this.panelNombre, this.panelMarca);
+    apagar.push(this.radarMarco, this._radarTuArco, this._rotDefensa, this._rotEstrella, this.panelNombre, this.panelMarca, this.panelFranja);
     apagar.forEach(o => o && o.setVisible(false));
     (this.radarNumsMios || []).forEach(t => t.setVisible(false));
     if (this.radarVos) this.radarVos.setVisible(false);
