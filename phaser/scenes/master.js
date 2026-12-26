@@ -1479,7 +1479,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     const porLargo = blancos.slice().sort((a, b) => b.nom.width - a.nom.width);
     for (let vuelta = 0; vuelta < 3; vuelta++) porLargo.forEach(b => {
       const otros = fijos.concat(blancos.filter(o => o !== b && o.caja).map(o => o.caja));
-      let menos = Infinity, lugar = null;
+      let menos = Infinity, lugar = b.lugares[0];
       b.lugares.forEach(l => {
         const q = b.nom.setPosition(l[0], l[1]).setOrigin(l[2], l[3]).getBounds();
         const afuera = q.x < C.x || q.right > C.x + C.w || q.y < C.y;
