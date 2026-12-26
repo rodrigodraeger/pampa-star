@@ -322,9 +322,9 @@
   function pintaDeVos(escena, look) {
     var G = window.PampaGenero;
     var o = { mujer: !!(G && G.esFemenino(escena.genero || escena.game.registry.get("genero"))), arquero: false, rival: false, numero: (escena.save && escena.save.numero) || 10, cara: null, piel: "#e9b58c", pelo: "#1c1613", camiseta: null };
-    var b = null;
-    try { b = P._pedidoDeBusto.call({ game: escena.game, FLAGS: {}, st: null }, { esVos: true, look: look || escena.lookGuardado(), nombre: "vos" }, false); } catch (e) { b = null; }
-    return conBusto(escena, o, b, false);
+    /* sin try: faltaba textures, la falla quedaba tapada y la figura salía
+       siempre con la pinta de fábrica, eligieras lo que eligieras */
+    return conBusto(escena, o, P._pedidoDeBusto.call({ game: escena.game, textures: escena.textures, FLAGS: {}, st: null }, { esVos: true, look: look || escena.lookGuardado(), nombre: "vos" }, false), false);
   }
   function conBusto(escena, o, b, rival) {
     if (!b) return o;

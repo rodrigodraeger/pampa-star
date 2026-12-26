@@ -9,6 +9,8 @@
      [2] si una figura cambia de dibujo, vale la nota del dibujo nuevo
      [3] en la viñeta del duelo, quien juega para el rival es quien te salió al
          cruce (salía siempre la misma cara), y una compañera no es VOS
+     [4] VOS fuera del partido (la pinta, la prueba, la carrera): la cara, la
+         piel, el pelo y la camiseta que elegiste. Salía la de fábrica
 
    Corré:  node phaser/test/identidad3d.test.js
    ========================================================================== */
@@ -87,6 +89,28 @@ E.limpiarContenido();
 lista.push(figura(E.poseRivalNaranja("barrida")));
 puestas.length = 0; paso(0, 16);
 assert(puestas[0] && puestas[0].clave === "rjx", "[3] al limpiar la viñeta se olvida quién era (" + (puestas[0] && puestas[0].clave) + ")");
+
+/* [4] con el pedido de busto de verdad (match.js) */
+var PM = require("./_partido_de_mentira.js"), CARAS = JSON.parse(PM.leer("data/caras_manifest.json"));
+var C = PM.cargar({ logica: ["phaser/logic/avatar.js"], mixins: ["phaser/scenes/avatar_arte.js"] });
+["THREE", "PampaModelos", "PampaCancha3D", "PAMPA_GAME", "setTimeout"].forEach(function (k) { C.W[k] = W[k]; });
+C.W.PampaAvatar.setCatalogoManifest(C.W.PampaAvatar.configDeCaras(CARAS));
+vm.runInContext(PM.leer("phaser/scenes/figuras3d.js"), C.ctx);
+var reg = { caras: CARAS, genero: "jugador" }, CAT = C.W.PampaAvatar.CATALOGO;
+var editor = { genero: "jugadora", textures: { exists: function () { return true; } }, game: { registry: { get: function (k) { return reg[k]; } } } };
+function vos(look) { return C.W.PampaFiguras3D.pintaDeVos(editor, C.W.PampaAvatar.validarLook(look)); }
+CARAS.caras.forEach(function (c, i) {
+  if (c.en_rotacion === false) return;
+  assert(vos({ cara: i }).cara === c.id, "[4] SÍNTOMA: elegís la cara " + c.n + " y la figura es otra (" + vos({ cara: i }).cara + ")");
+});
+assert(vos({ cara: 0 }).mujer && vos({ cara: 0 }).camiseta === null, "[4] con JUGADORA es una jugadora, y sin camiseta elegida va la celeste");
+[["tCam", "camiseta", CARAS.camisetas.length], ["tPiel", "piel", CAT.pieles.length]].forEach(function (q) {
+  var vistos = {};
+  for (var v = 1; v <= q[2]; v++) { var look = { cara: 0 }; look[q[0]] = v; vistos[vos(look)[q[1]]] = true; }
+  assert(Object.keys(vistos).length === q[2] && !vistos["null"], "[4] SÍNTOMA: " + q[1] + ": " + q[2] + " para elegir y la figura muestra " + Object.keys(vistos).length);
+});
+var tinte = CAT.colores_pelo.findIndex(function (p, i) { return C.W.PampaAvatar.tintePeloValido(CARAS.caras[0], i + 1); }) + 1;
+assert(tinte > 0 && vos({ cara: 0, tPelo: tinte }).pelo !== vos({ cara: 0 }).pelo, "[4] SÍNTOMA: cambiás el color de pelo y la figura sigue igual");
 
 if (mal) { console.error("✗ identidad3d: " + mal + " mal, " + ok + " bien"); process.exit(1); }
 console.log("✓ identidad3d: " + ok + " ok, 0 mal");
