@@ -296,6 +296,10 @@
     var k = r && r.texture && r.texture.key;
     if (k) r._nota3d = { k: k, m: metaDe(k) };
   });
+  /* la viñeta del duelo dibuja a quien juega para el rival sin decir quién es
+     (en la 2D el dibujo es uno solo): sale de la jugada, que se olvida al limpiar */
+  envolver("escenaCine", function (r, a) { this._vinieta3d = a[0]; });
+  envolver("limpiarContenido", function () { this._vinieta3d = null; });
 
   function prendidas() {
     var ls = null;
@@ -630,7 +634,8 @@
     var st = escena.st, id = m.id, pose = POSES[DE_DIBUJO[id]], arq = !!pose.arquero;
     var rival = m.rival != null ? !!m.rival : (id.indexOf("r_") === 0 || !!ES_RIVAL[id]);
     if (/_celeste$/.test(id)) rival = false;
-    var j = m.j || null;
+    var j = m.j || null, V = escena._vinieta3d;
+    if (!j && V) [V.prota, V.rival].forEach(function (p) { if (p && p.j && !!p.esRival === rival) j = p.j; });
     if (!j && st) {
       var plantel = rival ? st.rivales : st.mios;
       if (plantel) j = arq ? plantel.filter(function (q) { return q.pos === "ARQ"; })[0] : (rival ? null : plantel.filter(function (q) { return q.esVos; })[0]);

@@ -7,6 +7,8 @@
    es cada una iba en la textura: valía la última.
      [1] varias figuras con el mismo dibujo, cada una con su modelo
      [2] si una figura cambia de dibujo, vale la nota del dibujo nuevo
+     [3] en la viñeta del duelo, quien juega para el rival es quien te salió al
+         cruce (salía siempre la misma cara), y una compañera no es VOS
 
    Corré:  node phaser/test/identidad3d.test.js
    ========================================================================== */
@@ -27,7 +29,12 @@ PampaMatch.prototype = {
   poseRivalNaranja: function (id) { return "poseR_" + id + "__jugadora"; },
   poseDePlano: function (id, j, rival) { return rival ? this.poseRivalNaranja(id) : "pose_" + id + "__jugadora"; },
   conSuNumero: function (k) { return k; },
-  figuraDePlano: function (id, j, rival) { return figura(this.conSuNumero(this.poseDePlano(id, j, rival), j, id)); }
+  figuraDePlano: function (id, j, rival) { return figura(this.conSuNumero(this.poseDePlano(id, j, rival), j, id)); },
+  limpiarContenido: function () { lista.length = 0; },
+  escenaCine: function () {
+    this.limpiarContenido();
+    lista.push(figura(this.poseRivalNaranja("barrida")), figura("pose_gambeta_gana__jugadora"));
+  }
 };
 var W = {
   THREE: { Vector3: function () {} },
@@ -69,6 +76,17 @@ E.poseRivalNaranja("barrida"); W.PampaFiguras3D.anotar("poseR_barrida__jugadora"
 barrera[0].texture = { key: "poseR_barrida__jugadora" };
 puestas.length = 0; paso(0, 16);
 assert(puestas[0] && puestas[0].clave === "rj4", "[2] con otro dibujo vale la nota de ese dibujo (" + (puestas[0] && puestas[0].clave) + ")");
+
+/* [3] */
+E.st = { mios: [{ numero: 10, esVos: true, pos: "ATA" }, { numero: 6, pos: "VOL" }], rivales: gente };
+E.escenaCine({ prota: { j: E.st.mios[1], esRival: false }, rival: { j: gente[1], esRival: true } });
+puestas.length = 0; paso(0, 16);
+assert(puestas[0] && puestas[0].clave === "rj2", "[3] SÍNTOMA: la rival del duelo no es la que te salió al cruce (" + (puestas[0] && puestas[0].clave) + ")");
+assert(puestas[1] && puestas[1].clave === "mj6", "[3] SÍNTOMA: la compañera del duelo salió como VOS (" + (puestas[1] && puestas[1].clave) + ")");
+E.limpiarContenido();
+lista.push(figura(E.poseRivalNaranja("barrida")));
+puestas.length = 0; paso(0, 16);
+assert(puestas[0] && puestas[0].clave === "rjx", "[3] al limpiar la viñeta se olvida quién era (" + (puestas[0] && puestas[0].clave) + ")");
 
 if (mal) { console.error("✗ identidad3d: " + mal + " mal, " + ok + " bien"); process.exit(1); }
 console.log("✓ identidad3d: " + ok + " ok, 0 mal");
