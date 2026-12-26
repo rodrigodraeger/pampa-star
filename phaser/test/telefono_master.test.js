@@ -8,7 +8,8 @@
      [3] en TU CARRERA el título de la fila se salía por la derecha, y los
          créditos bajaban hasta los botones
      [4] la ayuda del código de carrera pisaba la ficha, y la bajada de ARMÁ
-         TU CARRERA el primer nombre del mapa
+         TU CARRERA el primer nombre del mapa; en el mapa, el nombre de una
+         localidad iba encima del punto de otra (también en la PC)
      [5] en OPCIONES, los nombres de los estilos de música se salían de su
          pastilla
    En la PC todo queda donde estaba.
@@ -219,6 +220,22 @@ assert(texto(ePC, /^ARMÁ TU CARRERA$/).y === 26 && texto(ePC, /el campeón SUBE
   const suyos = capa.filter(o => o.type === "Text" && o.x > F.x).map(o => ({ t: o.text, b: o.getBounds() })).filter(o => o.b.y < F.bottom);
   const mal = suyos.filter(o => o.b.bottom > F.bottom - 3).map(o => o.t);
   assert(suyos.some(o => /^zona /.test(o.t)) && !mal.length, "[4] " + k + ", la carta de TU CLUB deja aire abajo: " + mal.join(" | "));
+});
+/* cada nombre del mapa, con cualquiera de las diez elegida: 2 px de roce son
+   el borde de la chapita */
+[PC].concat(Object.values(TELEFONOS)).forEach(v => {
+  const s = elegir(v), C = s.mapaCaja, mal = [];
+  s.pueblos.forEach((sel, i) => {
+    s.pSel = i; s.dibujarMapa();
+    const capa = s._mapaCapa.list, cajas = capa.filter(o => o.type === "Text" && s.pueblos.indexOf(o.text) >= 0).map(o => ({ t: o.text, b: o.getBounds() }));
+    const puntos = capa.filter(o => o.type === "Arc" && o.width <= 16).map(o => ({ t: "un punto", b: o.getBounds() }));
+    assert(cajas.length === 10 && puntos.length === 10, "control: el mapa tiene diez nombres y diez puntos (" + cajas.length + ", " + puntos.length + ")");
+    cajas.forEach((a, k) => {
+      if (a.b.x < C.x || a.b.right > C.x + C.w || a.b.y < C.y) mal.push(a.t + " sale del mapa (con " + sel + ")");
+      cajas.slice(k + 1).concat(puntos).forEach(o => { if (Math.min(a.b.right, o.b.right) - Math.max(a.b.x, o.b.x) > 2 && Math.min(a.b.bottom, o.b.bottom) - Math.max(a.b.y, o.b.y) > 2) mal.push(a.t + " pisa " + o.t + " (con " + sel + ")"); });
+    });
+  });
+  assert(!mal.length, "[4] SÍNTOMA: en el mapa a " + v + ": " + mal.join(" | "));
 });
 console.log("[4] el código de carrera y la elección de localidad");
 
