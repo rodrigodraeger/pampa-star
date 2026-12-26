@@ -368,8 +368,20 @@ window.PampaTitulo = class PampaTitulo extends Phaser.Scene {
     const w = Math.min(Math.max(150, Math.ceil(pide)), cabe);
     /* y crece de alto hasta 58 (las filas van cada 60) si lo de adentro no entra en 52 */
     const hC = Math.min(58, Math.max(52, Math.ceil(Math.max(...letras.map(l => l[2])) + 6)));
+    /* en el teléfono los cinco estilos de música no entran parejos: cada
+       pastilla mide lo que pide su nombre y la letra baja hasta que entra la fila */
+    let anchos = f.chips.map(() => w);
+    if (pide > cabe) {
+      const suyo = () => letras.map(([t, d]) => Math.max(61, Math.ceil(Math.max(t.width, d ? d.width : 0)) + 14));
+      const sobra = () => ancho - aire * (n - 1) - suyo().reduce((a, b) => a + b, 0);
+      for (let px = 18; px >= 13 && sobra() < 0; px--) letras.forEach(([t]) => t.setFontSize(px));
+      const resto = Math.max(0, sobra()) / n;
+      anchos = suyo().map(a => a + resto);
+    }
+    let izq = x0;
     f.chips.forEach((c, k) => {
-      const x = x0 + w / 2 + k * (w + aire);
+      const w = anchos[k], x = izq + w / 2;
+      izq += w + aire;
       const si = marcada(c);
       /* el cursor de TE GUSTAN: borde grueso (forma, no solo color) */
       const cursor = f.multi && this._fila === fila && k === (this._cursorChip | 0);

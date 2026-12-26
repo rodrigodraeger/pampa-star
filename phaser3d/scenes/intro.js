@@ -222,7 +222,7 @@ window.PampaIntro = class PampaIntro extends Phaser.Scene {
        vez por sesión y con la compuerta ya a la vista */
     const S = window.PampaSFX;
     if (S && S.cargarMuestras) S.cargarMuestras("../assets/sonidos/");
-    this.entrarDesdeNegro();
+    this._velo = this.entrarDesdeNegro();
     const BAL = this.game.registry.get("balance") || {};
     this.I = BAL.intro || {};
     /* revisión final del 23/oct: con los megatiros sin nombre, en el partido se llama SÚPER TIRO */
@@ -378,7 +378,14 @@ window.PampaIntro = class PampaIntro extends Phaser.Scene {
   }
 
   /* --- utilería del opening --- */
-  corteSeco() { this.capa.removeAll(true); this.fxG.clear(); this.tweens.killAll(); }
+  /* 26/dic: el corte mata también el fundido de entrada, así que su velo se va
+     con él. Con el opening ya en memoria (VER INTRO por segunda vez) el primer
+     corte llega dentro del mismo create() y el velo quedaba, opaco, encima de
+     los ocho planos */
+  corteSeco() {
+    this.capa.removeAll(true); this.fxG.clear(); this.tweens.killAll();
+    if (this._velo) { this._velo.destroy(); this._velo = null; }
+  }
   salir() {
     if (this._fin) return;
     if (this._gestoTs != null && this.time.now - this._gestoTs < 180) return;   // el gesto de la compuerta no saltea

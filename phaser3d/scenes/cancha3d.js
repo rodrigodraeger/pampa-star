@@ -91,12 +91,18 @@
 
     tickCancha3D(time, delta) {
       var c = this._c3d;
-      if (!c || c.apagada) return;
+      if (!c) return;
+      /* si el navegador le saca el contexto al lienzo 3D, el partido sigue
+         con la pintura hasta que lo devuelva (antes quedaba congelado) */
+      var perdida = c.mundo.gl.getContext().isContextLost();
+      if (perdida !== !!c.perdida) { c.perdida = perdida; this.ponerCancha3D(!perdida && prendida()); }
+      if (c.apagada) return;
       var dt = Math.min(0.06, (delta || 16) / 1000);
       var cineVivo = this.cineLayer && this.cineLayer.visible && this.cineFondo && this.cineFondo.visible && this.cineFondo.texture && this.cineFondo.texture.key === c.key && c.cine;
       var panelVivo = this.panel3d && this.panel3d.visible && this.panelLayer && this.panelLayer.visible && !(this.cineLayer && this.cineLayer.visible && this.cineBG);
       if (!cineVivo && !panelVivo) return;
       c.mundo.vivir(dt, this._hin);
+      if (!cineVivo && this.paseEn3D()) { this.paseCancha3D(c); c.tex.source[0].update(); return; }
       var donde = this.jugadaEnCancha3D();
       var k = 1 - Math.pow(0.04, dt);
       c.camX += (donde.x - c.camX) * k;
@@ -127,6 +133,30 @@
       c.tex.source[0].update();
     },
 
+    /* EL PASE LARGO Y EL SAQUE (25/dic): el plano profundo de match.js dibuja
+       una cancha plana en la franja de arriba, y en medio del 3D cortaba a eso.
+       Con la cancha a pantalla entera va la de verdad: la cámara sale de atrás
+       de quien la tira, le pasa por al lado y avanza con la pelota */
+    paseEn3D() { return !!(this._prof && this._prof.activo && this.panel3d && this.munecosEnPartido() && this.cancha3DEntera()); },
+    paseCancha3D(c) {
+      var p = this._prof, t = p.t, llega = 1 - (1 - t) * (1 - t), F = 620, CY = 2.7, HY = 190;
+      var camX = 4 + (this.game.registry.get("movimiento") === "suave" ? 5 : 18) * t * t * (3 - 2 * t);
+      /* de metros en la cancha a la pantalla: lo que mide un metro a esa distancia */
+      var poner = function (o, x, y, z, alto) {
+        var m = F / Math.max(0.1, x - camX);
+        o.setPosition(SW / 2 + m * z, HY + m * (CY - y)).setScale(m * alto / o.height).setAlpha(1).setVisible(x - camX > 1.2);
+        return m;
+      };
+      p.g.setVisible(false);
+      if (c.munecos) { c.munecos.grupo.visible = false; c.munecos.capa.setVisible(false); }
+      poner(p.tirador, 10, 0, -1.3, 1.9);
+      p.sombraR.setScale(poner(p.receptor, 36, 0, 0.9, 1.9) / 40).setPosition(p.receptor.x, p.receptor.y);
+      poner(p.pelota, 10.8 + 24.6 * llega, 0.25 + 18 * t * (1 - t), -1 + 1.8 * llega, 0.5);
+      if (this.panel3d.frame.name !== "cine") this.panel3d.setFrame("cine");
+      this.panel3d.setPosition(0, 0);
+      c.mundo.dibujar({ modo: "cine", fondo: "pase", x: camX, y: CY, z: 0, giro: -Math.PI / 2, f: F, hy: HY });
+    },
+
     /* los planos del cine: el horizonte, el arco y el centro óptico salen de
        la misma geometría que usaba la pintura, así las poses y el arco que
        dibuja la escena siguen apoyados donde estaban */
@@ -154,8 +184,13 @@
       /* cancha alta: la cámara subida mirando la tribuna de enfrente, con el
          horizonte donde la escena lo pide (y0); los arcos los dibuja la escena */
       if (cn.tipo === "cancha_alta") {
-        var y0 = o.y0 || Math.round(SH * 0.34), hc = 5 + Math.max(0, (y0 - 184) / 40);
-        return { modo: "cine", fondo: "alta_" + y0, x: (cn.x0 || 0) + t * 0.6, y: hc, z: -2, giro: 0, f: 700 * entra, hy: y0, sinArco: 2 };
+        var y0 = o.y0 || Math.round(SH * 0.34);
+        /* EL TOQUE (y0 262) apoya a quien remata desde y 300: con el horizonte
+           en y0 flotaba delante de la tribuna. Ahí y0 es el alambrado, a 35,5 m
+           de la cámara, y el plano va en un sector de la cancha sin líneas: el
+           área la dibuja la escena */
+        if (y0 > 200) return { modo: "cine", fondo: "toque_" + y0, x: 18 + t * 0.6, y: 7, z: -2, giro: 0, f: 700 * entra, hy: y0 - Math.round(700 * 7 / 35.5), sinArco: 2 };
+        return { modo: "cine", fondo: "alta_" + y0, x: (cn.x0 || 0) + t * 0.6, y: 5, z: -2, giro: 0, f: 700 * entra, hy: y0, sinArco: 2 };
       }
       /* escena: a la altura de los ojos, de costado, con la cámara que se
          desliza despacio mientras la pose queda quieta */
@@ -396,9 +431,20 @@
       var v = !prendida();
       guardar(v);
       if (v && !this._c3d) this.panelCancha3D();
-      if (this.panel3d) this.panel3d.setVisible(v && !(this._prof && this._prof.activo));
-      if (this._c3d) { this._c3d.apagada = !v; this._c3d.cine = null; }
+      this.ponerCancha3D(v);
       return v;
+    },
+
+    /* prende o apaga en el acto, sin tocar la opción. Al apagar, el mapa
+       vuelve de la esquina a su lugar (ahí se toca) y el panel muestra otra
+       vez a quien lleva la pelota */
+    ponerCancha3D(v) {
+      var c = this._c3d;
+      if (!c) return;
+      c.apagada = !v; c.cine = null;
+      if (!v && c.munecos) { c.munecos.grupo.visible = false; c.munecos.capa.setVisible(false); }
+      if (!v && this._mini3d) this.miniMapa3D(false);
+      this.modoLateralVisible(!(this._prof && this._prof.activo));
     },
 
     /* el gol: la red se infla en el arco que corresponde */
@@ -443,11 +489,12 @@
     try { this.panelCancha3D(); } catch (e) { console.error("[cancha3d] panel: " + (e && e.message)); }
   };
 
-  /* el modo profundo del panel apaga el lateral: el 3D se apaga con él */
+  /* el modo profundo del panel apaga el lateral: el 3D se apaga con él, salvo
+     que el pase vaya en la cancha 3D */
   var lateralViejo = proto.modoLateralVisible;
   proto.modoLateralVisible = function (v) {
     lateralViejo.call(this, v);
-    if (this.panel3d) this.panel3d.setVisible(v && !(this._c3d && this._c3d.apagada));
+    if (this.panel3d) this.panel3d.setVisible((v || this.paseEn3D()) && !(this._c3d && this._c3d.apagada));
   };
 
   /* el gol propio también infla la red y hace saltar la tribuna 3D */

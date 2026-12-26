@@ -97,7 +97,7 @@
     return [{
       tipo: "rivales", marca: sube ? "▲" : "▼",
       texto: "Los rivales juegan un " + Math.abs(pct) + "% " + (sube ? "mejor" : "peor") +
-        " y los arqueros atajan " + (b.keeper > a.keeper ? "más" : b.keeper < a.keeper ? "menos" : "igual")
+        " y {los arqueros|las arqueras} atajan " + (b.keeper > a.keeper ? "más" : b.keeper < a.keeper ? "menos" : "igual")
     }];
   }
 

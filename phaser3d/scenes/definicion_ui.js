@@ -108,15 +108,16 @@
       return this.figuraCine(id, quienLaPide || "arquero", "arquero_vuela");
     },
     /* sprite de pose con fallback: pose ilustrada grande o heroico escalado */
-    poseSprite(id, x, y, alturaDeseada, fallback, bando) {
+    poseSprite(id, x, y, alturaDeseada, fallback, bando, j) {
       var k = this.poseKey(id);
       /* V10 · EL BANDO DE LA POSE. Sin bando, la pose tal cual (como antes).
          "mio": si la pose es de kit rival (bloqueo, barrida), vestida con la
-         nuestra. "rival": si la pose es del héroe (celeste), teñida al naranja
+         nuestra (con j, con su pinta y su número). "rival": si la pose es del héroe (celeste), teñida al naranja
          — el rival que te remata en la Definición salía con la camiseta del
          héroe. */
       var man = this.game.registry.get("poses"), defP = man && man.poses && man.poses[id];
-      if (k && bando === "mio" && this.poseDelEquipo) k = this.poseDelEquipo(id) || k;
+      if (k && bando === "mio" && j) k = this.poseMia(id, j) || k;
+      else if (k && bando === "mio" && this.poseDelEquipo) k = this.poseDelEquipo(id) || k;
       else if (k && bando === "rival" && defP && defP.quien === "heroe" && this.poseRivalNaranja) k = this.poseRivalNaranja(id) || k;
       if (k) {
         var s = this.add.image(x, y, k);

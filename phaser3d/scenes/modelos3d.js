@@ -22,8 +22,8 @@
   if (!T || !T.GLTFLoader) return;
 
   var NOMBRES = ["jugador", "jugadora", "arquero", "arquera"];
-  var CASILLAS = ["piel", "pelo", "manga", "brazo", "antebrazo", "mano", "pantalon", "medias", "botines"];
-  var CORTE_DE = { clasico: "corto", colorado: "corto", rulos: "rulos", tranqui: "rulos", melena: "melena", rapado: "rapado", flequillo: "flequillo", mohicano: "mohicano" };
+  var CASILLAS = ["piel", "pelo", "manga", "brazo", "antebrazo", "mano", "pantalon", "medias", "botines", "vincha"];
+  var CORTE_DE = { clasico: "corto", colorado: "puas", rulos: "rulos", tranqui: "rulos", melena: "melena", rapado: "rapado", flequillo: "flequillo", mohicano: "mohicano" };
   var TINTA = new T.MeshBasicMaterial({ color: 0x1b1420, side: T.BackSide });
   var GROSOR = 0.03;
   /* el dibujo animado no se mueve en cada cuadro: la pose cambia 12 veces por segundo */
@@ -111,19 +111,27 @@
         g.fillStyle = TN; g.beginPath(); g.ellipse(x + s, y + 1, 6, gesto === "triste" ? 8 : 10, 0, 0, 6.3); g.fill();
         g.fillStyle = "#ffffff"; g.fillRect(x - 4, y - 7, 4, 4);
       }
-      /* la ceja: baja hacia la nariz en el esfuerzo y hacia afuera en la tristeza */
-      var cae = gesto === "esfuerzo" ? 2 : (gesto === "triste" ? -2 : 0), sube = gesto === "grito" || gesto === "feliz" ? -4 : 0;
+      /* la ceja: en el esfuerzo baja hacia la nariz y le tapa la punta al ojo
+         (asoma también debajo de un flequillo); en la tristeza cae hacia afuera */
+      var sube = gesto === "grito" || gesto === "feliz" ? -4 : 0;
+      if (gesto === "esfuerzo") for (n = 0; n < 4; n++) {
+        var cx = x - 12 + n * 6, cy = y - 17 + (s > 0 ? 3 - n : n) * 2;
+        g.fillStyle = piel; g.fillRect(cx, y - 14, 6, cy - y + 14);
+        g.fillStyle = TN; g.fillRect(cx, cy, 6, 5);
+      }
       g.fillStyle = TN;
-      if (!cae) g.fillRect(x - 11, y - 20 + sube, 22, 4);
-      else for (n = 0; n < 4; n++) g.fillRect(x - 11 + n * 6, y - 20 + (s > 0 ? 3 - n : n) * cae - (cae > 0 ? 3 : -3), 6, 4);
+      if (gesto === "triste") for (n = 0; n < 4; n++) g.fillRect(x - 11 + n * 6, y - 17 - (s > 0 ? 3 - n : n) * 2, 6, 4);
+      else if (gesto !== "esfuerzo") g.fillRect(x - 11, y - 20 + sube, 22, 4);
     });
     g.fillStyle = TN;
     if (gesto === "feliz") {
       g.beginPath(); g.ellipse(176, 237, 11, 10, 0, 0, Math.PI); g.fill();
       g.fillStyle = "#ffffff"; g.fillRect(168, 237, 16, 3);
     } else if (gesto === "esfuerzo") {
-      g.fillRect(165, 237, 22, 10); g.fillStyle = "#ffffff"; g.fillRect(167, 239, 18, 6);
-      g.fillStyle = TN; g.fillRect(175, 239, 2, 6);
+      /* los dientes apretados: dos filas */
+      g.fillRect(163, 237, 26, 11); g.fillStyle = "#ffffff"; g.fillRect(165, 239, 22, 7);
+      g.fillStyle = TN; g.fillRect(165, 242, 22, 1);
+      for (n = 0; n < 3; n++) g.fillRect(170 + n * 6, 239, 1, 7);
     } else if (gesto === "grito") {
       g.beginPath(); g.ellipse(176, 242, 9, 8, 0, 0, 6.3); g.fill();
       g.fillStyle = "#c2452f"; g.beginPath(); g.ellipse(176, 246, 5, 3, 0, 0, 6.3); g.fill();
@@ -141,9 +149,11 @@
     }
   }
 
+  /* o.fino: cuántas veces más fina va la tela (la cara de cerca) */
   function lienzoDe(o) {
     var c = document.createElement("canvas"), g, i;
-    c.width = c.height = 256; g = c.getContext("2d");
+    c.width = c.height = 256 * (o.fino || 1); g = c.getContext("2d");
+    if (o.fino) g.scale(o.fino, o.fino);
     g.fillStyle = o.camiseta; g.fillRect(0, 0, 256, 128);
     if (o.rayas) { g.fillStyle = o.camiseta2; for (i = 0; i < 4; i++) g.fillRect(0, 18 + i * 30, 256, 15); }
     g.fillStyle = o.cuello || o.camiseta2 || "#f6f4ee"; g.fillRect(0, 0, 256, 7);
@@ -153,7 +163,7 @@
       g.font = "52px " + ((window.PF && window.PF.display) || "monospace"); g.textAlign = "center"; g.textBaseline = "middle";
       g.strokeText(String(o.numero), 64, 68); g.fillText(String(o.numero), 64, 68);
     }
-    var color = { piel: o.piel, pelo: o.pelo, manga: o.camiseta, brazo: o.mangaLarga ? o.camiseta : o.piel, antebrazo: o.mangaLarga ? o.camiseta : o.piel, mano: o.guantes || o.piel, pantalon: o.pantalon, medias: o.medias, botines: o.botines || "#1d1a18" };
+    var color = { piel: o.piel, pelo: o.pelo, manga: o.camiseta, brazo: o.mangaLarga ? o.camiseta : o.piel, antebrazo: o.mangaLarga ? o.camiseta : o.piel, mano: o.guantes || o.piel, pantalon: o.pantalon, medias: o.medias, botines: o.botines || "#1d1a18", vincha: o.vincha || "#f6f4ee" };
     CASILLAS.forEach(function (k, n) { g.fillStyle = color[k]; g.fillRect((n % 8) * 32, 128 + Math.floor(n / 8) * 32, 32, 32); });
     cara(g, o.piel, "neutro", o.rasgos);
     var t = new T.CanvasTexture(c);
@@ -172,7 +182,7 @@
       : (o.arquero
         ? { camiseta: "#2f4fd0", cuello: "#f6f4ee", pantalon: "#f6f4ee", medias: "#2f4fd0", colorNumero: "#f6f4ee" }
         : { camiseta: "#6ec3ec", cuello: "#f6f4ee", pantalon: "#f6f4ee", medias: "#6ec3ec", colorNumero: "#f6f4ee" });
-    pinta.numero = o.numero; pinta.piel = o.piel; pinta.pelo = o.pelo;
+    pinta.numero = o.numero; pinta.piel = o.piel; pinta.pelo = o.pelo; pinta.fino = o.fino;
     if (o.camiseta && !o.arquero && !o.rival) {
       pinta.camiseta = pinta.medias = o.camiseta;
       /* sobre una camiseta clara el número va en tinta */

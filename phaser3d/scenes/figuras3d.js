@@ -141,6 +141,9 @@
     correr: { fn: function (t) { return correr(t); }, giro: 1.1, gesto: "esfuerzo", ref: 0.15 },
     encara: { fn: function (t) { return correr(t, 0.7, 0.7); }, giro: 0.85, gesto: "neutro", ref: 0.17 },
     patear: { fn: function (t) { return patear(t, 1); }, giro: 1.0, gesto: "esfuerzo", ref: 0.8 },
+    /* de espaldas, desde que la pierna viene de atrás; el encuadre se mide con las dos abajo, como estaba parado */
+    patear_espaldas: { fn: function (t) { return patear(t + 0.36, 1); }, giro: PI - 0.3, gesto: "esfuerzo", ref: -0.36 },
+    patear_espaldas_izq: { fn: function (t) { return espejar(patear(t + 0.36, 1)); }, giro: PI - 0.3, gesto: "esfuerzo", ref: -0.36 },
     pase: { fn: llegar("pase", 0.22, base()), giro: 0.9, gesto: "neutro" },
     recibe: { fn: llegar("recibe", 0.25, base()), giro: 0.6, gesto: "neutro" },
     volea: { fn: llegar("volea", 0.25), giro: 0.5, gesto: "esfuerzo" },
@@ -204,7 +207,7 @@
       ropa: { camiseta: "#d9d2c0", cuello: "#b9b29f", mangaLarga: true, pantalon: "#2a2730", medias: "#2a2730" },
       accesorios: [{ tipo: "auriculares", color: "#2c4250", color2: "#1d1a18", microfono: true, radio: 0.36 }] },
     delfina: { mujer: true, piel: "#f0c9a0", pelo: "#7a4a2c", cara: "melena", gesto: "feliz",
-      ropa: { camiseta: "#2e5e7a", cuello: "#f6f4ee", mangaLarga: true, pantalon: "#2a2730", medias: "#2a2730" },
+      ropa: { camiseta: "#2e5e7a", cuello: "#f6f4ee", mangaLarga: true, pantalon: "#2a2730", medias: "#2a2730", vincha: "#7a4a2c" },
       accesorios: [{ tipo: "auriculares", color: "#2c4250", color2: "#1d1a18", microfono: true, radio: 0.43 }] }
   };
   function pintaDePersonaje(id) {
@@ -287,6 +290,16 @@
     var m = metaDe(a[0]) || {};
     anotar(r, { id: m.id || a[2], j: a[1] || m.j || null, rival: m.rival });
   });
+  /* en la barrera y de frente al arco varias personas usan el mismo dibujo, y
+     la nota de la textura queda con la última: cada figura guarda la suya */
+  envolver("figuraDePlano", function (r) {
+    var k = r && r.texture && r.texture.key;
+    if (k) r._nota3d = { k: k, m: metaDe(k) };
+  });
+  /* la viñeta del duelo dibuja a quien juega para el rival sin decir quién es
+     (en la 2D el dibujo es uno solo): sale de la jugada, que se olvida al limpiar */
+  envolver("escenaCine", function (r, a) { this._vinieta3d = a[0]; });
+  envolver("limpiarContenido", function () { this._vinieta3d = null; });
 
   function prendidas() {
     var ls = null;
@@ -309,9 +322,11 @@
   function pintaDeVos(escena, look) {
     var G = window.PampaGenero;
     var o = { mujer: !!(G && G.esFemenino(escena.genero || escena.game.registry.get("genero"))), arquero: false, rival: false, numero: (escena.save && escena.save.numero) || 10, cara: null, piel: "#e9b58c", pelo: "#1c1613", camiseta: null };
-    var b = null;
-    try { b = P._pedidoDeBusto.call({ game: escena.game, FLAGS: {}, st: null }, { esVos: true, look: look || escena.lookGuardado(), nombre: "vos" }, false); } catch (e) { b = null; }
-    return conBusto(escena, o, b, false);
+    /* sin try: faltaba textures, la falla quedaba tapada y la figura salía
+       siempre con la pinta de fábrica, eligieras lo que eligieras. Y acá solo
+       hacen falta los colores: al retomar una carrera de jugadora el retrato
+       base no está cargado, y pedirlo devolvía otra vez la de fábrica */
+    return conBusto(escena, o, P._pedidoDeBusto.call({ game: escena.game, textures: { exists: function () { return true; } }, FLAGS: {}, st: null }, { esVos: true, look: look || (escena.lookGuardado ? escena.lookGuardado() : null), nombre: "vos" }, false), false);
   }
   function conBusto(escena, o, b, rival) {
     if (!b) return o;
@@ -339,6 +354,8 @@
   var PUNTAS = { cabeza: [[0, 0.46, 0], [0.2, 0.25, 0], [-0.2, 0.25, 0], [0, 0.2, 0.2], [0, 0.2, -0.2]], codoI: [[0, -0.33, 0]], codoD: [[0, -0.33, 0]], rodillaI: [[0, -0.42, 0], [0, -0.4, 0.2]], rodillaD: [[0, -0.42, 0], [0, -0.4, 0.2]] };
 
   var BUSTO = { w: 1.05, h: 1.05, cx: 0, cy: 1.7 };
+  /* el plano del esfuerzo: un retrato más grande que la pantalla. Van los dos ojos y las cejas */
+  var DE_CERCA = { w: 1.75, h: 1.75, cx: 0.06, cy: 1.66 };
 
   function Capa(escena) {
     this.escena = escena;
@@ -432,7 +449,7 @@
         (PUNTAS[h] || []).forEach(function (q) { ver(H[h].localToWorld(V.set(q[0], q[1], q[2]))); });
       }
       var M = 0.13;
-      return { w: hi[0] - lo[0] + M * 2, h: hi[1] - lo[1] + M * 2, cx: (hi[0] + lo[0]) / 2, cy: (hi[1] + lo[1]) / 2 };
+      return { w: hi[0] - lo[0] + M * 2, h: hi[1] - lo[1] + M * 2, cx: (hi[0] + lo[0]) / 2, cy: (hi[1] + lo[1]) / 2, m: M };
     },
     /* una figura para este cuadro. d: x, y (centro en pantalla), w, h (lo que
        ocupa), giroZ, espejo, pose (de POSES), clave, pinta, reinicia */
@@ -446,30 +463,53 @@
       return m;
     },
     /* una pelota para este cuadro. p: o (la imagen que reemplaza), x, y, r
-       (en pantalla) y de (la figura que la tiene, o nada si va suelta) */
+       (en pantalla), de (la figura que la tiene, o nada si va suelta) y
+       detras (la figura que la tapa) */
     ponerPelota: function (p) { this.pelotas.push(p); },
+    /* la suelta va en el lugar de su dibujo; la que recién salió de un pie o
+       de una mano arranca desde ahí. Rueda si se mueve */
+    pelotaSuelta: function (p, dt) {
+      var bola = this.bola, off = p.o._f3dOff || [0, 0], antes = p.o._f3dXY;
+      off[0] *= 0.72; off[1] *= 0.72; p.o._f3dOff = off; p.o._f3dXY = [p.x, p.y]; p.hecha = true;
+      if (!antes || Math.abs(antes[0] - p.x) + Math.abs(antes[1] - p.y) > 0.3) { bola.rotation.x += dt * 7; bola.rotation.z += dt * 3; }
+      bola.position.set(p.x - SW / 2 + off[0], SH / 2 - p.y + off[1], 0);
+      bola.scale.setScalar(p.r); this.velarBola(p.alfa); bola.visible = true;
+      this.gl.clearDepth();
+      this.gl.render(this.mundo, this.cam);
+      bola.visible = false;
+    },
     /* la estela del pase son pelotas cada vez más tenues: la esfera lleva ese velo */
     velarBola: function (alfa) { this.bola.material.opacity = alfa; this.bola.children[0].material.opacity = alfa; },
     /* dónde va la pelota de quien la tiene: en la punta del cuerpo (pies,
-       manos, cabeza) que más cerca queda de donde la puso el dibujo */
+       manos, cabeza) que más cerca queda de donde la puso el dibujo. La que
+       llegó moviéndose (rodo) se queda donde la dejó la jugada, salvo que la
+       agarre quien ataja o que ya esté tocando el pie o la cabeza. La del pie
+       no baja más que la suela: con la pierna estirada para atrás la punta
+       mira al piso y la pelota quedaba hundida, cortada por el borde */
     pelotaEn: function (m, p) {
-      var H = m.mod.huesos, wx = p.x - SW / 2, wy = SH / 2 - p.y, mejor = null, dm = 1e9, manos = [];
+      var H = m.mod.huesos, wx = p.x - SW / 2, wy = SH / 2 - p.y, mejor = null, dm = 1e9, manos = [], suela = 1e9;
       var puntas = [[H.rodillaD, 0, -0.42, 0.2, 0, -0.4, 0], [H.rodillaI, 0, -0.42, 0.2, 0, -0.4, 0], [H.codoD, 0, -0.33, 0, 0, 0, 0], [H.codoI, 0, -0.33, 0, 0, 0, 0], [H.cabeza, 0, 0.46, 0, 0, 0.2, 0]];
       puntas.forEach(function (q, n) {
+        var mano = n === 2 || n === 3;
+        if (mano && p.rodo && !m.d.arq) return;
         var a = q[0].localToWorld(new T.Vector3(q[1], q[2], q[3])), b = q[0].localToWorld(new T.Vector3(q[4], q[5], q[6]));
         var dir = a.clone().sub(b).normalize(), dist = Math.hypot(a.x - wx, a.y - wy);
-        var c = { pos: a.addScaledVector(dir, p.r * 0.85), dist: dist };
-        if (n === 2 || n === 3) manos.push(c);
+        if (n < 2) suela = Math.min(suela, a.y);
+        var c = { pos: a.addScaledVector(dir, p.r * 0.85), dist: dist, pie: n < 2 };
+        if (mano) manos.push(c);
         if (dist < dm) { dm = dist; mejor = c; }
       });
       /* con las dos manos igual de cerca, la tiene entre las dos */
-      if (manos.indexOf(mejor) >= 0 && Math.abs(manos[0].dist - manos[1].dist) < p.r * 1.5) mejor = { pos: manos[0].pos.clone().lerp(manos[1].pos, 0.5), dist: dm };
-      return dm < Math.max(m.d.w, m.d.h) * 0.7 ? mejor.pos : null;
+      var enMano = manos.indexOf(mejor) >= 0;
+      if (enMano && Math.abs(manos[0].dist - manos[1].dist) < p.r * 1.5) mejor = { pos: manos[0].pos.clone().lerp(manos[1].pos, 0.5), dist: dm };
+      if (mejor.pie) mejor.pos.y = Math.max(mejor.pos.y, Math.min(wy, suela + p.r));
+      return dm < (p.rodo && !enMano ? p.r * 2 : Math.max(m.d.w, m.d.h) * 0.7) ? mejor.pos : null;
     },
     dibujar: function (dt, hoja) {
       var gl = this.gl, self = this, k, bola = this.bola;
       gl.setRenderTarget(null); gl.clear(true, true, true);
       this.figuras.forEach(function (m) {
+        self.pelotas.forEach(function (p) { if (p.detras === m && !p.hecha) self.pelotaSuelta(p, dt); });
         var d = m.d, e = m.enc, pose = m.pose;
         m.t += dt;
         /* el dibujo animado cambia de pose 12 veces por segundo */
@@ -481,7 +521,7 @@
         if (d.busto) {
           /* el retrato: la cabeza y los hombros, recortados al marco del dibujo */
           var lado = Math.min(d.w, d.h);
-          e = BUSTO; s = lado / e.h; giro = (0.3 + Math.sin(m.t * 0.9) * 0.22) * (d.espejo ? -1 : 1);
+          e = d.cerca ? DE_CERCA : BUSTO; s = lado / e.h; giro = (d.cerca ? 0.2 : 0.3 + Math.sin(m.t * 0.9) * 0.22) * (d.espejo ? -1 : 1);
           gl.setScissorTest(true);
           gl.setScissor(Math.round((d.x - d.w / 2) * RW / SW), Math.round(RH - (d.y + d.h / 2) * RH / SH), Math.round(d.w * RW / SW), Math.round(d.h * RH / SH));
         }
@@ -492,6 +532,12 @@
         m.caja.scale.setScalar(s);
         m.caja.rotation.set(0, 0, -(d.giroZ || 0));
         m.caja.position.set(d.x - SW / 2, SH / 2 - d.y, 0);
+        /* la imagen que la escena apoya por la base (origen abajo): el modelo
+           pisa ahí, y no queda centrado en la caja con los pies en el aire */
+        if (d.base && !d.busto && !d.cuerpo) {
+          var baja = d.h / 2 - s * (e.h / 2 - e.m), gz = d.giroZ || 0;
+          m.caja.position.x -= Math.sin(gz) * baja; m.caja.position.y -= Math.cos(gz) * baja;
+        }
         m.caja.visible = true;
         /* la pelota de esta figura entra en su misma pasada: el cuerpo la tapa o no según dónde quede */
         self.pelotas.forEach(function (p) {
@@ -515,18 +561,7 @@
         }
         m.caja.visible = false;
       });
-      /* las pelotas sueltas van en el lugar de su dibujo; la que recién
-         salió de un pie o de una mano arranca desde ahí */
-      this.pelotas.forEach(function (p) {
-        if (p.hecha) return;
-        var off = p.o._f3dOff || [0, 0];
-        off[0] *= 0.72; off[1] *= 0.72; p.o._f3dOff = off;
-        bola.position.set(p.x - SW / 2 + off[0], SH / 2 - p.y + off[1], 0);
-        bola.scale.setScalar(p.r); bola.rotation.x += dt * 7; bola.rotation.z += dt * 3; self.velarBola(p.alfa); bola.visible = true;
-        gl.clearDepth();
-        gl.render(self.mundo, self.cam);
-        bola.visible = false;
-      });
+      this.pelotas.forEach(function (p) { if (!p.hecha) self.pelotaSuelta(p, dt); });
       this.pelotas.length = 0;
       hoja.vacia = this.figuras.length === 0;
       this.figuras.length = 0;
@@ -590,7 +625,7 @@
       if (o.type !== "Image" && o.type !== "Sprite") continue;
       var k = o.texture && o.texture.key;
       if (k && PELOTAS[k]) { salida.push({ o: o, pelota: true, ve: ve }); continue; }
-      var m = k ? metaDe(k === "relatores" ? k + ":" + o.frame.name : k) : null;
+      var m = o._nota3d && o._nota3d.k === k ? o._nota3d.m : (k ? metaDe(k === "relatores" ? k + ":" + o.frame.name : k) : null);
       if (!m && k && k === bustoDeVos) m = { busto: true, vos: true };
       if (!m || !(m.busto || m.cuerpo || DE_DIBUJO[m.id]) || o.isCropped) { if (o._f3d) soltarImagen(o); continue; }
       salida.push({ o: o, m: m, ve: ve });
@@ -605,7 +640,8 @@
     var st = escena.st, id = m.id, pose = POSES[DE_DIBUJO[id]], arq = !!pose.arquero;
     var rival = m.rival != null ? !!m.rival : (id.indexOf("r_") === 0 || !!ES_RIVAL[id]);
     if (/_celeste$/.test(id)) rival = false;
-    var j = m.j || null;
+    var j = m.j || null, V = escena._vinieta3d;
+    if (!j && V) [V.prota, V.rival].forEach(function (p) { if (p && p.j && !!p.esRival === rival) j = p.j; });
     if (!j && st) {
       var plantel = rival ? st.rivales : st.mios;
       if (plantel) j = arq ? plantel.filter(function (q) { return q.pos === "ARQ"; })[0] : (rival ? null : plantel.filter(function (q) { return q.esVos; })[0]);
@@ -616,7 +652,8 @@
 
   function atender(escena, dt) {
     var capa = escena._figuras3d, cand = [];
-    var va = prendidas() && !fallo && !escena._sinFiguras3d;
+    /* sin contexto, el lienzo de la capa sale vacío: van los dibujos hasta que vuelva */
+    var va = prendidas() && !fallo && !escena._sinFiguras3d && !(capa && capa.gl.getContext().isContextLost());
     bustoDeVos = escena.game.registry.get("bustoElegido") || null;
     if (va) recorrer(escena.children.list, true, cand);
     else if (escena._huboFiguras3d) { escena._huboFiguras3d = false; soltarTodas(escena.children.list); }
@@ -647,17 +684,17 @@
       catch (e) { console.error("[figuras3d] no se pudo armar: " + (e && e.message)); fallo = true; return; }
     }
     escena._huboFiguras3d = true;
-    var usados = {};
+    var usados = {}, fr = escena._fr, pase = escena._prof;
     grupos.forEach(function (grupo, n) {
       /* la hoja va en el lugar de la primera figura visible, dentro de su mismo contenedor */
       var hoja = capa.hoja(n), im = capa.imagenDe(hoja), primera = grupo.primera, padre = grupo.padre, puestas = [];
       if (primera) {
-        if (padre) { if (im.parentContainer !== padre) padre.add(im); padre.moveBelow(im, primera); }
-        else {
-          if (im.parentContainer) { im.parentContainer.remove(im); escena.children.add(im); }
-          escena.children.moveBelow(im, primera);
-          im.setDepth(primera.depth);
-        }
+        var lista = padre || escena.children;
+        if ((im.parentContainer || null) !== padre) { if (padre) padre.add(im); else { im.parentContainer.remove(im); escena.children.add(im); } }
+        /* moveBelow no toca lo que ya está más abajo: en el pase largo la hoja
+           quedaba donde estaba la corrida, tapada por el pasto */
+        if (lista.getIndex(im) !== lista.getIndex(primera) - 1) { lista.bringToTop(im); lista.moveBelow(im, primera); }
+        if (!padre) im.setDepth(primera.depth);
         im.setScrollFactor(primera.scrollFactorX, primera.scrollFactorY);
       }
       im.setVisible(!!primera);
@@ -672,6 +709,9 @@
         /* una figura recortada en redondo es un retrato: va el busto de quien sea */
         var circ = circuloDe(o);
         var B = c.m.busto || !!circ, CU = c.m.cuerpo, PJ = c.m.personaje, q = B || CU ? { j: c.m.j || null, rival: !!c.m.rival, arq: !!(c.m.j && c.m.j.pos === "ARQ") } : deQuien(escena, c.m), pose = B || CU ? POSES.parado : POSES[DE_DIBUJO[c.m.id]];
+        /* el dibujo de espaldas es uno solo, parado: el modelo le pega */
+        var tira = !!pase && pase.activo && o === pase.tirador;
+        if (tira || (fr && fr.resuelto && o === fr.tirador)) pose = !tira && fr.pie === "izq" ? POSES.patear_espaldas_izq : POSES.patear_espaldas;
         var look = c.m.look || null, vos = !!c.m.vos;
         if (CU) {
           var quien = escena.personajes && escena.personajes[escena.sel | 0];
@@ -679,17 +719,22 @@
           look = quien.look; vos = true;
         }
         var clave = B ? "b" + o.texture.key + (o.frame && o.frame.name !== "__BASE" ? ":" + o.frame.name : "") : (CU ? "c" + (escena.genero || "") + JSON.stringify(look) : (q.rival ? "r" : "m") + (q.arq ? "a" : "j") + (q.j ? q.j.numero : "x"));
+        /* el plano del esfuerzo: un retrato más grande que la pantalla, con la cara dibujada más fina */
+        var cerca = B && Math.abs(o.displayHeight) > SH * 2;
+        if (cerca) clave += "cerca";
         while (usados[clave]) clave += "b";
         usados[clave] = true;
         /* el centro del dibujo, con su origen y su giro */
         var w = Math.abs(o.displayWidth), h = Math.abs(o.displayHeight), ox = (0.5 - o.originX) * w, oy = (0.5 - o.originY) * h;
         var cs = Math.cos(o.rotation), sn = Math.sin(o.rotation);
-        var cambio = o._f3dKey !== o.texture.key;
+        var cambio = o._f3dKey !== o.texture.key || (tira && pase.t === 0);
         o._f3dKey = o.texture.key;
         var pinta = capa.modelos[clave] ? null : (PJ ? pintaDePersonaje(PJ) : ((B || CU) && (look || vos) ? pintaDeVos(escena, look) : pintaDe(escena, q.j, q.rival, q.arq)));
         var cx = o.x + ox * cs - oy * sn + ox0, cy = o.y + ox * sn + oy * cs + oy0;
         if (circ) { cx = circ.x; cy = circ.y; w = h = circ.r * 2.1; }
-        var puesta = capa.poner({ x: cx, y: cy, w: w, h: h, giroZ: circ ? 0 : o.rotation, espejo: (!!o.flipX !== (o.scaleX < 0)) !== !!c.m.izq, pose: pose, clave: clave, busto: !!B, cuerpo: !!CU, redondo: circ ? circ.r : 0, giro: CU ? 0 : null, gesto: PJ ? PERSONAJES[PJ].gesto : null, pinta: pinta, reinicia: cambio && !B && !CU });
+        if (cerca && pinta) pinta.fino = 3;
+        var puesta = capa.poner({ x: cx, y: cy, w: w, h: h, giroZ: circ ? 0 : o.rotation, base: o.originY === 1, espejo: (!!o.flipX !== (o.scaleX < 0)) !== !!c.m.izq, pose: pose, clave: clave, busto: !!B, cuerpo: !!CU, redondo: circ ? circ.r : 0, giro: CU ? 0 : null, gesto: PJ ? PERSONAJES[PJ].gesto : (cerca ? "esfuerzo" : null), cerca: cerca, arq: q.arq, pinta: pinta, reinicia: cambio && !B && !CU });
+        puesta.imagen = o;
         if (!B && !CU) puestas.push(puesta);
       });
       /* la pelota: si está quieta respecto de una figura, es de ella */
@@ -700,17 +745,21 @@
         if (!c.ve) { o._f3dRel = null; return; }
         var w = Math.abs(o.displayWidth), h = Math.abs(o.displayHeight), r = Math.max(w, h) / 2;
         var x = o.x + (0.5 - o.originX) * w + ox0, y = o.y + (0.5 - o.originY) * h + oy0, de = null, i, d, rel = o._f3dRel;
+        /* en el remate de frente la pelota espera en el piso y sale hacia el
+           arco: no va pegada al pie de quien patea y pasa por detrás */
+        var tirador = fr && o === fr.bola ? fr.tirador : null, detras = null;
         for (i = 0; i < puestas.length && !de; i++) {
           d = puestas[i].d;
+          if (puestas[i].imagen === tirador) { detras = puestas[i]; continue; }
           if (Math.abs(x - d.x) < d.w / 2 + r && Math.abs(y - d.y) < d.h / 2 + r) de = puestas[i];
         }
         if (de) {
           var dx = x - de.d.x, dy = y - de.d.y;
           var quieta = rel && rel.de === de && Math.abs(rel.dx - dx) < 1.5 && Math.abs(rel.dy - dy) < 1.5;
-          o._f3dRel = { de: de, dx: dx, dy: dy, n: quieta ? rel.n + 1 : 0 };
+          o._f3dRel = { de: de, dx: dx, dy: dy, n: quieta ? rel.n + 1 : 0, rodo: !!rel && rel.de === de && (rel.rodo || !quieta) };
           if (o._f3dRel.n < 2) de = null;
         } else o._f3dRel = null;
-        capa.ponerPelota({ o: o, x: x, y: y, r: r, de: de, alfa: o.alpha });
+        capa.ponerPelota({ o: o, x: x, y: y, r: r, de: de, detras: detras, rodo: !!o._f3dRel && o._f3dRel.rodo, alfa: o.alpha });
       });
       capa.dibujar(dt, hoja);
     });

@@ -277,6 +277,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        encolado al final de la fecha 1 no puede salir en la fecha 2. */
     this._avisos = [];
     this._avisosCola = [];
+    this._titCruz = null;
     /* y el ticker: la línea que espera, si es una ficha (prioridad) y hasta
        cuándo la ficha a la vista no se deja pisar. _relPendiente no se
        reiniciaba: una frase que quedó esperando al final de la fecha 1 salía
@@ -292,6 +293,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this._tickerDesde = null;        // L04b: cuándo se pintó la frase a la vista (apartarTicker)
     /* 20/oct · la viñeta del relator es de esta escena: se rearma en cada partido */
     this._vin = null; this._vinTxt = null; this._vinPendiente = null; this._vinTiempo = null;
+    this._tribuna = null;            // la franja de la tribuna del partido anterior
     /* ══════════════════════════════════════════════════════════════════
        TANDA 1.0 · LA MEMORIA DEL PARTIDO ARRANCA DE CERO.
 
@@ -773,7 +775,9 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const relatos = this.game.registry.get("relatos") || {};
     if (this._masterPartido) this._memFinal = this._masterPartido.relator || {};
     else { this._memFinal = this.game.registry.get("relator_final") || {}; this.game.registry.set("relator_final", this._memFinal); }
-    Object.keys(relatos.relator || {}).filter(k => /^final_/.test(k)).forEach(k => { this._memFinal[k] = this._memFinal[k] || []; });
+    /* crítica del 24/dic: en la fecha 2 ya repetía "¡ATAJADÓN NUESTRO!". La
+       memoria vale para todas las situaciones, no solo las del final */
+    Object.keys(relatos.relator || {}).filter(k => k[0] !== "_").forEach(k => { this._memFinal[k] = this._memFinal[k] || []; });
     this.REL = (this.FLAGS.v4_relator && window.PampaRelator)
       ? window.PampaRelator.crear(relatos, { memoria: this._memFinal })
       : null;
@@ -870,7 +874,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
      el ticker espera detrás.
      ══════════════════════════════════════════════════════════════════════ */
   vinietaRelator(f) {
-    if (!this.tickerSeLee()) { this._vinPendiente = f; return; }
+    if (this._frenado || !this.tickerSeLee()) { this._vinPendiente = f; return; }
     this._pintarVinieta(f);
   }
   vinietaALaVista() { return !!(this._vin && this._vin.visible); }
@@ -913,6 +917,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     if (!this._vin) this.armarVinieta();
     this.tweens.killTweensOf(this.tickerTxt);
     this.tickerTxt.setAlpha(0);
+    this.apartarAvisos();
     /* auditoría jugando del 14/nov: la frase larga del final se cortaba
        contra el borde del globo. La letra baja de a 2 px hasta que entre */
     let px = 24;
@@ -924,9 +929,13 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     if (this._vinTiempo) this._vinTiempo.remove();
     this._vinTiempo = this.tweens.addCounter({ from: 0, to: 1, duration: this.BAL.relator.vinieta_ms, onComplete: () => { this._vin.setVisible(false); this._vinTiempo = null; } });
   }
+  cortarVinieta() {
+    if (this._vinTiempo) { this._vinTiempo.remove(); this._vinTiempo = null; }
+    if (this._vin) this._vin.setVisible(false);
+  }
   /* lo llama el update: sale la que esperaba */
   atenderVinieta() {
-    if (this._vinPendiente && this.tickerSeLee()) { const f = this._vinPendiente; this._vinPendiente = null; this._pintarVinieta(f); }
+    if (this._vinPendiente && !this._frenado && this.tickerSeLee()) { const f = this._vinPendiente; this._vinPendiente = null; this._pintarVinieta(f); }
   }
   /* TANDA 1.0: el carril del ticker, abierto a una frase que no sale del
      banco del relator. La ficha de la semana ("📋 por qué hoy te cuesta")
@@ -975,10 +984,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
   apartarTicker() {
     /* 20/oct · la viñeta del relator también ocupa la franja: con el menú
        abierto se corta */
-    if (this.vinietaALaVista()) {
-      this._vin.setVisible(false);
-      if (this._vinTiempo) { this._vinTiempo.remove(); this._vinTiempo = null; }
-    }
+    this.cortarVinieta();
     const t = this.tickerTxt;
     if (!t || !t.text || !(t.alpha > 0.05)) return;
     const hold = (this.BAL.relator || {}).hold_ms || 2800;
@@ -1023,6 +1029,11 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
      también cuando la resolución no relata (mostrarResolucion) */
   olvidarRelatoViejo() {
     if (this._relPendiente && !this._relPendientePrio) this._relPendiente = null;
+    /* crítica del 24/dic: "¡Apareció el uno!" salía en la jugada siguiente y la
+       tribuna quedaba tres jugadas con lo mismo. La viñeta que esperaba y los
+       globos se van con la jugada que comentaban */
+    this._vinPendiente = null;
+    if (this._tribuna) { this._tribuna.pendiente = null; window.PampaTribunaUI.callar(this); }
   }
   _pintarRelato(linea, prio) {
     if (!this.tickerTxt) return;
@@ -1241,6 +1252,16 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const mpE = this.game.registry.get("masterPartido");
     const kE = mpE && mpE.estrella != null ? pool.findIndex(j => j.id === mpE.estrella) : -1;
     let estrella = kE >= 0 ? pool.splice(kE, 1)[0] : null;
+    /* 15/nov: en el partido rápido también (no hay masterPartido, el rival
+       viene en partidoRapido): salían los mismos once contra cualquier club */
+    const prR = mpE ? null : this.game.registry.get("partidoRapido");
+    const clubR = (mpE && mpE.rival) || (prR && prR.rival);
+    /* 24/dic, crítica de afuera: en cualquier club jugaban las mismas diez
+       personas al lado tuyo. Tu equipo empieza por quienes son de tu
+       localidad y deja para el final a quienes son de la del rival */
+    const locR = clubR && roster ? window.PampaDialogo.localidadDe(clubR, roster) : null;
+    const turno = j => j.pueblo === loc ? 0 : j.pueblo === locR ? 2 : 1;
+    pool.sort((a, b) => turno(a) - turno(b));
     slots.forEach((s, i) => {
       if (mios[i].nombre) return;
       const k = pool.findIndex(j => j.posicion_motor === s);
@@ -1251,11 +1272,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     let pueblo = "RIVAL", entero = "RIVAL";
     /* revisión final del 23/oct: todos los rivales del Master salían con el
        mismo plantel (1 TOMI, 2 EZE, 3 LUCHO...), y el frente al arco los
-       nombra. Cada club saca los suyos del pozo según su nombre */
-    /* 15/nov: en el partido rápido también (no hay masterPartido, el rival
-       viene en partidoRapido): salían los mismos once contra cualquier club */
-    const prR = mpE ? null : this.game.registry.get("partidoRapido");
-    const clubR = (mpE && mpE.rival) || (prR && prR.rival);
+       nombra. Cada club saca los suyos del pozo según su nombre; el que
+       tiene localidad, primero de ahí */
     const semR = clubR ? String(clubR).split("").reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) : null;
     const rivales = slots.map((s, i) => {
       if (estrella && estrella.posicion_motor === s) {
@@ -1263,7 +1281,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         this._estrellaNombre = j.nombre;
         return { nombre: j.nombre, pos: s, stats: j.stats_auto };
       }
-      const cand = pool.reduce((arr, j, q) => (j.posicion_motor === s && arr.push(q), arr), []);
+      const todos = pool.reduce((arr, j, q) => (j.posicion_motor === s && arr.push(q), arr), []);
+      const deAhi = todos.filter(q => pool[q].pueblo === locR), cand = deAhi.length ? deAhi : todos;
       const k = semR == null ? pool.findIndex(j => j.posicion_motor === s) : (cand.length ? cand[(semR + i * 7) % cand.length] : -1);
       if (k >= 0) { const j = pool.splice(k, 1)[0]; pueblo = this.nombreCorto(j.pueblo); entero = j.pueblo; return { nombre: j.nombre, pos: s, stats: j.stats_auto }; }
       return {};
@@ -1763,14 +1782,15 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        existían y había que usar 'corriendo', que es de PERFIL: el que la tira
        te mostraba el costado en vez de darte la espalda, y era lo que más se
        notaba del modo. Llegaron con la tanda de las 32.
-         de_espaldas  → el que la tira, alejándose de la cámara
+         de_espaldas_sin_pelota → el que la tira, alejándose de la cámara (la
+                        otra trae la pelota pintada y se veían dos)
          recibiendo   → el que espera el pase, de frente y chico al fondo */
-    const kT = this.poseKey("de_espaldas") || this.poseKey("corriendo");
+    const pose = (id, j) => this.conSuNumero(this.poseDePlano(id, j, this.st.rivales.indexOf(j) >= 0), j, id);
+    const kT = pose(this.poseKey("de_espaldas_sin_pelota") ? "de_espaldas_sin_pelota" : "corriendo", opts.de || this.st.mios[this.st.ctrl]);
     if (kT) { p.tirador.setTexture(kT).setVisible(true).setOrigin(0.5, 1).setAlpha(1); }
-    /* el que recibe: si es del rival, su pose naranja; si es un compañero, la
-       de recibir de frente */
+    /* el que recibe: su pose de recibir de frente, con los colores de su equipo */
     const kR = (opts.rival && this.poseKey("r_corriendo"))
-      || this.poseKey("recibiendo") || kT;
+      || (opts.para && pose("recibiendo", opts.para)) || this.poseKey("recibiendo") || kT;
     if (kR) { p.receptor.setTexture(kR).setVisible(true).setOrigin(0.5, 1); }
     p.pelota.setVisible(true);
     p.sombraR.setVisible(true);
@@ -1780,7 +1800,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       const ms = window.PampaPersp.frenoDelCorte(accion, V);
       if (window.PampaFeel.hitstop) window.PampaFeel.hitstop(this, ms);
     }
-    if (!(this._cartelGolHasta > this.time.now)) this.SFX && this.SFX.whoosh && this.SFX.whoosh();
+    /* el saque ya trae el pitazo */
+    if (accion !== "saque" && !(this._cartelGolHasta > this.time.now)) this.SFX && this.SFX.whoosh && this.SFX.whoosh();
     this._profUltimo = accion;
     return true;
   }
@@ -1856,17 +1877,17 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
      corrida de mujer del pelo de SU retrato (corriendo_<pelo>, que ya existe
      para VOS), con su número; la rival, teñida al naranja */
   esFemenino() { return !!(window.PampaGenero && window.PampaGenero.esFemenino(this.game.registry.get("genero"))); }
-  corridaDeElla(j, esRival, izq) {
+  corridaDeElla(j, esRival, izq, cruda) {
     const b = this._pedidoDeBusto ? this._pedidoDeBusto(j, esRival) : null;
     const pelo = b ? b.base.replace(/^cara_/, "").split("__")[0] : null;
     let id = pelo && this.poseKey("corriendo_" + pelo) ? "corriendo_" + pelo : "corriendo";
     const conIzq = izq && !!this.poseKey(id + "_izq");
     if (conIzq) id += "_izq";
     const k = esRival ? this.poseRivalNaranja(id) : this.poseKey(id);
-    return k ? { k: this.conSuNumero(k, j, id, izq && !conIzq), espejo: izq && !conIzq } : null;
+    return k ? { k: cruda ? k : this.conSuNumero(k, j, id, izq && !conIzq), espejo: izq && !conIzq } : null;
   }
-  identidadDe(j, esRival) {
-    if (this.esFemenino() && j && !j.esVos) { const e = this.corridaDeElla(j, esRival, false); return e ? e.k : null; }
+  identidadDe(j, esRival, cruda) {
+    if (this.esFemenino() && j && !j.esVos) { const e = this.corridaDeElla(j, esRival, false, cruda); return e ? e.k : null; }
     const man = this._identMan;
     if (!man || !Array.isArray(man.identidades)) return null;
     const del = man.identidades.filter(d => d.equipo === (esRival ? "rival" : "mio"));
@@ -1913,32 +1934,67 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
      remate.numero; poses: numero con alto). VOS con el 10 dibujado, y quien
      lleva el número que ya está pintado, quedan con el original. espejo: la
      figura se va a ver con flipX (sin su _izq); el número va al revés para
-     que se lea al derecho, aunque sea el pintado */
+     que se lea al derecho, aunque sea el pintado.
+     25/dic: y con la ropa del equipo (conSuRopa) */
   conSuNumero(k, j, poseId, espejo) {
     const AA = window.PampaAvatarArte;
-    if (!k || !j || j.numero == null || !AA || !AA.renumerarImagen) return k;
+    if (!k || !j || !AA || !AA.renumerarImagen) return k;
     /* 14/nov: la pose de VOS ya sale numerada de poseHeroeTenida; si después
        se pide espejada, se parte del dibujo y no de la copia */
-    k = k.replace(/_n\d+e?$/, "");
+    k = k.replace(/(_cam\d+(p\d+)?)?(_n\d+e?)?$/, "");
+    const kc = this.conSuRopa(k, j);
+    if (j.numero == null) return kc;
     let num = null, pintado = null;
     if (k.indexOf("ident_") === 0) {
       const base = k.replace(/_(izq|remate)$/, "");
       const d = this._identMan && this._identMan.identidades.find(x => "ident_" + x.id === base);
-      if (!d) return k;
+      if (!d) return kc;
       pintado = d.dorsal;
       num = /_izq$/.test(k) ? d.numero_izq : /_remate$/.test(k) ? (d.remate && d.remate.numero) : d.numero;
-    } else if (poseId) {
-      const man = this.game.registry.get("poses"), P = man && man.poses && man.poses[poseId];
-      const nj = k.indexOf(window.PampaGenero ? window.PampaGenero.SUFIJO : "__jugadora") >= 0 && P && P.numero_jugadora;
+    } else {
+      /* 25/dic: la medida es la del dibujo que dice la clave; poseId, cuando
+         no la dice (tus poses teñidas). Una compañera corriendo se numeraba
+         con la medida de la corrida de otro pelo, y sin poseId (EL TOQUE)
+         salía con el 10 */
+      const man = this.game.registry.get("poses"), poses = (man && man.poses) || {};
+      const suf = window.PampaGenero ? window.PampaGenero.SUFIJO : "__jugadora";
+      const P = poses[k.replace(/^poseR?_/, "").replace(suf, "")] || poses[poseId];
+      const nj = k.indexOf(suf) >= 0 && P && P.numero_jugadora;
       num = nj && nj.alto ? nj : P && P.numero && P.numero.alto ? P.numero : null;
       pintado = num && num.dibujado;
     }
     /* la copia naranja del rival ya viene sin número (pedidoRivalNaranja):
        a esa se le escribe aunque sea el 10 */
-    if (!num || !num.alto || (pintado === j.numero && !espejo && k.indexOf("poseR_") !== 0)) return k;
+    if (!num || !num.alto || (pintado === j.numero && !espejo && k.indexOf("poseR_") !== 0)) return kc;
 
-    return AA.renumerarImagen(this, k, k + "_n" + j.numero + (espejo ? "e" : ""), num, String(j.numero), !!espejo) || k;
+    return AA.renumerarImagen(this, kc, kc + "_n" + j.numero + (espejo ? "e" : ""), num, String(j.numero), !!espejo) || kc;
   }
+  /* 25/dic, la crítica de afuera: elegías la amarilla y tu equipo seguía de
+     celeste. El equipo lleva UNA camiseta, la que elegiste vos (0 = la
+     celeste dibujada); quien ataja sigue con su buzo */
+  camisetaDelEquipo() {
+    const vos = this.st && this.st.mios.find(m => m.esVos);
+    return vos && vos.look && window.PampaAvatar && this.FLAGS.v7_caras !== false ? window.PampaAvatar.validarLook(vos.look).tCam : 0;
+  }
+  /* qué se le tiñe a quien juega con vos: esa camiseta y el pelo de su retrato
+     (a quien repite cara en el plantel el retrato le cambia el color, y corría
+     con otro). null si no hay nada que teñir */
+  pintaDe(j) {
+    if (!j || j.esVos || j.pos === "ARQ" || !this.st || this.st.mios.indexOf(j) < 0) return null;
+    const b = this._pedidoDeBusto ? this._pedidoDeBusto(j, false) : null;
+    const tCam = this.camisetaDelEquipo(), tPelo = (b && b.tPelo) || 0;
+    return tCam || tPelo ? { tCam: tCam, tPelo: tPelo } : null;
+  }
+  pedidoDeSuRopa(k, j) {
+    const l = k ? this.pintaDe(j) : null;
+    return l ? window.PampaAvatarArte.pedidoDeRopa(this, k, l.tCam, l.tPelo) : null;
+  }
+  conSuRopa(k, j) {
+    const P = this.pedidoDeSuRopa(k, j);
+    return (P && window.PampaAvatarArte.tenirImagen(this, P.base, P.clave, P.mapa)) || k;
+  }
+  /* una pose hecha por alguien de tu equipo: con su ropa y su número */
+  poseMia(id, j) { return this.conSuNumero(this.poseDePlano(id, j, false), j, id); }
   /* 22/oct, Rodri: cuando remataba un compañero o un rival salía el 10 o la
 
      ilustración de correr. La pose de remate de SU identidad (la misma que
@@ -1961,7 +2017,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
      siguen con sus poses. */
   festejoDe(j) {
     if (!j || j.esVos || j.pos === "ARQ") return null;
-    return this.identidadDe(j, false);
+    return this.conSuNumero(this.identidadDe(j, false), j);
   }
   /* 15/nov, festejos (pedido de Rodri del 14/nov, "elegí vos"): tus goles
      alternan el festejo de siempre con el especial, de espaldas señalando tu
@@ -2029,10 +2085,10 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
      ══════════════════════════════════════════════════════════════════════ */
   /* fuerza la pose del panel por unos ms: así se VE un quite o un remate que
      no llega a viñeta. Devuelve false si no pudo (y eso se cuenta como deuda). */
-  poseTramite(poseId, ms, deMiEquipo) {
+  poseTramite(poseId, ms, mia) {
     if (!this._split || !this.panelJug) return false;
     /* V10: el quite es tuyo — la barrida va con nuestra camiseta */
-    const key = deMiEquipo && this.poseDelEquipo ? this.poseDelEquipo(poseId) : this.poseKey(poseId);
+    const key = mia ? this.poseMia(poseId, mia) : this.poseKey(poseId);
     if (!key) return false;
     this._poseForzada = { key: key, hasta: this.time.now + (ms || 700) };
     this.panelJug.setTexture(key);
@@ -2125,7 +2181,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     /* la variante de jugadora (pose_<id>__jugadora) mide por la entrada de su
        pose: sin esto salía a alto completo (la arquera estirada, un 32 % más grande) */
     const G = window.PampaGenero;
-    const def = man && man.poses && man.poses[G ? String(poseId).replace(G.SUFIJO, "") : poseId];
+    const id = String(poseId).replace(/(_cam\d+(p\d+)?)?(_n\d+e?)?$/, "");
+    const def = man && man.poses && man.poses[G ? id.replace(G.SUFIJO, "") : id];
     const rel = (def && def.alto_rel) || 1;
     return (alturaPedida * rel) / h;
   }
@@ -2193,6 +2250,12 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     };
     if (vos) retrato(vos, false, "retrato:vos");
     st.rivales.forEach((j, i) => { if (j && j.pos !== "ARQ") retrato(j, true, "retrato:rival:" + i); });
+    /* 25/dic: la corrida de quienes juegan con vos, con la ropa del equipo:
+       de 16 a 54 ms en la compu la primera vez que la lleva cada quien */
+    if (porBandas) st.mios.forEach((j) => {
+      const P = this.pintaDe(j) ? this.pedidoDeSuRopa(this.identidadDe(j, false, true), j) : null;
+      if (P) partido(AA.trabajoDeTinteImagen(this, P.base, P.clave, P.mapa));
+    });
     /* 2) las poses de VOS con tu pinta (por tajadas) y dónde apoyan los pies */
     const conPinta = vos && vos.look && AA && AA.trabajoDeTinte && this.FLAGS.v7_caras !== false;
     (R.precalentar_poses || []).forEach((id) => {
@@ -2685,15 +2748,15 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const peloOk = A.tintePeloValido(cara, look.tPelo);
     const tPiel = esMioElegido ? look.tPiel : 0;
     const tPelo = esMioElegido && peloOk ? look.tPelo : tPeloPlantel;
-    const tCam = esMioElegido ? look.tCam : 0;
+    const tCam = esRival ? 0 : j.esVos ? look.tCam : j.pos === "ARQ" ? 0 : this.camisetaDelEquipo();
     /* P11 0b: solo VOS lleva la cara de jugadora (logic/genero.js) */
     /* fútbol femenino: con jugadora, la cara de mujer es la de todas */
     const todas = window.PampaGenero && window.PampaGenero.esFemenino(this.game.registry.get("genero"));
     const base = ((!esRival && j.esVos) || todas) && window.PampaGenero ? window.PampaGenero.claveDeVos("cara_" + cara.id, this.game.registry.get("genero"), k => this.textures.exists(k)) : "cara_" + cara.id;
-    if (!tPiel && !tPelo && !tCam && !esRival) return { base: base, clave: base, mapa: null };   // Original puro
+    if (!tPiel && !tPelo && !tCam && !esRival) return { base: base, clave: base, mapa: null, tPelo: 0 };   // Original puro
     const key = "caraT_" + idx + "_" + tPiel + "_" + tPelo + "_" + tCam + (esRival ? "_r" : "") + (base === "cara_" + cara.id ? "" : window.PampaGenero.SUFIJO);
     const mapa = window.PampaAvatarArte.mapaDeBusto(cara, { tPiel: tPiel, tPelo: tPelo, tCam: tCam }, CM, esRival);
-    return { base: base, clave: key, mapa: mapa };
+    return { base: base, clave: key, mapa: mapa, tPelo: tPelo };
   }
   retratoKey(j, esRival, expresion) {
     /* EDITOR v2 primero: el busto ilustrado teñido (consistencia total) */
@@ -2762,8 +2825,9 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     r.on("pointerdown", (p, x, y, ev) => { ev && ev.stopPropagation && ev.stopPropagation(); this._uiTocado = this.time.now; this.onBotonAccion(); });
     /* Anime A: botón secundario CHICO de ciclado manual en defensa (48px, mobile) */
     if (this._vista4) {
-      const bc = this.add.rectangle(838, 396, 150, 48, 0xdcd6c2, 0.92).setStrokeStyle(2, 0x0a1f13).setInteractive({ useHandCursor: true });
       const bct = this.add.text(838, 396, "⇄ MARCAR CON OTRO", { fontFamily: window.PF.texto, fontSize: "13px", color: "#0a1f13", fontStyle: "bold" }).setOrigin(0.5);
+      /* 25/dic: con la letra del teléfono el rótulo se salía por los dos lados */
+      const bc = this.add.rectangle(838, 396, Math.max(150, Math.ceil(bct.width) + 16), 48, 0xdcd6c2, 0.92).setStrokeStyle(2, 0x0a1f13).setInteractive({ useHandCursor: true });
       this.hudLayer.add([bc, bct]);
       this._btnCambiar = [bc, bct];
       bc.on("pointerdown", (p, x, y, ev) => {
@@ -2861,15 +2925,15 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this.estado = "TUTORIAL";
     this.st.modo = "congelado";
     const velo = this.add.rectangle(480, 270, 960, 540, 0x06120b, 0.55).setInteractive();
-    /* R2: FRANJA PROPIA abajo del panel (ocupa 30..304), el dibujo queda
-       limpio. El anillo amarillo sí puede subir, porque señala, no escribe. */
-    const franjaTut = this.add.rectangle(480, 372, 960, 108, 0x0a1f13, 0.94);
-    const lineaTut = this.add.rectangle(480, 319, 960, 2, 0xf5c400, 0.65);
-    const caja = this.add.text(480, 360, c.texto, { fontFamily: window.PF.texto, fontSize: "16px", color: "#f6efdc", align: "center", lineSpacing: 6 }).setOrigin(0.5);
-    const pie = this.add.text(480, 413, (tactil ? "tocá" : "clic o ENTER") + " para seguir ▸", { fontFamily: window.PF.texto, fontSize: "13px", color: "#ffd84d" }).setOrigin(0.5);
-    /* en el teléfono los tres renglones crecen: el pie baja y la franja con él */
-    const finTut = window.PampaPiel.apilarSiPisa([caja, pie], 2) + 8;
-    if (finTut > 426) franjaTut.setSize(960, finTut - 318).setY((318 + finTut) / 2);
+    /* crítica del 24/dic: la franja iba de 318 a 426, arriba del mapa que
+       señala. Ahora termina donde empieza el anillo del mapa (sin mapa, donde
+       estaba) y crece hacia arriba con la letra del teléfono */
+    const pisoTut = mapa ? mapa.y - mapa.h / 2 - 4 : 426;
+    const pie = this.add.text(480, pisoTut - 8, (tactil ? "tocá" : "clic o ENTER") + " para seguir ▸", { fontFamily: window.PF.texto, fontSize: "13px", color: "#ffd84d" }).setOrigin(0.5, 1);
+    const caja = this.add.text(480, pie.y - pie.height - 6, c.texto, { fontFamily: window.PF.texto, fontSize: "16px", color: "#f6efdc", align: "center", lineSpacing: 6 }).setOrigin(0.5, 1);
+    const techoTut = caja.y - caja.height - 12;
+    const franjaTut = this.add.rectangle(480, (techoTut + pisoTut) / 2, 960, pisoTut - techoTut, 0x0a1f13, 0.94);
+    const lineaTut = this.add.rectangle(480, techoTut, 960, 2, 0xf5c400, 0.65);
     const anillo = this.add.graphics();
     anillo.lineStyle(4, 0xffd84d, 1);
     ANILLOS.forEach(a => { if (a) anillo.strokeRoundedRect(a.x - a.w / 2, a.y - a.h / 2, a.w, a.h, 12); });
@@ -2896,6 +2960,12 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     if (!this.FLAGS.e6_cine) return;
     const st = this.st;
     this.cameras.main.fadeIn(700, 6, 18, 11);
+    /* 25/dic: la viñeta del relator que venía del primer tiempo quedaba a
+       medias debajo de la franja. Se corta, y la que llegue con el partido
+       frenado espera (vinietaRelator). El cartel del descuento que esperaba
+       al globo ya no va: ese tiempo terminó */
+    this.cortarVinieta();
+    this._avisosCola = (this._avisosCola || []).filter(a => a.clave !== "descuento");
     const banda = this.add.rectangle(480, 200, 960, 84, 0x0a1f13, 0.9);
     const t = this.add.text(480, 190, "ENTRETIEMPO", { fontFamily: window.PF.display, fontSize: "18px", color: "#ffd84d" }).setOrigin(0.5);
     const m = this.add.text(480, 218, "VOS " + st.golesMio + " - " + st.golesRival + " " + this.nombreRival + " · el descanso recupera aguante", { fontFamily: window.PF.texto, fontSize: "13px", color: "#f6efdc" }).setOrigin(0.5);
@@ -2928,7 +2998,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const st = this.st, ms = this.BAL.pausa_juego.respiro_saque_ms;
     st.cooldown = Math.max(st.cooldown, ms);
     this._saqueHasta = st._t + ms;
-    this.avisar(st.posesion === "mia" ? "Saque del medio: sacás vos" : "Saque del medio: saca " + this.nombreRival);
+    this.avisar(st.posesion === "mia" ? "Saque del medio: sacás vos" : "Saque del medio: saca " + this.nombreRival, { vence: 1500 });
   }
   onBotonAccion() {
     const st = this.st, P = window.PampaPartido;
@@ -3112,6 +3182,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
   encajarTexto(t, ancho) {
     while (t.width > ancho && t.text.indexOf(" · ") > 0) t.setText(t.text.slice(0, t.text.lastIndexOf(" · ")));
     if (t.width > ancho) t.setText(t.text.replace(/^[^\p{L}\p{N}¡¿~+(]+\s+/u, ""));
+    /* "contra JULIETA C. 47%" con la letra del teléfono: se va la inicial */
+    if (t.width > ancho) t.setText(t.text.replace(/ \p{Lu}\.(?= )/u, ""));
     return t;
   }
   /* 23/oct, Rodri: el aguante de TIRO iba pegado al borde de abajo. Con el
@@ -3153,12 +3225,19 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        tapaban la primera y la última palabra. El techo es la punta de las
        escuadras, que queda arriba de los retratos (313) */
     const pn = this.panelNombre && this.panelNombre.visible ? this.panelNombre.getBounds() : null;
+    /* el título trae su corte de renglón: se usa si de corrido ocupa los mismos */
+    const corrido = String(cfg.titulo).replace("\n", " ");
+    tit.setText(corrido);
     if (pn && tit.getBounds().x < pn.right + 6) tit.setWordWrapWidth(2 * (480 - pn.right - 8));
+    const alto = tit.height;
+    if (corrido !== cfg.titulo && tit.setText(cfg.titulo).height > alto) tit.setText(corrido);
     const bTit = tit.getBounds();
     const cartaN = this.BAL.legibilidad.cruz.N, F = this.BAL.piel.foco;
     const techo = Math.floor(cartaN[1] - cartaN[3] / 2 - F.margen - cartaN[3] * (F.escala - 1) / 2 - (F.grosor + F.contorno) / 2);
     if (bTit.bottom > techo) tit.y -= bTit.bottom - techo;
     this.menuLayer.add([strip, tit]);
+    this._titCruz = tit;
+    this.acomodarAvisos();
     if (cfg.izq) this.retratoPanel(104, cfg.izq.j, !!cfg.izq.esRival, cfg.izq.aguante);
     if (cfg.der) this.retratoPanel(856, cfg.der.j, cfg.der.esRival !== false, cfg.der.aguante);
     /* L09 · A 13 PX Y SIN PISARSE. Los rótulos iban a 10 px (7,2 reales en
@@ -3464,12 +3543,13 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
 
     const volverCruz = () => this.abrirMenuAtaque(rivalIdx, libre);
     const listos = especiales.filter(o => !o.bloqueada).length;
-    const tut = this.cartelTutorial("menu_ataque", { rival: rival ? (rival.nombre || "el rival") : null, sinAguante: acc.some(a => a.motivo === "SIN AGUANTE") });
+    const tut = this.cartelTutorial("menu_ataque", { rival: rival ? (rival.nombre || "el rival") : null, sinAguante: acc.some(a => a.motivo === "SIN AGUANTE") })
+      || (rival && puedeT && !tir.bloqueada ? this.cartelTutorial("porcentaje", { rival: rival.nombre || "el rival" }) : null);
     /* la poda del 22/oct: si el único especial es el SÚPER TIRO, el centro
        es ese botón, sin grilla; la grilla vuelve si se prende otro */
     const unico = especiales.length === 1 && especiales[0].superTiro ? especiales[0] : null;
     this.abrirMenuCruz({
-      titulo: tut ? tut.texto : rival ? "¡" + (rival.nombre || "el rival").toUpperCase() + " te sale al cruce! (eligen en secreto: quite>gambeta · corte>pared · bloqueo>tiro; el % depende de cómo lea el rival)" : (tituloFlujo || "¿Qué hacés? (✕ o ESC = seguir corriendo)"),
+      titulo: tut ? tut.texto : rival ? "¡" + (rival.nombre || "el rival").toUpperCase() + " te sale al cruce! Si te adivina, te la saca (el % depende de cómo lea el rival).\nquite>gambeta · corte>pared · bloqueo>tiro" : (tituloFlujo || "¿Qué hacés? (✕ o ESC = seguir corriendo)"),
       izq, der,
       opciones: {
         N: {
@@ -3487,7 +3567,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         SW: FLU ? {
           texto: aereo && aereo.zona ? "CENTRO" : "PASE ALTO",
           sub: aereo ? "a " + (st.mios[aereo.idx].esVos ? "VOS" : String(st.mios[aereo.idx].nombre || "").toUpperCase()) + " · " + aereo.pct + "%" : null,
-          bloqueada: !aereo, motivo: aereo ? null : "NADIE PARA RECIBIRLA",
+          bloqueada: !aereo, motivo: aereo ? null : "NADIE LA RECIBE",
           cb: () => this.confirmarCentro(aereo)
         } : null,
         /* 20/oct, Rodri: adentro del área el remate lo decide EL TOQUE. Con un
@@ -3499,7 +3579,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         E: { texto: "TIRO", sub: !puedeT ? null : (this.FLAGS.v8_tiro_comandos !== false && !(this.frenteActivo() && !P.pelotaAltaVigente(st)) && this.toqueEnArea()) ? (libre || rivalIdx == null ? "EL TOQUE · acomodate y pegá" : window.PampaDuel.lecturaDuelo(chance(tir)) + ", " + this.BAL.aguante.costo_tiro + " aguante · TOQUE") : libre || rivalIdx == null ? this.BAL.aguante.costo_tiro + " aguante · " + desde
           /* sexta auditoría del 7/nov: con marca, el % se leía como chance de gol. Es el duelo con el
              que te marca: arranca por su nombre (lo último que corta encajarTexto) y dice desde dónde */
-          : "contra " + String(rival.nombre || "el rival").toUpperCase() + " " + Math.round(chance(tir) * 100) + "% · " + (L.cerca < 0.35 ? "de lejos" : L.cerca > 0.8 ? "de cerca" : "de media distancia") + " · si ganás, pateás · " + this.BAL.aguante.costo_tiro + " aguante" + porque, bloqueada: !puedeT || tir.bloqueada, motivo: !puedeT ? "de tu campo no llega" : tir.motivo, cb: () => this.resolverTiro(false, rivalIdx, libre) }
+          : "contra " + String(rival.nombre || "el rival").toUpperCase() + " " + Math.round(chance(tir) * 100) + "% · " + (L.cerca < 0.35 ? "de lejos" : L.cerca > 0.8 ? "de cerca" : "de media distancia") + " · si ganás, pateás · " + this.BAL.aguante.costo_tiro + " aguante" + porque, bloqueada: !puedeT || tir.bloqueada, motivo: !puedeT ? "de acá no llega" : tir.motivo, cb: () => this.resolverTiro(false, rivalIdx, libre) }
       },
       centro: unico || (listos ? {
         texto: "★ ESPECIAL", sub: listos + (listos === 1 ? " para usar" : " para elegir"),
@@ -3573,7 +3653,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const listos = especiales.filter(o => !o.bloqueada).length;
     const tut = this.cartelTutorial("menu_defensa", { rival: this.nombreRival, sinAguante: acc.some(a => a.motivo === "SIN AGUANTE") });
     this.abrirMenuCruz({
-      titulo: tut ? tut.texto : "¡" + this.nombreRival + " avanza! Adivinale la intención (el % depende de qué elija)",
+      titulo: tut ? tut.texto : "¡" + this.nombreRival + " avanza! Adivinale la intención (el % depende de qué elija).\nQUITE a la gambeta, CORTE al pase, BLOQUEO al tiro",
       izq, der,
       opciones: {
         N: { texto: "QUITE", sub: sub(qui), bloqueada: qui.bloqueada, motivo: qui.motivo, cb: () => this.resolverAccionDefensa(qui) },
@@ -4243,7 +4323,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        foco es la pelota con el pie de apoyo al lado, y menos zoom, porque
        ese dibujo está bajado a 420 de alto */
     const rem = this.remateDe(j, false), pel = rem ? rem.pelota : def.pelota;
-    const pie = this.add.sprite(0, 0, rem ? this.conSuNumero(rem.key, j) : ((j && j.esVos && this.poseHeroeTenida(j, "remate")) || this.figuraCine("remate", "planoPie")));
+    const pie = this.add.sprite(0, 0, rem ? this.conSuNumero(rem.key, j) : ((j && j.esVos && this.poseHeroeTenida(j, "remate")) || this.conSuNumero(this.figuraCine("remate", "planoPie"), j, "remate")));
     const fx = rem ? pel.x : (pi.tobillo[0] + pi.punta[0] + pel.x) / 3, fy = rem ? pel.y - pel.r : (pi.tobillo[1] + pi.punta[1] + pel.y) / 3;
     const s = (H * (rem ? 1.6 : 2.2)) / pie.height, dW = pie.width * s, dH = pie.height * s;
     pie.setOrigin(fx, fy).setScale(s);
@@ -5401,7 +5481,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     /* si sos VOS, la pose va con tu camiseta (B3-D) */
     if (!esRival && j.esVos && this.poseHeroeTenida) return this.poseHeroeTenida(j, id) || k;
     if (esRival && this.poseRivalNaranja) return this.poseRivalNaranja(id) || k;
-    return k;
+    return this.conSuNumero(k, j, id);
   }
   /* ¿contra cuántos pateás? — rivales de campo entre vos y el arco (info de la decisión) */
   /* ══════════════════════════════════════════════════════════════════════
@@ -5512,7 +5592,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     else if (!cfg.rival.esRival && cfg.rival.j.esVos && this.poseHeroeTenida) k = this.poseHeroeTenida(cfg.rival.j, id) || k;
     /* V10: el antagonista tuyo con una pose de kit rival, vestido con la nuestra */
     if (!cfg.rival.esRival && this.poseDelEquipo && k === this.poseKey(id)) k = this.poseDelEquipo(id, cfg.rival.j) || k;
-    return k;
+    /* 25/dic: este cuerpo se dibuja con flipX: tu 10 se leía 01 */
+    return cfg.rival.esRival ? k : this.conSuNumero(k, cfg.rival.j, id, true);
   }
   /* cfg: { etiqueta, prota:{j,esRival,anim}, rival:{j,esRival,anim}|null, gana,
             titulo, sub, color?, sfx?, siluetas?, poseFinalProta?, poseFinalRival?, alFinal,
@@ -6024,7 +6105,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         etiqueta: "· PARED ESPECIAL 3 de 3 ·", jugada: "centro",
         cortador: res.win ? null : st.rivales[st.portadorRival], win: res.win, pateador: compa, receptor: vos,
         titulo: res.win ? "¡TE LA TIRA " + nom + "!" : "¡LA CORTARON!",
-        sub: res.win ? "te cae a " + res.caida.h.toFixed(1).replace(".", ",") + " m de altura" : "Se la llevó de arriba. Pelota del rival.",
+        sub: res.win ? "te cae " + this.dondeCae(res.caida.h) : "Se la llevó de arriba. Pelota del rival.",
         alFinal: despues
       });
     };
@@ -6087,7 +6168,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       const im = this.add.image(0, 0, this.retratoKey(j, !!esRivalRet, esRivalRet ? "frustrado" : "triunfante"));
       im.setScale(300 / im.height);
       return im;
-    });
+    }, esRivalRet ? null : "mio", j);
     if (remCut) {
       spr.setScale(380 / spr.height);
       const pc = remCut.pelota, TPc = this.texPelota(pc.r * 2 * spr.displayHeight), dx = (pc.x - 0.5) * spr.displayWidth;
@@ -6233,6 +6314,11 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       : "¿Qué hacés? Pasala, tirá un centro o seguí (✕ o ESC)";
     this.abrirMenuAtaque(null, true);
   }
+  /* la altura del centro dicha como en la cancha (decía "a 1,6 m de altura") */
+  dondeCae(h) {
+    const F = this.BAL.flujo.firuletes, T = this.BAL.toque.tecnicas;
+    return h >= F.chilena.h_desde ? "a la cabeza" : h >= F.palomita.h_desde ? "al pecho" : h > T.remate.h[1] ? "a media altura" : "al pie";
+  }
   /* EL CENTRO / PASE AL AIRE: la escena del pase y, si cae en la zona, el
      firulete del que la recibe o EL TOQUE si sos VOS */
   confirmarCentro(rec) {
@@ -6254,8 +6340,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       this.escenaPase({
         etiqueta: res.zona ? "· el centro ·" : "· al aire ·", jugada: res.zona ? "centro" : "aire",
         cortador: res.win ? null : st.rivales[st.portadorRival], win: res.win, pateador: pateador, receptor: receptor,
-        titulo: res.win ? (res.devolucion != null ? "¡" + nombre + " TE LA BAJA!" : res.zona ? "¡CENTRO PARA " + nombre + "!" : "¡LA BAJA " + nombre + "!") : "¡LA CORTARON!",
-        sub: res.win ? (res.devolucion != null ? "picaste al área: la definís vos" : res.zona ? "le cae a " + res.caida.h.toFixed(1).replace(".", ",") + " m de altura" : "la baja y sigue la jugada") : "Se la llevó de arriba. Pelota del rival.",
+        titulo: res.win ? (res.devolucion != null ? "¡" + nombre + " TE LA BAJA!" : res.zona ? "¡CENTRO PARA " + nombre + "!" : receptor.esVos ? "¡LA BAJÁS VOS!" : "¡LA BAJA " + nombre + "!") : "¡LA CORTARON!",
+        sub: res.win ? (res.devolucion != null ? "picaste al área: la definís vos" : res.zona ? (receptor.esVos ? "te cae " : "le cae ") + this.dondeCae(res.caida.h) : receptor.esVos ? "la dejás al pie y seguís" : "la deja al pie y sigue la jugada") : "Se la llevó de arriba. Pelota del rival.",
         alFinal: despues
       });
       return;
@@ -6306,7 +6392,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       this.txtEnvion, this.txtEnvionEstado, this.txtFichas, this.txtMano, this.tickerTxt];
     /* 22/oct, Rodri: el rótulo del portador ("▲ 10 · VALEN") quedaba encima
        del panel del final */
-    apagar.push(this.radarMarco, this._radarTuArco, this._rotDefensa, this._rotEstrella, this.panelNombre);
+    apagar.push(this.radarMarco, this._radarTuArco, this._rotDefensa, this._rotEstrella, this.panelNombre, this.panelMarca);
     apagar.forEach(o => o && o.setVisible(false));
     (this.radarNumsMios || []).forEach(t => t.setVisible(false));
     if (this.radarVos) this.radarVos.setVisible(false);
@@ -6330,7 +6416,6 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        línea. Todo entre la línea (337) y las salidas (arriba en ~465) */
     this.anotarGoles();
     const gano = st.golesMio > st.golesRival, empate = st.golesMio === st.golesRival;
-    const franja = this.add.rectangle(480, 396, 960, 132, P.n.caja, 0.94);
     const titulo = this.add.text(480, 352, empate ? "EMPATE" : (gano ? "GANASTE" : "PERDISTE"),
       { fontFamily: window.PF.display, fontSize: "18px", color: empate ? "#f6efdc" : (gano ? P.acento : P.calido) }).setOrigin(0.5);
     const cifra = this.add.text(480, 378, "VOS " + st.golesMio + " - " + st.golesRival + " " + this.nombreRival,
@@ -6362,10 +6447,19 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       hito = primerGol && primeraVictoria ? "Tu primer gol y tu primera victoria de la carrera"
         : primerGol ? "Tu primer gol de la carrera" : primeraVictoria ? "Tu primera victoria de la carrera" : null;
     }
-    const textos = renglones.map((r, i) => this.add.text(480, 402 + i * 16, r,
+    const textos = renglones.map(r => this.add.text(480, 402, r,
       { fontFamily: window.PF.texto, fontSize: "14px", color: "#f6efdc", align: "center", wordWrap: { width: 900 } }).setOrigin(0.5));
-    if (hito) textos.push(this.add.text(480, 402 + renglones.length * 16, hito,
+    if (hito) textos.push(this.add.text(480, 402, hito,
       { fontFamily: window.PF.texto, fontSize: "14px", color: "#ffd84d", fontStyle: "bold" }).setOrigin(0.5));
+    /* en el teléfono la letra crece: los renglones se separan lo que miden, y si
+       el bloque llega a las escuadras del cursor de las salidas (457) sube por
+       la franja del relator, ya apagada */
+    const alto = Math.min(...textos.map(t => t.height)), tel = window.PampaPiel.factorDe(this.game) > 1, paso = tel ? alto : 16;
+    let y = tel ? cifra.getBounds().bottom : 394;
+    textos.forEach(t => { const h = paso * (t.height / alto || 1); t.setY(y + h / 2); y += h; });
+    const sube = Math.max(0, Math.ceil(y - (tel ? 454 : 462)));
+    [linea, titulo, cifra].concat(textos).forEach(o => o.setY(o.y - sube));
+    const franja = this.add.rectangle(480, 396 - sube / 2, 960, 132 + sube, P.n.caja, 0.94);
     this.menuLayer.add([franja, linea, titulo, cifra].concat(textos));
   }
   /* cada gol con quién y el minuto: lo llama el update y el pitazo. El que
@@ -6389,8 +6483,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const vosFin = st.mios.find(m => m.esVos);
     if (vosFin && this._split && this.panelJug) {
       const gano = st.golesMio > st.golesRival;
-      const kFin = gano ? ((this.festejoDe && this.festejoDe(vosFin)) || this.poseKey("festejo"))
-        : ((this.poseHeroeTenida && this.poseHeroeTenida(vosFin, "cansado")) || this.poseKey("cansado"));
+      const idFin = gano ? "festejo" : "cansado";
+      const kFin = (this.poseHeroeTenida && this.poseHeroeTenida(vosFin, idFin)) || this.poseKey(idFin);
       if (kFin) this._poseForzada = { key: kFin, hasta: Infinity };
     }
     /* PASADA DE COHERENCIA · el botón de ACCIÓN seguía vivo despues del pitazo,
@@ -6694,9 +6788,12 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        separa origen de destino, que se calcularon arriba para saber quién
        puede cortarla. Si pasa el umbral, la cámara se va atrás del que la tira
        y el panel muestra el viaje en profundidad. El pase corto sigue en el
-       plano lateral: si cada toque cortara, el corte no significaría nada. */
+       plano lateral: si cada toque cortara, el corte no significaría nada.
+       25/dic: con escenas la viñeta del pase abre enseguida y lo cuenta
+       entero. El plano se veía un instante antes del corte (lo mismo que se
+       le sacó al remate desde afuera): va solo sin escenas. */
     const distPase = Math.hypot(destino.x - origen.x, destino.y - origen.y);
-    this.quizasProfundo("pase", { distancia: distPase }, { rival: false });
+    if (!this.hayEscenas()) this.quizasProfundo("pase", { distancia: distPase }, { rival: false, de: quien.pateador, para: quien.receptor });
     this.animarPase(origen, destino, alVacio, cortador, res.win, texto, quien, res);
   }
   animarPase(origen, destino, alVacio, cortador, win, texto, quien, res) {
@@ -6841,12 +6938,13 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       const POSE = {
         quite: "barrida", corte: "barrida", bloqueo: "bloqueo",
         tiro: "remate", gambeta: "gambeta_gana", pase: "pared",
-        arquero: "arquero_ataja"
+        arquero: "arquero_guardia_celeste"   // 25/dic: el tuyo; de rodillas y naranja parecía el rival
       };
       const id = POSE[cfg.anim] || (cfg.gana ? "gambeta_gana" : "gambeta_pierde");
-      /* el quite y el corte del trámite son TUYOS (¡RECUPERASTE! / SE TE
-         ESCAPÓ); el bloqueo que llega acá es el del rival que te tapó el tiro */
-      const mia = cfg.anim === "quite" || cfg.anim === "corte";
+      /* quién la hace: el quite y el corte del trámite son TUYOS (¡RECUPERASTE!
+         / SE TE ESCAPÓ); el bloqueo que llega acá es el del rival que te tapó
+         el tiro, y el arquero, el tuyo cuando la tiraron afuera */
+      const mia = cfg.anim === "bloqueo" ? null : cfg.anim === "arquero" ? this.st.mios.find(m => m.pos === "ARQ") : this.st.mios[this.st.ctrl];
       const listo = this.poseTramite(id, (this.BAL.feel && this.BAL.feel.resolucion_min_ms || 1600) * 0.55, mia);
       /* si NO se pudo, se anota: una acción muda es una deuda, no un silencio.
          El test p3_tramite lee este contador. */
@@ -7075,6 +7173,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
      su palabra. Forma y palabra, nunca solo el color */
   dibujarLoQueViste(g, R, RF) {
     const st = this.st, F = this._fichasMapa.riv;
+    /* con la cruz abierta las cartas cortaban los rótulos por la mitad */
+    const aLaVista = this.estado !== "MENU";
     const defs = st.rivales.map((j, i) => ({ j, f: F[i] })).filter(o => o.j.pos === "DEF").sort((a, b) => a.f.y - b.f.y);
     const rot = (k, txt) => {
       if (!this[k]) {
@@ -7096,13 +7196,19 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
          amarillas entre sus triángulos son su línea de defensa, y el rótulo
          lo dice entero */
       const t = rot("_rotDefensa", "SU LÍNEA DE DEFENSA"), top = defs[0].f;
-      t.setPosition(Phaser.Math.Clamp(top.x, R.x + t.width / 2 + 2, R.x + R.w - t.width / 2 - 2), Math.max(R.y + t.height + 2, top.y - RF - 4)).setVisible(true);
+      t.setPosition(Phaser.Math.Clamp(top.x, R.x + t.width / 2 + 2, R.x + R.w - t.width / 2 - 2), Math.max(R.y + t.height + 2, top.y - RF - 4)).setVisible(aLaVista);
     }
     const e = F[this._estrellaIdx];
     if (e) {
       g.lineStyle(2, 0xffd84d, 1); g.strokeCircle(e.x, e.y, RF + 6);
-      const t = rot("_rotEstrella", "ESTRELLA");
-      t.setPosition(Phaser.Math.Clamp(e.x, R.x + t.width / 2 + 2, R.x + R.w - t.width / 2 - 2), Math.min(R.y + R.h - 2, e.y + RF + 6 + t.height + 2)).setOrigin(0.5, 1).setVisible(true);
+      const t = rot("_rotEstrella", "ESTRELLA"), yo = this._fichasMapa.mios[st.mios.findIndex(j => j.esVos)];
+      let x = e.x, y = Math.min(R.y + R.h - 2, e.y + RF + 6 + t.height + 2);
+      /* 25/dic: en el saque del medio caía encima de tu ficha y parecía que la
+         estrella eras vos. Si te tapa, va al costado de la suya */
+      if (yo && Math.abs(yo.x - e.x) < t.width / 2 + RF && yo.y > e.y && yo.y - RF - 27 < y) {
+        x += (yo.x > e.x ? -1 : 1) * (RF + 10 + t.width / 2); y = e.y + t.height / 2;
+      }
+      t.setPosition(Phaser.Math.Clamp(x, R.x + t.width / 2 + 2, R.x + R.w - t.width / 2 - 2), y).setOrigin(0.5, 1).setVisible(aLaVista);
     }
   }
 
@@ -7138,6 +7244,12 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this.lblGuts = this.add.text(MD.xEtq, MD.yGuts, "AGUANTE", { fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2" }).setOrigin(0, 0.5);
     this.txtGuts = this.add.text(MD.xNum, MD.yGuts, "", { fontFamily: window.PF.display, fontSize: "13px", color: "#f6efdc" }).setOrigin(1, 0.5);
     this.gutsG = this.add.graphics();
+    /* 25/dic: con la letra del teléfono "AGUANTE RIVAL" llega al número y la
+       barra quedaba dibujada encima. Ahí la barra va arriba del renglón, en la
+       fila libre de ENVIÓN y a todo lo ancho */
+    this.lblGuts.setText("AGUANTE RIVAL");
+    if (MD.xEtq + this.lblGuts.width > MD.xBarra) { MD.xBarra = MD.xEtq; MD.wBarra = MD.xNum - MD.xEtq; MD.yBarra = MD.yEnvion; }
+    this.lblGuts.setText("AGUANTE");
     this.hudLayer.add([barra, this.txtMarcador, this.txtDivision, this.txtReloj, this.gutsG, this.lblGuts, this.txtGuts]);
     /* V6 §2 R3: el MEDIDOR DE ENVIÓN — barra + NÚMERO siempre (accesibilidad).
        La poda del 22/oct lo apaga con balance.flags.envion */
@@ -7501,7 +7613,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     /* PIEL P5: la barra va en su fila, entre la etiqueta y el número, y NO
        toca el borde de abajo (antes llegaba a y=542 con el canvas en 540). */
     const MD = this.MEDIDORES;
-    const bx = MD.xBarra, by = MD.yGuts - 5, bw = MD.wBarra, bh = 10;
+    const bx = MD.xBarra, by = (MD.yBarra || MD.yGuts) - 5, bw = MD.wBarra, bh = 10;
     const g = this.gutsG; g.clear();
     g.fillStyle(0x0a1f13, 0.85); g.fillRect(bx - 2, by - 2, bw + 4, bh + 4);
     g.fillStyle(color, 1); g.fillRect(bx, by, bw * frac, bh);
@@ -8127,7 +8239,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
            sin receptores son tres llamadas con el mismo texto) */
         return;
       }
-      const reg = { txt, clave, toque: !!op.toque, hold: op.hold, t: this.time.now };
+      const reg = { txt, clave, toque: !!op.toque, hold: op.hold, vence: op.vence, t: this.time.now };
       if (reg.toque) this._avisosCola.unshift(reg); else this._avisosCola.push(reg);
       /* tope de la cola: se cae el más viejo que NO contesta a un toque */
       while (this._avisosCola.length > A.colaMax) {
@@ -8153,8 +8265,12 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       cola.forEach(a => { a.t = this.time.now; });
       return;
     }
+    /* con el globo del relator a la vista esperan (apartarAvisos); el que
+       contesta a un toque lo corta */
+    this.atenderVinieta();
+    if (this.vinietaALaVista()) { if (!cola[0].toque) return; this.cortarVinieta(); }
     const A = this.cfgAvisos();
-    for (let i = cola.length - 1; i >= 0; i--) if (this.time.now - cola[i].t > A.vence) cola.splice(i, 1);
+    for (let i = cola.length - 1; i >= 0; i--) if (this.time.now - cola[i].t > (cola[i].vence || A.vence)) cola.splice(i, 1);
     /* el que contesta a un toque no espera turno: si no hay lugar, sale el
        más viejo de los que están a la vista */
     while (cola.length && cola[0].toque) {
@@ -8173,7 +8289,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       wordWrap: { width: A.ancho }
     }).setOrigin(0, 1);
     this.hudLayer.add(t);
-    const reg = { txt, clave: (item && item.clave) || null, hold: item && item.hold, obj: t };
+    const reg = { txt, clave: (item && item.clave) || null, hold: item && item.hold, vence: item && item.vence, t: (item && item.t) || this.time.now, desde: this.time.now, obj: t };
     this._avisos.push(reg);
     this.acomodarAvisos();
     this.programarFadeAviso(reg);
@@ -8196,6 +8312,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
   renovarAviso(reg, txt) {
     this.tweens.killTweensOf(reg.obj);
     reg.txt = txt;
+    reg.desde = this.time.now;
     reg.obj.setText(txt).setAlpha(1);
     this.acomodarAvisos();
     this.programarFadeAviso(reg);
@@ -8207,6 +8324,17 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     if (reg.obj && reg.obj.active) { this.tweens.killTweensOf(reg.obj); reg.obj.destroy(); }
     this.acomodarAvisos();
   }
+  /* 25/dic: el globo del relator va en la misma esquina que los avisos y se
+     tapaban ("SE JUEGA EL DESCUENTO" encima del último renglón de Pichi; en el
+     teléfono, el aviso entero debajo del globo). Van por turno: al entrar el
+     globo, el que no llegó a leerse vuelve a la fila y sale cuando se va */
+  apartarAvisos() {
+    const A = this.cfgAvisos();
+    (this._avisos || []).slice().reverse().forEach(a => {
+      if (this.time.now - a.desde < (a.hold || A.hold) / 2) this._avisosCola.unshift({ txt: a.txt, clave: a.clave, hold: a.hold, vence: a.vence, t: a.t });
+      this.quitarAviso(a);
+    });
+  }
   /* el más nuevo apoya en y_base y los anteriores suben, como un chat: el ojo
      está en el relator y en el mapa, y lo último que pasó queda más cerca */
   acomodarAvisos() {
@@ -8216,12 +8344,13 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     /* revisión del 25/oct: en el teléfono el renglón del relator va en dos
        renglones y crece para arriba; "Su estrella es el 9..." le tapaba
        "ESTA FECHA". Si el relator está a la vista y se cruzan, los avisos
-       apoyan arriba de él (en la PC no se tocan y nada se mueve) */
-    const tk = this.tickerTxt;
-    if (tk && tk.active && tk.alpha > 0 && tk.text) {
+       apoyan arriba de él (en la PC no se tocan y nada se mueve). 25/dic: lo
+       mismo con el título de la cruz, que en el teléfono va en dos renglones */
+    [this.tickerTxt, this._titCruz].forEach(tk => {
+      if (!tk || !tk.active || !(tk.alpha > 0) || !tk.text) return;
       const b = tk.getBounds();
       if (b.x < A.x + A.ancho + 20 && b.y < y) y = Math.min(y, Math.floor(b.y) - A.gap);
-    }
+    });
     for (let i = this._avisos.length - 1; i >= 0; i--) {
       const o = this._avisos[i].obj;
       if (!o || !o.active) continue;

@@ -29,6 +29,7 @@
       this.cineLayer.setVisible(true);
       this.uiCam.setZoom(1); this.uiCam.centerOn(W / 2, H / 2);
       this.limpiarContenido();
+      this.placasCine = null;
       /* el cartel y la bajada de la viñeta anterior no cruzan a esta: un pase
          cortado que termina en remate dejaba su bajada escrita sobre la placa
          de quien te patea, con el menú del arquero abierto */
@@ -93,7 +94,7 @@
       /* B3-D: antes solo teñía la pose 'corriendo' — en el resto salía el
          celeste del PNG aunque hubieras elegido otra camiseta. */
       var kh = (j && j.esVos && this.poseHeroeTenida) ? this.poseHeroeTenida(j, poseId) : null;
-      if (kh) return kh;
+      if (kh && kh !== k) return kh;   // 25/dic: la jugadora sin tintes seguía de largo con las rayas del rival
       /* V10: tus defensores con bloqueo/barrida salían con la camiseta del
          rival (esas dos poses solo existen con ese kit): van vestidos con la nuestra */
       return this.poseDelEquipo ? (this.poseDelEquipo(poseId, j) || k) : k;
@@ -152,7 +153,10 @@
       var t = this.add.text(x, y, (j && j.esVos ? "VOS" : (esRival ? "RIVAL · " : "TU EQUIPO · ") + ((j && j.nombre) || "").toUpperCase().slice(0, 12)),
         { fontFamily: window.PF.display, fontSize: "16px", color: "#0a1f13", backgroundColor: esRival ? "#FF8A50" : "#4FC3F7", padding: { left: 30, right: 8, top: 3, bottom: 3 } }).setOrigin(0.5);
       this.cineContent.add(t);
-      this.cineContent.add(this.marcaDeBando(this.add.graphics(), t.x - t.displayWidth / 2 + 16, t.y, esRival, 7, 0x0a1f13));
+      var marca = this.marcaDeBando(this.add.graphics(), t.x - t.displayWidth / 2 + 16, t.y, esRival, 7, 0x0a1f13);
+      this.cineContent.add(marca);
+      /* las de la franja del título se apagan cuando cae (punch), como en escenaCine */
+      if (y > H * 0.8) (this.placasCine = this.placasCine || []).push(t, marca);
       return t;
     },
 
@@ -309,18 +313,23 @@
     festejarGolPropio(opts) {
       var self = this, st = this.st;
       opts = opts || {};
-      /* el saque del arquero, cuando el partido vuelve a correr: antes iba a
-         un tiempo fijo y, si la escena seguía abierta, el plano profundo se
-         armaba debajo de ella sin que nadie lo viera */
+      /* el saque, cuando el partido vuelve a correr: antes iba a un tiempo
+         fijo y, si la escena seguía abierta, el plano profundo se armaba
+         debajo de ella sin que nadie lo viera. 25/dic: también espera a que se
+         vaya el cartel del gol, que lo tapaba, y saca el rival (salías VOS
+         sacando después de tu propio gol): se la dan a quien la tiene cuando
+         la cámara vuelve a la cancha */
       var alSaque = function () {
         var n = 0;
         var probar = function () {
-          if (self.estado !== "LIBRE" && n++ < 30) { self.time.delayedCall(200, probar); return; }
+          if ((self.estado !== "LIBRE" || self._frenado) && n++ < 30) { self.time.delayedCall(200, probar); return; }
           self.relatar("saque_gol");
           /* B2 · DISPARADOR 4 · EL SAQUE DEL ARQUERO. Despues del gol la pelota
              vuelve al centro desde el fondo: es el otro momento en que la
              cancha se mira a lo largo. */
-          self.quizasProfundo && self.quizasProfundo("saque", {}, { rival: false });
+          var para = st.rivales[st.portadorRival];
+          if (self.estado === "LIBRE" && st.posesion === "rival" && para && self.quizasProfundo)
+            self.quizasProfundo("saque", {}, { de: st.rivales.filter(function (r) { return r !== para && r.pos !== "ARQ"; }).pop(), para: para });
         };
         self.time.delayedCall(self.msV(self.BAL.pausa_juego.gol_ms), probar);
       };
@@ -469,8 +478,8 @@
       var lectura = dada || D.remateRivalAuto({
         tirador: { x: tirador.x, y: tirador.y },
         arco: { x: 0, y: st.H / 2 },                       // mi arco vive en x=0 de la simulación
-        defensores: st.mios.filter(function (j) { return j.pos !== "ARQ"; })
-          .map(function (j) { return { x: j.x, y: j.y, nombre: j.nombre, esVos: j.esVos, aguante: j.aguante }; }),
+        /* 25/dic: iba una copia sin número ni pinta, y la viñeta dibujaba a otra persona */
+        defensores: st.mios.filter(function (j) { return j.pos !== "ARQ"; }),
         /* idem: el nivel del arquero se deriva, no sale de un campo inexistente */
         arquero: { nivel: window.PampaPartido.nivelArqueroDe(arqM && arqM.stats), aguante: arqM ? arqM.aguante : aguanteMax },
         aguanteMax: aguanteMax,
@@ -543,7 +552,7 @@
       var rem = this.figuraDePlano("remate", tirador, true, 300, Math.round(H * 0.66), 300, false);
       /* las placas van sobre la cabeza: a los pies quedaban debajo del cartel
          ("¡LA BLOQUEÓ!" en y 452) y de su bajada (y 492), que las pisaban */
-      this.placaDePlano(300, rem.y - rem.displayHeight / 2 - 16, tirador, true);
+      this.placaDePlano(300, rem.y - rem.displayHeight / 2 - 28, tirador, true);
       /* con la pose de su identidad, la pelota va donde ese dibujo la tenía y entra con él */
       var bola = this.bolaDePlano(rem), alPie = !!bola;
       if (!bola) { bola = this.add.sprite(360, H * 0.66 + 70, "ball").setScale(2.4); this.cineContent.add(bola); }
@@ -562,11 +571,12 @@
       var pb = !lectura.superDefensa && lectura.poseBloqueo ? PB[lectura.poseBloqueo.pose] : null;
       var pose0 = pb ? (this.poseKey(pb[0]) ? pb[0] : pb[1]) : "bloqueo";
       var flip0 = !(pb && lectura.poseBloqueo.pose === "espaldas");
+      var otros = (lectura.enLinea || []).filter(function (o) { return o !== lectura.defensorMasCerca; });
       for (var k = 0; k < enLinea; k++) {
-        var jd = lectura.defensorMasCerca && k === 0 ? lectura.defensorMasCerca : null;
+        var jd = k === 0 ? lectura.defensorMasCerca : otros[k - 1];
         var f = this.figuraDePlano(k === 0 ? pose0 : "barrida", jd, false, 560 + k * 90, Math.round(H * 0.6) - k * 20, 230 - k * 22, k === 0 ? flip0 : true);
         figs.push(f);
-        if (jd) this.placaDePlano(560, f.y - f.displayHeight / 2 - 16, jd, false);
+        if (jd && k === 0) this.placaDePlano(560, f.y - f.displayHeight / 2 - 28, jd, false);
       }
       /* el arquero, al fondo, solo si la bloquean: si no, su momento es el
          desenlace del cine, y dos veces el mismo salto se lee repetido */
@@ -745,8 +755,10 @@
       this.fondoDeCancha(true);
       /* el rematador, donde lo pone el plano del remate: el corte al plano
          siguiente es seco y la figura no salta */
-      this.bolaDePlano(this.figuraDePlano("remate", tirador, true, 300, Math.round(H * 0.66), 300, false));
-      this.placaDePlano(300, H * 0.92, tirador, true);
+      var rem = this.figuraDePlano("remate", tirador, true, 300, Math.round(H * 0.66), 300, false);
+      if (!this.bolaDePlano(rem)) this.cineContent.add(this.add.sprite(360, H * 0.66 + 70, "ball").setScale(2.4));   // la del plano que sigue
+      /* sobre la cabeza, como en el plano que sigue: a los pies tapaba la pelota */
+      this.placaDePlano(300, rem.y - rem.displayHeight / 2 - 28, tirador, true);
       /* la pregunta, a la derecha (el rematador ocupa de x≈150 a 450) */
       var X = 700, ANCHO = 400;
       var nom = String((tirador && tirador.nombre) || "el rival").toUpperCase();
@@ -811,8 +823,10 @@
       this._escSkip = null;
       if (window.PampaTribunaUI && window.PampaTribunaUI.callar) window.PampaTribunaUI.callar(this);
       this.fondoDeCancha(true);
-      this.bolaDePlano(this.figuraDePlano("remate", tirador, true, 300, Math.round(H * 0.66), 300, false));
-      this.placaDePlano(300, H * 0.92, tirador, true);
+      var rem = this.figuraDePlano("remate", tirador, true, 300, Math.round(H * 0.66), 300, false);
+      if (!this.bolaDePlano(rem)) this.cineContent.add(this.add.sprite(360, H * 0.66 + 70, "ball").setScale(2.4));   // la del plano que sigue
+      /* sobre la cabeza, como en el plano que sigue: a los pies tapaba la pelota */
+      this.placaDePlano(300, rem.y - rem.displayHeight / 2 - 28, tirador, true);
       var X = 700, ANCHO = 400;
       var nom = String((tirador && tirador.nombre) || "el rival").toUpperCase();
       var tf = st.tiroFigura;
