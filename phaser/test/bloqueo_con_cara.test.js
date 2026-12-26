@@ -81,10 +81,16 @@ s.placaDePlano = function (x, y) { placa = y; };
 /* [6] el pase */
 const nombres = {};
 s.figuraDePlano = function (pose, j, rival, x, y, alto) { return { x: x, y: y, displayHeight: alto, displayWidth: alto, active: true, scale: 1 }; };
-s.placaDePlano = function (x, y, j) { nombres[j.nombre] = y; };
+const placaReal = Object.getPrototypeOf(s).placaDePlano;
+let suya = null;
+s.placaDePlano = function (x, y, j) { nombres[j.nombre] = y; const t = placaReal.apply(s, arguments); if (j === st.mios[2]) suya = t; return t; };
+s.marcaDeBando = function (g) { return g; };
 s.bolaDePlano = function () { return { x: 0, y: 0, active: true }; };
-s.escenaPase({ pateador: st.mios[1], receptor: st.mios[2], cortador: st.rivales[3], win: false });
-assert(nombres.mia2 < 540 * 0.5 - 190 / 2, "[6] SÍNTOMA: el nombre de quien la espera va en y=" + nombres.mia2 + ", donde se tira quien corta");
+[false, true].forEach(function (llega) {
+  s.escenaPase({ pateador: st.mios[1], receptor: st.mios[2], cortador: st.rivales[3], win: llega });
+  assert(nombres.mia2 < 540 * 0.5 - 190 / 2, "[6] SÍNTOMA: el nombre de quien la espera va en y=" + nombres.mia2 + ", donde se tira quien corta");
+  assert(suya._queda === llega, "[6] SÍNTOMA: " + (llega ? "le llega y su nombre se apaga" : "se la cortan y su nombre queda encima de quien la cortó"));
+});
 
 console.log((mal ? "✗" : "✓") + " bloqueo_con_cara: " + ok + " ok, " + mal + " mal");
 process.exit(mal ? 1 : 0);

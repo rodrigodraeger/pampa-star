@@ -152,7 +152,7 @@
        En el teléfono la letra crece y un nombre largo no entraba: no se sale
        de la pantalla (18 px de margen, por lo que se acerca la cámara) y, si
        pisa a la otra placa, va un renglón más arriba */
-    placaDePlano(x, y, j, esRival, otra) {
+    placaDePlano(x, y, j, esRival, otra, seApaga) {
       var t = this.add.text(x, y, (j && j.esVos ? "VOS" : (esRival ? "RIVAL · " : "TU EQUIPO · ") + ((j && j.nombre) || "").toUpperCase().slice(0, 12)),
         { fontFamily: window.PF.display, fontSize: "16px", color: "#0a1f13", backgroundColor: esRival ? "#FF8A50" : "#4FC3F7", padding: { left: 30, right: 8, top: 3, bottom: 3 } }).setOrigin(0.5);
       var medio = t.displayWidth / 2 + 18;
@@ -163,7 +163,7 @@
       this.cineContent.add(marca);
       /* como en escenaCine: en el acercamiento no se agrandan, y las de la
          franja del título se apagan cuando cae (punch) */
-      t._queda = marca._queda = y <= H * 0.8;
+      t._queda = marca._queda = y <= H * 0.8 && !seApaga;
       (this.placasCine = this.placasCine || []).push(t, marca);
       return t;
     },
@@ -934,8 +934,9 @@
 
       /* el que la espera: más chico y más arriba = más lejos */
       var rec = this.figuraDePlano("corriendo", cfg.receptor, ellos, 806, Math.round(H * 0.5), 190, true);
-      /* arriba de la cabeza: a los pies se la tapaba quien se tira a cortar */
-      if (cfg.receptor) this.placaDePlano(806, rec.y - rec.displayHeight / 2 - 20, cfg.receptor, ellos);
+      /* arriba de la cabeza: a los pies se la tapaba quien se tira a cortar. Si
+         la corta, se apaga con el título: quedaba encima de la otra persona */
+      if (cfg.receptor) this.placaDePlano(806, rec.y - rec.displayHeight / 2 - 20, cfg.receptor, ellos, null, hayCorte && !cfg.win);
       if (cfg.alVacio) this.tweens.add({ targets: rec, x: 750, y: H * 0.56, duration: tEntrada + tViaje, ease: "Sine.easeIn" });
 
       var destino = { x: cfg.alVacio ? 750 : 790, y: (cfg.alVacio ? H * 0.56 : H * 0.5) + 78 };
