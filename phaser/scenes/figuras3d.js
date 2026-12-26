@@ -290,6 +290,12 @@
     var m = metaDe(a[0]) || {};
     anotar(r, { id: m.id || a[2], j: a[1] || m.j || null, rival: m.rival });
   });
+  /* en la barrera y de frente al arco varias personas usan el mismo dibujo, y
+     la nota de la textura queda con la última: cada figura guarda la suya */
+  envolver("figuraDePlano", function (r) {
+    var k = r && r.texture && r.texture.key;
+    if (k) r._nota3d = { k: k, m: metaDe(k) };
+  });
 
   function prendidas() {
     var ls = null;
@@ -609,7 +615,7 @@
       if (o.type !== "Image" && o.type !== "Sprite") continue;
       var k = o.texture && o.texture.key;
       if (k && PELOTAS[k]) { salida.push({ o: o, pelota: true, ve: ve }); continue; }
-      var m = k ? metaDe(k === "relatores" ? k + ":" + o.frame.name : k) : null;
+      var m = o._nota3d && o._nota3d.k === k ? o._nota3d.m : (k ? metaDe(k === "relatores" ? k + ":" + o.frame.name : k) : null);
       if (!m && k && k === bustoDeVos) m = { busto: true, vos: true };
       if (!m || !(m.busto || m.cuerpo || DE_DIBUJO[m.id]) || o.isCropped) { if (o._f3d) soltarImagen(o); continue; }
       salida.push({ o: o, m: m, ve: ve });
