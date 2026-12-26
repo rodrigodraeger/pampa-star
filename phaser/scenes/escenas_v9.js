@@ -313,18 +313,23 @@
     festejarGolPropio(opts) {
       var self = this, st = this.st;
       opts = opts || {};
-      /* el saque del arquero, cuando el partido vuelve a correr: antes iba a
-         un tiempo fijo y, si la escena seguía abierta, el plano profundo se
-         armaba debajo de ella sin que nadie lo viera */
+      /* el saque, cuando el partido vuelve a correr: antes iba a un tiempo
+         fijo y, si la escena seguía abierta, el plano profundo se armaba
+         debajo de ella sin que nadie lo viera. 25/dic: también espera a que se
+         vaya el cartel del gol, que lo tapaba, y saca el rival (salías VOS
+         sacando después de tu propio gol): se la dan a quien la tiene cuando
+         la cámara vuelve a la cancha */
       var alSaque = function () {
         var n = 0;
         var probar = function () {
-          if (self.estado !== "LIBRE" && n++ < 30) { self.time.delayedCall(200, probar); return; }
+          if ((self.estado !== "LIBRE" || self._frenado) && n++ < 30) { self.time.delayedCall(200, probar); return; }
           self.relatar("saque_gol");
           /* B2 · DISPARADOR 4 · EL SAQUE DEL ARQUERO. Despues del gol la pelota
              vuelve al centro desde el fondo: es el otro momento en que la
              cancha se mira a lo largo. */
-          self.quizasProfundo && self.quizasProfundo("saque", {}, { rival: false });
+          var para = st.rivales[st.portadorRival];
+          if (self.estado === "LIBRE" && st.posesion === "rival" && para && self.quizasProfundo)
+            self.quizasProfundo("saque", {}, { de: st.rivales.filter(function (r) { return r !== para && r.pos !== "ARQ"; }).pop(), para: para });
         };
         self.time.delayedCall(self.msV(self.BAL.pausa_juego.gol_ms), probar);
       };

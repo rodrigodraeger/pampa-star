@@ -25,7 +25,8 @@ function obj() {
 
 /* [1] */
 s.poseKey = function (id) { return POSES[id] ? id : null; };
-s.poseMia = function (id) { return id; };
+s.poseDePlano = function (id) { return id; };
+s.conSuNumero = function (k) { return k; };
 s.dibujarProfundoEnPanel = s.modoLateralVisible = function () { };
 s._split = true;
 s._prof = { g: obj(), tirador: obj(), receptor: obj(), pelota: obj(), sombraR: obj() };
@@ -36,7 +37,6 @@ assert(s.entrarProfundo("pase", { rival: false, de: {}, para: {} }) && s._prof.p
 });
 
 /* [2] */
-s.poseDePlano = function (id) { return id; };
 s.escalaDePose = function () { return 1; };
 s.lineasVelocidad = function () { };
 s.cineContent = { bringToTop: function () { }, getIndex: function () { return 0; }, moveTo: function () { } };

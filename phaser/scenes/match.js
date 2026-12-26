@@ -1780,12 +1780,12 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
          de_espaldas_sin_pelota → el que la tira, alejándose de la cámara (la
                         otra trae la pelota pintada y se veían dos)
          recibiendo   → el que espera el pase, de frente y chico al fondo */
-    const kT = this.poseMia(this.poseKey("de_espaldas_sin_pelota") ? "de_espaldas_sin_pelota" : "corriendo", opts.de || this.st.mios[this.st.ctrl]);
+    const pose = (id, j) => this.conSuNumero(this.poseDePlano(id, j, this.st.rivales.indexOf(j) >= 0), j, id);
+    const kT = pose(this.poseKey("de_espaldas_sin_pelota") ? "de_espaldas_sin_pelota" : "corriendo", opts.de || this.st.mios[this.st.ctrl]);
     if (kT) { p.tirador.setTexture(kT).setVisible(true).setOrigin(0.5, 1).setAlpha(1); }
-    /* el que recibe: si es del rival, su pose naranja; si es un compañero, la
-       de recibir de frente */
+    /* el que recibe: su pose de recibir de frente, con los colores de su equipo */
     const kR = (opts.rival && this.poseKey("r_corriendo"))
-      || (opts.para && this.poseMia("recibiendo", opts.para)) || this.poseKey("recibiendo") || kT;
+      || (opts.para && pose("recibiendo", opts.para)) || this.poseKey("recibiendo") || kT;
     if (kR) { p.receptor.setTexture(kR).setVisible(true).setOrigin(0.5, 1); }
     p.pelota.setVisible(true);
     p.sombraR.setVisible(true);
@@ -1795,7 +1795,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       const ms = window.PampaPersp.frenoDelCorte(accion, V);
       if (window.PampaFeel.hitstop) window.PampaFeel.hitstop(this, ms);
     }
-    if (!(this._cartelGolHasta > this.time.now)) this.SFX && this.SFX.whoosh && this.SFX.whoosh();
+    if (accion !== "saque") this.SFX && this.SFX.whoosh && this.SFX.whoosh();   // el saque ya trae el pitazo
     this._profUltimo = accion;
     return true;
   }
@@ -6772,9 +6772,12 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        separa origen de destino, que se calcularon arriba para saber quién
        puede cortarla. Si pasa el umbral, la cámara se va atrás del que la tira
        y el panel muestra el viaje en profundidad. El pase corto sigue en el
-       plano lateral: si cada toque cortara, el corte no significaría nada. */
+       plano lateral: si cada toque cortara, el corte no significaría nada.
+       25/dic: con escenas la viñeta del pase abre enseguida y lo cuenta
+       entero. El plano se veía un instante antes del corte (lo mismo que se
+       le sacó al remate desde afuera): va solo sin escenas. */
     const distPase = Math.hypot(destino.x - origen.x, destino.y - origen.y);
-    this.quizasProfundo("pase", { distancia: distPase }, { rival: false, de: quien.pateador, para: quien.receptor });
+    if (!this.hayEscenas()) this.quizasProfundo("pase", { distancia: distPase }, { rival: false, de: quien.pateador, para: quien.receptor });
     this.animarPase(origen, destino, alVacio, cortador, res.win, texto, quien, res);
   }
   animarPase(origen, destino, alVacio, cortador, win, texto, quien, res) {
