@@ -871,7 +871,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
      el ticker espera detrás.
      ══════════════════════════════════════════════════════════════════════ */
   vinietaRelator(f) {
-    if (!this.tickerSeLee()) { this._vinPendiente = f; return; }
+    if (this._frenado || !this.tickerSeLee()) { this._vinPendiente = f; return; }
     this._pintarVinieta(f);
   }
   vinietaALaVista() { return !!(this._vin && this._vin.visible); }
@@ -927,7 +927,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
   }
   /* lo llama el update: sale la que esperaba */
   atenderVinieta() {
-    if (this._vinPendiente && this.tickerSeLee()) { const f = this._vinPendiente; this._vinPendiente = null; this._pintarVinieta(f); }
+    if (this._vinPendiente && !this._frenado && this.tickerSeLee()) { const f = this._vinPendiente; this._vinPendiente = null; this._pintarVinieta(f); }
   }
   /* TANDA 1.0: el carril del ticker, abierto a una frase que no sale del
      banco del relator. La ficha de la semana ("📋 por qué hoy te cuesta")
@@ -2951,6 +2951,10 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     if (!this.FLAGS.e6_cine) return;
     const st = this.st;
     this.cameras.main.fadeIn(700, 6, 18, 11);
+    /* 25/dic: la viñeta del relator que venía del primer tiempo quedaba a
+       medias debajo de la franja. Se corta, y la que llegue con el partido
+       frenado espera (vinietaRelator) */
+    if (this._vinTiempo) { this._vinTiempo.remove(); this._vinTiempo = null; this._vin.setVisible(false); }
     const banda = this.add.rectangle(480, 200, 960, 84, 0x0a1f13, 0.9);
     const t = this.add.text(480, 190, "ENTRETIEMPO", { fontFamily: window.PF.display, fontSize: "18px", color: "#ffd84d" }).setOrigin(0.5);
     const m = this.add.text(480, 218, "VOS " + st.golesMio + " - " + st.golesRival + " " + this.nombreRival + " · el descanso recupera aguante", { fontFamily: window.PF.texto, fontSize: "13px", color: "#f6efdc" }).setOrigin(0.5);
