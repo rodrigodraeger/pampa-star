@@ -3047,7 +3047,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
       fecha: t.fecha, division: this.save.division,
       clasico: this.esClasico(rival),
       visita: ((t.fixture || [])[t.fecha] || []).some(p => p.visita === t.miClub),
-      posMia: idxMio + 1, posRival: idxRival + 1, racha: this.save.racha | 0,
+      posMia: idxMio + 1, posRival: idxRival + 1, racha: this.save.racha | 0, numero: this.save.numero,
       marcas: (this.save.origen && this.save.origen.marcas) || []
     };
     const sel = V.elegirEvento(D, this.save.bolsaEventos || [], ctx, this.Ma.hashClub(this.save.club) + t.fecha * 7919 + this.save.temporadaN * 13);

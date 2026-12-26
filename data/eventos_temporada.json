@@ -2,7 +2,7 @@
  "_schema": "pampa-star/vida@1",
  "_doc": "LA VIDA DE LA CARRERA (V8 A1). PARTE 1 'origen': tres pantallas al crear la carrera — elegís por identificación, no por optimizar (los números no se muestran). PARTE 2 'eventos': la SEMANA entre fechas, un evento corto en voz de cancha con dos respuestas y un modificador CHICO para ESA fecha. Dos toques y a la cancha. §11: cero gestión, cero plata, cero apuestas ni temáticas; pueblos reales (públicos), personas inventadas y sin nombre propio.",
  "_origen_stats": "Revisión final del 23/oct, pedido de Rodri (la épica del jugador de afuera, algo simple de 3 o 4 cosas, claras en qué influyen): las respuestas de la entrevista mueven solo TIRO, PASE, GAMBETA y AGUANTE (resistencia, que la pantalla nombra aguante), y la opción lo dice abajo con palabras. Antes movían también carácter, físico, velocidad y juego aéreo, que no aparecían en ningún lado.",
- "_club": "8/nov, auditoría jugando: en el Mundial salía «Hay asado en el club». Los hechos de la semana de club (asado, nueve, pelea, arquero: el asado del club, el goleador del domingo pasado, el entrenamiento del jueves, el paredón del club) llevan divisiones hasta el Nacional, donde jugás para un club; en el Mundial jugás para la selección y no salen (logic/vida.js aplicaCondicion). El técnico y el capitán también los tiene la selección y quedan en todas.",
+ "_club": "8/nov, auditoría jugando: en el Mundial salía «Hay asado en el club». Los hechos de la semana de club (asado, nueve, pelea, arquero: el asado del club, quien metió tres en la práctica, el entrenamiento del jueves, el paredón del club) llevan divisiones hasta el Nacional, donde jugás para un club; en el Mundial jugás para la selección y no salen (logic/vida.js aplicaCondicion). El técnico y el capitán también los tiene la selección y quedan en todas.",
  "_efectos": "25/oct, pedido de Rodri: el efecto de cada opción se dice con las palabras de la semana y solo con ellas. tiro, pase, gambeta: bonus a esa cualidad tuya esa fecha (3 a 8). aguante: puntos del tanque con el que arrancás (40 a 90, sobre 1000). animo: puntos de ÁNIMO de esa fecha (10 a 25), que se juegan en tus jugadas grandes como el de la semana (balance.semana.cuatro.grande_por_punto). Nada de envión ni de lo apagado por la poda. Toda opción suma algo, aunque reste otra cosa (eventos_efecto.test.js lo vigila). duelo, keeper, arranque, final, recuperacion, fisico y caracter siguen en logic/vida.js TOPES y en la cancha, sin evento que los use.",
  "origen": [
   {
@@ -288,7 +288,7 @@
      },
      "frase_relator": "Con la panza liviana y las milanesas esperando a la vuelta.",
      "vuelta": {
-      "gano": "Las milanesas te esperaban en la heladera. Las comés frías, de parado, con el partido ganado.",
+      "gano": "Las milanesas te esperaban en la heladera. Las comés frías, sin sentarte, con el partido ganado.",
       "empato": "Llegás de noche y las milanesas siguen en la mesa, tapadas con un repasador. Caen bien igual.",
       "perdio": "Las milanesas te esperaban tapadas con un repasador. Tu vieja te las calienta sin preguntar nada del partido."
      }
@@ -453,16 +453,17 @@
     "regional",
     "nacional"
    ],
-   "texto": "{El nueve|La nueve} anda dulce: metió tres el domingo pasado.",
+   "condicion": "otra_nueve",
+   "texto": "{El nueve|La nueve} anda dulce: en la práctica del jueves metió tres.",
    "opciones": [
     {
      "texto": "{Lo busco a él|La busco a ella}",
      "efecto": {
       "pase": 7
      },
-     "frase_relator": "Hoy se la vas a dar siempre al nueve, que anda con la mano caliente.",
+     "frase_relator": "Hoy se la vas a dar siempre {al nueve|a la nueve}, que anda dulce.",
      "vuelta": {
-      "gano": "El nueve sale del vestuario con la camiseta en la mano y te la tira: «la mitad es tuya»."
+      "gano": "Quien lleva la 9 sale del vestuario con la camiseta en la mano y te la tira: «la mitad es tuya»."
      }
     },
     {
@@ -473,8 +474,8 @@
      },
      "frase_relator": "Hoy no la das: querés la tuya.",
      "vuelta": {
-      "gol": "Hiciste la tuya. El nueve te busca para el abrazo y se ríe: «ahora estamos a mano».",
-      "perdio": "Quisiste la tuya y el nueve se quedó esperando la pelota. En el vestuario se cambia sin hablarte."
+      "gol": "Hiciste la tuya. Quien lleva la 9 te busca para el abrazo y se ríe: «ahora estamos a mano».",
+      "perdio": "Quisiste la tuya y quien lleva la 9 se quedó esperando la pelota. En el vestuario se cambia sin hablarte."
      }
     }
    ]
@@ -517,10 +518,10 @@
      },
      "frase_relator": "Hablaste vos en el vestuario: el equipo salió otro.",
      "vuelta": {
-      "gol": "Hablaste en el vestuario y después hiciste el gol. El capitán, en el banco con la pierna vendada, se para a aplaudir.",
-      "gano": "En el vestuario, el capitán lesionado te busca con las muletas y te abraza. Lo que dijiste antes del partido se cumplió.",
-      "perdio": "Antes hablaste vos y ahora te toca escuchar. El capitán, con la pierna vendada, te pide que el domingo que viene hables otra vez.",
-      "empato": "En el vestuario, el capitán lesionado te dice que ese punto se sacó con lo que hablaste. El domingo que viene, otra vez vos."
+      "gol": "Hablaste en el vestuario y después hiciste el gol. Quien lleva la cinta, en el banco con la pierna vendada, se para a aplaudir.",
+      "gano": "En el vestuario, quien lleva la cinta te busca con las muletas y te abraza. Lo que dijiste antes del partido se cumplió.",
+      "perdio": "Antes hablaste vos y ahora te toca escuchar. Quien lleva la cinta, con la pierna vendada, te pide que el domingo que viene hables otra vez.",
+      "empato": "En el vestuario, quien lleva la cinta te dice que ese punto se sacó con lo que hablaste. El domingo que viene, otra vez vos."
      }
     },
     {
@@ -567,7 +568,7 @@
    "vineta": "clasico",
    "categoria": "rival",
    "condicion": "clasico",
-   "texto": "Es el clásico. En la otra localidad andan diciendo que este año te comen crudo.",
+   "texto": "Es el clásico. En el otro club andan diciendo que este año te comen crud{o|a}.",
    "opciones": [
     {
      "texto": "Que hablen",
@@ -576,9 +577,9 @@
      },
      "frase_relator": "No contestaste nada en la semana. Vas a contestar acá.",
      "vuelta": {
-      "gol": "Tu gol fue la respuesta de toda la semana. En la otra localidad apagaron la radio.",
-      "gano": "Contestaste en la cancha. En la otra localidad, esta noche, nadie habla de fútbol.",
-      "perdio": "Esta vez la otra localidad habló en la semana y también en la cancha. Te lo guardás para la revancha."
+      "gol": "Tu gol fue la respuesta de toda la semana. En el otro club apagaron la radio.",
+      "gano": "Contestaste en la cancha. En el otro club, esta noche, nadie habla de fútbol.",
+      "perdio": "Esta vez el otro club habló en la semana y también en la cancha. Te lo guardás para la revancha."
      }
     },
     {
@@ -589,7 +590,7 @@
      },
      "frase_relator": "Venís caliente de la semana: le vas a pegar con bronca.",
      "vuelta": {
-      "gano": "La bronca de la semana terminó en festejo. En la otra localidad dicen que fue suerte, y que lo digan.",
+      "gano": "La bronca de la semana terminó en festejo. En el otro club dicen que fue suerte, y que lo digan.",
       "perdio": "Te calentaste toda la semana y en la cancha se notó. En el vestuario nadie te reta: ya lo sabés."
      }
     }
@@ -601,7 +602,7 @@
    "vineta_jugadora": "puntero__jugadora",
    "categoria": "rival",
    "condicion": "rival_arriba",
-   "texto": "El rival viene puntero e invicto. En la localidad dicen que es imposible.",
+   "texto": "El rival está más arriba en la tabla. En la localidad dicen que es imposible.",
    "opciones": [
     {
      "texto": "Me guardo para el contragolpe",
@@ -610,7 +611,7 @@
      },
      "frase_relator": "Plan claro: aguantar y salir de contra.",
      "vuelta": {
-      "gano": "Le ganaste al puntero invicto saliendo de contra. En {pueblo}, quien decía que era imposible pide la repetición en la radio."
+      "gano": "Le ganaste de contra a un equipo que venía más arriba. En {pueblo}, quien decía que era imposible pide la repetición en la radio."
      }
     },
     {
@@ -621,7 +622,7 @@
      },
      "frase_relator": "Salís a buscarlo de entrada, sin respetar nada.",
      "vuelta": {
-      "gano": "Le ganaste al puntero invicto yendo a buscarlo. En {pueblo}, quien decía que era imposible pide la repetición en la radio."
+      "gano": "Fuiste a buscar a un equipo que venía más arriba y le ganaste. En {pueblo}, quien decía que era imposible pide la repetición en la radio."
      }
     }
    ]
@@ -632,14 +633,14 @@
    "vineta_jugadora": "descendido__jugadora",
    "categoria": "rival",
    "condicion": "rival_abajo",
-   "texto": "El rival viene último y enojado. Vienen a dejar todo para no perder de nuevo.",
+   "texto": "El rival está más abajo en la tabla y viene con bronca. Van a dejar todo.",
    "opciones": [
     {
      "texto": "Ojo que muerden: paciencia",
      "efecto": {
       "pase": 5
      },
-     "frase_relator": "Sabés que el equipo que viene último es el más peligroso: la movés con paciencia."
+     "frase_relator": "Sabés que el equipo que viene de abajo es el más peligroso: la movés con paciencia."
     },
     {
      "texto": "Hay que liquidarlo temprano",
@@ -906,7 +907,7 @@
      "efecto": {
       "aguante": 55
      },
-     "frase_relator": "Mandaste al capitán y te guardaste la tarde."
+     "frase_relator": "Mandaste {al capitán|a la capitana} y te guardaste la tarde."
     }
    ],
    "divisiones": [
@@ -919,6 +920,7 @@
    "id": "cancha_rival",
    "vineta": "cancha_rival",
    "categoria": "rival",
+   "condicion": "visita",
    "texto": "Fuiste a ver cómo está el piso de la cancha del rival. Está duro y pica alto.",
    "opciones": [
     {
@@ -942,7 +944,7 @@
    "vineta": "racha",
    "categoria": "equipo",
    "condicion": "racha_buena",
-   "texto": "El equipo viene invicto y en la localidad ya hablan de campeonato.",
+   "texto": "El equipo no para de ganar y en la localidad ya hablan de campeonato.",
    "opciones": [
     {
      "texto": "Pido pies en la tierra",
@@ -967,7 +969,7 @@
    "vineta_jugadora": "mala_racha__jugadora",
    "categoria": "equipo",
    "condicion": "racha_mala",
-   "texto": "Hace tres fechas que no ganan y el vestuario está pesado.",
+   "texto": "Van varias fechas sin ganar y el vestuario está pesado.",
    "opciones": [
     {
      "texto": "Junto al plantel y hablamos",
@@ -995,7 +997,7 @@
    "vineta": "primera_fecha",
    "categoria": "vida",
    "condicion": "primera",
-   "texto": "Es tu primera fecha con esta camiseta. No dormiste en toda la noche.",
+   "texto": "Es la primera fecha del torneo. No dormiste en toda la noche.",
    "opciones": [
     {
      "texto": "Salgo a comerme la cancha",
@@ -1003,9 +1005,9 @@
       "animo": 20,
       "aguante": -40
      },
-     "frase_relator": "Debutás con toda la ansiedad encima y ganas de comerte la cancha.",
+     "frase_relator": "Arrancás el torneo con la ansiedad encima y ganas de comerte la cancha.",
      "vuelta": {
-      "gol": "Tu primer gol con esta camiseta. Te guardás la pelota en el bolso y no la soltás en todo el viaje."
+      "gol": "Tu primer gol del torneo. Te guardás la pelota en el bolso y no la soltás en toda la noche."
      }
     },
     {
@@ -1015,7 +1017,7 @@
      },
      "frase_relator": "Empezás con calma: el partido es largo.",
      "vuelta": {
-      "gol": "Entraste de a poco y saliste con tu primer gol con esta camiseta. La pelota viaja en tu bolso."
+      "gol": "Entraste de a poco y saliste con tu primer gol del torneo. La pelota se va en tu bolso."
      }
     }
    ]
@@ -1260,5 +1262,6 @@
   }
  ],
  "_marcas": "LAS MARCAS DEL ORIGEN son el vocabulario que despues consultan logic/vida.js (para los eventos condicionales) y logic/semana.js (para las acciones con requiere_origen). Si una respuesta no deja marca, todo lo que dependa de ella queda INALCANZABLE y no hay ningun error: simplemente no aparece nunca. Paso: 'Estoy en la escuela' no dejaba marca y por eso la accion estudiar de data/semana.json —que pide requiere_origen 'escuela'— no la vio nadie jamas. Antes de agregar una respuesta, preguntarse que la consulta.",
+ "_ciertos": "25/dic: el texto no afirma más de lo que pide su condición. Decía «viene último» con un rival 5.º que acababa de ganar, «puntero e invicto» con el 4.º, «en la otra localidad» cuando el clásico es el otro club de la tuya, y «metió tres el domingo pasado» aunque la 9 fueras vos (condicion otra_nueve). Lo vigila phaser/test/eventos_ciertos.test.js.",
  "_vuelta": "7/nov, quinta auditoría: lo que el hecho de la semana promete se cobra en LA VUELTA. Una opción puede traer \"vuelta\": { gol, gano, empato, perdio } (todas opcionales); si hiciste un gol va \"gol\", si no la del resultado, y reemplaza a la línea de siempre de data/final.json historia.vuelta (logic/capitulos.js lineaDelHecho). Lo que falta deja la de siempre. Los eventos sin divisiones también salen en la pensión: sus líneas no nombran el micro ni la plaza."
 }
