@@ -756,7 +756,7 @@
       /* el rematador, donde lo pone el plano del remate: el corte al plano
          siguiente es seco y la figura no salta */
       var rem = this.figuraDePlano("remate", tirador, true, 300, Math.round(H * 0.66), 300, false);
-      this.bolaDePlano(rem);
+      if (!this.bolaDePlano(rem)) this.cineContent.add(this.add.sprite(360, H * 0.66 + 70, "ball").setScale(2.4));   // la del plano que sigue
       /* sobre la cabeza, como en el plano que sigue: a los pies tapaba la pelota */
       this.placaDePlano(300, rem.y - rem.displayHeight / 2 - 28, tirador, true);
       /* la pregunta, a la derecha (el rematador ocupa de x≈150 a 450) */
@@ -824,7 +824,7 @@
       if (window.PampaTribunaUI && window.PampaTribunaUI.callar) window.PampaTribunaUI.callar(this);
       this.fondoDeCancha(true);
       var rem = this.figuraDePlano("remate", tirador, true, 300, Math.round(H * 0.66), 300, false);
-      this.bolaDePlano(rem);
+      if (!this.bolaDePlano(rem)) this.cineContent.add(this.add.sprite(360, H * 0.66 + 70, "ball").setScale(2.4));   // la del plano que sigue
       /* sobre la cabeza, como en el plano que sigue: a los pies tapaba la pelota */
       this.placaDePlano(300, rem.y - rem.displayHeight / 2 - 28, tirador, true);
       var X = 700, ANCHO = 400;
