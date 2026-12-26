@@ -111,6 +111,9 @@ assert(vos({ cara: 0 }).mujer && vos({ cara: 0 }).camiseta === null, "[4] con JU
 });
 var tinte = CAT.colores_pelo.findIndex(function (p, i) { return C.W.PampaAvatar.tintePeloValido(CARAS.caras[0], i + 1); }) + 1;
 assert(tinte > 0 && vos({ cara: 0, tPelo: tinte }).pelo !== vos({ cara: 0 }).pelo, "[4] SÍNTOMA: cambiás el color de pelo y la figura sigue igual");
+/* al retomar una carrera de jugadora solo está cargado el retrato __jugadora */
+editor.textures.exists = function (k) { return /__jugadora$/.test(k); };
+assert(vos({ cara: 4, tCam: 4 }).cara === CARAS.caras[4].id && vos({ cara: 4, tCam: 4 }).camiseta, "[4] SÍNTOMA: retomás la carrera de jugadora y por el barrio camina otra, de celeste");
 
 if (mal) { console.error("✗ identidad3d: " + mal + " mal, " + ok + " bien"); process.exit(1); }
 console.log("✓ identidad3d: " + ok + " ok, 0 mal");
