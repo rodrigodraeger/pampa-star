@@ -6,7 +6,7 @@
      [2] la placa con el nombre va una sola vez, en la que está más cerca
      [3] si la bloquea VOS, las otras siguen siendo ellas
      [4] cuando te preguntan qué hace tu arquera, el nombre de quien patea no
-         le tapa la pelota
+         le tapa la pelota, y pelota hay siempre
    node phaser/test/bloqueo_con_cara.test.js */
 "use strict";
 let ok = 0, mal = 0;
@@ -64,6 +64,13 @@ s.placaDePlano = function (x, y) { placa = y; };
   bola = placa = null;
   q[1]();
   assert(bola && Math.abs(bola.y - placa) > 0.089 * 300 + 12, "[4] SÍNTOMA: en " + q[0] + " el nombre va encima de la pelota (pelota en " + (bola && bola.y) + ", nombre en " + placa + ")");
+  /* el dibujo de la jugadora no dice dónde va la pelota: la pone la escena */
+  const figura = s.figuraDePlano;
+  s.figuraDePlano = function () { return Object.assign(figura.apply(s, arguments), { _pelota: null }); };
+  s.cineContent = s.add.container();
+  q[1]();
+  assert(s.cineContent.list.some(function (o) { return o.x === 360; }), "[4] SÍNTOMA: en " + q[0] + " le va a pegar a nada");
+  s.figuraDePlano = figura;
 });
 
 console.log((mal ? "✗" : "✓") + " bloqueo_con_cara: " + ok + " ok, " + mal + " mal");

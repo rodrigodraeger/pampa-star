@@ -917,6 +917,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     if (!this._vin) this.armarVinieta();
     this.tweens.killTweensOf(this.tickerTxt);
     this.tickerTxt.setAlpha(0);
+    this.apartarAvisos();
     /* auditoría jugando del 14/nov: la frase larga del final se cortaba
        contra el borde del globo. La letra baja de a 2 px hasta que entre */
     let px = 24;
@@ -927,6 +928,10 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        el delta del loop (scenes/reloj.js) y se corta seco al terminar */
     if (this._vinTiempo) this._vinTiempo.remove();
     this._vinTiempo = this.tweens.addCounter({ from: 0, to: 1, duration: this.BAL.relator.vinieta_ms, onComplete: () => { this._vin.setVisible(false); this._vinTiempo = null; } });
+  }
+  cortarVinieta() {
+    if (this._vinTiempo) { this._vinTiempo.remove(); this._vinTiempo = null; }
+    if (this._vin) this._vin.setVisible(false);
   }
   /* lo llama el update: sale la que esperaba */
   atenderVinieta() {
@@ -979,10 +984,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
   apartarTicker() {
     /* 20/oct · la viñeta del relator también ocupa la franja: con el menú
        abierto se corta */
-    if (this.vinietaALaVista()) {
-      this._vin.setVisible(false);
-      if (this._vinTiempo) { this._vinTiempo.remove(); this._vinTiempo = null; }
-    }
+    this.cortarVinieta();
     const t = this.tickerTxt;
     if (!t || !t.text || !(t.alpha > 0.05)) return;
     const hold = (this.BAL.relator || {}).hold_ms || 2800;
@@ -2960,8 +2962,10 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this.cameras.main.fadeIn(700, 6, 18, 11);
     /* 25/dic: la viñeta del relator que venía del primer tiempo quedaba a
        medias debajo de la franja. Se corta, y la que llegue con el partido
-       frenado espera (vinietaRelator) */
-    if (this._vinTiempo) { this._vinTiempo.remove(); this._vinTiempo = null; this._vin.setVisible(false); }
+       frenado espera (vinietaRelator). El cartel del descuento que esperaba
+       al globo ya no va: ese tiempo terminó */
+    this.cortarVinieta();
+    this._avisosCola = (this._avisosCola || []).filter(a => a.clave !== "descuento");
     const banda = this.add.rectangle(480, 200, 960, 84, 0x0a1f13, 0.9);
     const t = this.add.text(480, 190, "ENTRETIEMPO", { fontFamily: window.PF.display, fontSize: "18px", color: "#ffd84d" }).setOrigin(0.5);
     const m = this.add.text(480, 218, "VOS " + st.golesMio + " - " + st.golesRival + " " + this.nombreRival + " · el descanso recupera aguante", { fontFamily: window.PF.texto, fontSize: "13px", color: "#f6efdc" }).setOrigin(0.5);
@@ -2994,7 +2998,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const st = this.st, ms = this.BAL.pausa_juego.respiro_saque_ms;
     st.cooldown = Math.max(st.cooldown, ms);
     this._saqueHasta = st._t + ms;
-    this.avisar(st.posesion === "mia" ? "Saque del medio: sacás vos" : "Saque del medio: saca " + this.nombreRival);
+    this.avisar(st.posesion === "mia" ? "Saque del medio: sacás vos" : "Saque del medio: saca " + this.nombreRival, { vence: 1500 });
   }
   onBotonAccion() {
     const st = this.st, P = window.PampaPartido;
@@ -8235,7 +8239,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
            sin receptores son tres llamadas con el mismo texto) */
         return;
       }
-      const reg = { txt, clave, toque: !!op.toque, hold: op.hold, t: this.time.now };
+      const reg = { txt, clave, toque: !!op.toque, hold: op.hold, vence: op.vence, t: this.time.now };
       if (reg.toque) this._avisosCola.unshift(reg); else this._avisosCola.push(reg);
       /* tope de la cola: se cae el más viejo que NO contesta a un toque */
       while (this._avisosCola.length > A.colaMax) {
@@ -8261,8 +8265,12 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       cola.forEach(a => { a.t = this.time.now; });
       return;
     }
+    /* con el globo del relator a la vista esperan (apartarAvisos); el que
+       contesta a un toque lo corta */
+    this.atenderVinieta();
+    if (this.vinietaALaVista()) { if (!cola[0].toque) return; this.cortarVinieta(); }
     const A = this.cfgAvisos();
-    for (let i = cola.length - 1; i >= 0; i--) if (this.time.now - cola[i].t > A.vence) cola.splice(i, 1);
+    for (let i = cola.length - 1; i >= 0; i--) if (this.time.now - cola[i].t > (cola[i].vence || A.vence)) cola.splice(i, 1);
     /* el que contesta a un toque no espera turno: si no hay lugar, sale el
        más viejo de los que están a la vista */
     while (cola.length && cola[0].toque) {
@@ -8281,7 +8289,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       wordWrap: { width: A.ancho }
     }).setOrigin(0, 1);
     this.hudLayer.add(t);
-    const reg = { txt, clave: (item && item.clave) || null, hold: item && item.hold, obj: t };
+    const reg = { txt, clave: (item && item.clave) || null, hold: item && item.hold, vence: item && item.vence, t: (item && item.t) || this.time.now, desde: this.time.now, obj: t };
     this._avisos.push(reg);
     this.acomodarAvisos();
     this.programarFadeAviso(reg);
@@ -8304,6 +8312,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
   renovarAviso(reg, txt) {
     this.tweens.killTweensOf(reg.obj);
     reg.txt = txt;
+    reg.desde = this.time.now;
     reg.obj.setText(txt).setAlpha(1);
     this.acomodarAvisos();
     this.programarFadeAviso(reg);
@@ -8314,6 +8323,17 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     if (i >= 0) this._avisos.splice(i, 1);
     if (reg.obj && reg.obj.active) { this.tweens.killTweensOf(reg.obj); reg.obj.destroy(); }
     this.acomodarAvisos();
+  }
+  /* 25/dic: el globo del relator va en la misma esquina que los avisos y se
+     tapaban ("SE JUEGA EL DESCUENTO" encima del último renglón de Pichi; en el
+     teléfono, el aviso entero debajo del globo). Van por turno: al entrar el
+     globo, el que no llegó a leerse vuelve a la fila y sale cuando se va */
+  apartarAvisos() {
+    const A = this.cfgAvisos();
+    (this._avisos || []).slice().reverse().forEach(a => {
+      if (this.time.now - a.desde < (a.hold || A.hold) / 2) this._avisosCola.unshift({ txt: a.txt, clave: a.clave, hold: a.hold, vence: a.vence, t: a.t });
+      this.quitarAviso(a);
+    });
   }
   /* el más nuevo apoya en y_base y los anteriores suben, como un chat: el ojo
      está en el relator y en el mapa, y lo último que pasó queda más cerca */
