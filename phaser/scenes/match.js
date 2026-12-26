@@ -6392,7 +6392,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       this.txtEnvion, this.txtEnvionEstado, this.txtFichas, this.txtMano, this.tickerTxt];
     /* 22/oct, Rodri: el rótulo del portador ("▲ 10 · VALEN") quedaba encima
        del panel del final */
-    apagar.push(this.radarMarco, this._radarTuArco, this._rotDefensa, this._rotEstrella, this.panelNombre, this.panelMarca);
+    apagar.push(this.radarMarco, this._radarTuArco, this._rotDefensa, this._rotEstrella, this.panelNombre, this.panelMarca, this.panelFranja);
     apagar.forEach(o => o && o.setVisible(false));
     (this.radarNumsMios || []).forEach(t => t.setVisible(false));
     if (this.radarVos) this.radarVos.setVisible(false);
