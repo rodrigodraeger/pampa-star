@@ -5085,7 +5085,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const C = this.BAL.cine || {};
     if (C.titulo_y != null) this.cineBig.y = C.titulo_y;
     if (C.sub_y != null) this.cineSub.y = C.sub_y;
-    (this.placasCine || []).forEach(o => { if (o && o.active) o.setVisible(false); });
+    (this.placasCine || []).forEach(o => { if (o && o.active && !o._queda) o.setVisible(false); });
     this.cineBig.setText(big).setColor(hex).setAlpha(1).setScale(0.2).setAngle(-6);
     this.tweens.killTweensOf(this.cineBig);
     /* B2 · el cartel entra con rebote calibrado desde balance.oficio, no con

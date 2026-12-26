@@ -7,6 +7,10 @@
      [3] si la bloquea VOS, las otras siguen siendo ellas
      [4] cuando te preguntan qué hace tu arquera, el nombre de quien patea no
          le tapa la pelota, y pelota hay siempre
+     [5] la placa va encima de todas las figuras: las otras que se tiran y
+         quien ataja le tapaban el nombre
+     [6] en el pase, el nombre de quien la espera va arriba de su cabeza: a los
+         pies se lo tapaba quien se tira a cortar
    node phaser/test/bloqueo_con_cara.test.js */
 "use strict";
 let ok = 0, mal = 0;
@@ -25,9 +29,9 @@ st.rivales[5].x = 400; st.rivales[5].y = st.H / 2;
 /* tres en el camino al arco, la 3 pegada a la línea */
 [[1, 150, 40], [2, 220, 25], [3, 300, 5]].forEach(function (q) { st.mios[q[0]].x = q[1]; st.mios[q[0]].y = st.H / 2 + q[2]; });
 const bolaDePlano = s.bolaDePlano, preguntarArquero = s.preguntarArquero;
-let figs = [], placas = [];
-s.figuraDePlano = function (pose, j, rival) { const f = { x: 0, y: 0, displayHeight: 100, displayWidth: 60, active: true, scale: 1 }; if (!rival && !/^arquero/.test(pose)) figs.push(j); return f; };
-s.placaDePlano = function (x, y, j, rival) { if (!rival) placas.push(j); };
+let figs = [], placas = [], orden = [];
+s.figuraDePlano = function (pose, j, rival) { const f = { x: 0, y: 0, displayHeight: 100, displayWidth: 60, active: true, scale: 1 }; orden.push("figura"); if (!rival && !/^arquero/.test(pose)) figs.push(j); return f; };
+s.placaDePlano = function (x, y, j, rival, otra) { orden.push(rival ? "placa rival" : "placa junto a " + otra); if (!rival) placas.push(j); return "la del rival"; };
 s.bolaDePlano = function () { return { x: 0, y: 0 }; };
 s.fondoDeCancha = s._abrirEscena = function () { };
 s.preguntarArquero = null;
@@ -45,6 +49,7 @@ assert(figs[0] === st.mios[3], "[1] SÍNTOMA: la que está más cerca llega sin 
 assert(figs.slice(1).every(function (j) { return st.mios.indexOf(j) > 0; }), "[1] SÍNTOMA: las otras dos van sin nadie");
 assert(new Set(figs).size === 3, "[1] hay una persona repetida");
 assert(placas.length === 1 && placas[0] === st.mios[3], "[2] la placa tiene que ir solo en la que está más cerca (" + placas.length + ")");
+assert(orden.length === 7 && orden[6] === "placa junto a la del rival", "[5] SÍNTOMA: las figuras le tapan el nombre a quien la bloquea (" + orden.join(", ") + ")");
 
 /* [3] con la súper defensa pone el cuerpo VOS */
 const L = D.remateRivalAuto({ tirador: st.rivales[5], arco: { x: 0, y: st.H / 2 }, defensores: st.mios.slice(1), arquero: { nivel: 55, aguante: 900 }, aguanteMax: 1000, cfg: s.BAL.definicion });
@@ -72,6 +77,14 @@ s.placaDePlano = function (x, y) { placa = y; };
   assert(s.cineContent.list.some(function (o) { return o.x === 360; }), "[4] SÍNTOMA: en " + q[0] + " le va a pegar a nada");
   s.figuraDePlano = figura;
 });
+
+/* [6] el pase */
+const nombres = {};
+s.figuraDePlano = function (pose, j, rival, x, y, alto) { return { x: x, y: y, displayHeight: alto, displayWidth: alto, active: true, scale: 1 }; };
+s.placaDePlano = function (x, y, j) { nombres[j.nombre] = y; };
+s.bolaDePlano = function () { return { x: 0, y: 0, active: true }; };
+s.escenaPase({ pateador: st.mios[1], receptor: st.mios[2], cortador: st.rivales[3], win: false });
+assert(nombres.mia2 < 540 * 0.5 - 190 / 2, "[6] SÍNTOMA: el nombre de quien la espera va en y=" + nombres.mia2 + ", donde se tira quien corta");
 
 console.log((mal ? "✗" : "✓") + " bloqueo_con_cara: " + ok + " ok, " + mal + " mal");
 process.exit(mal ? 1 : 0);

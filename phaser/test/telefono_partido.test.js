@@ -17,6 +17,8 @@
          dedo AL PALO DEL ARQUERO, van en tres renglones y se salían por abajo
      [9] el lienzo se centraba dos veces (el CSS y Phaser) y quedaba corrido:
          113 px negros a la izquierda y 38 a la derecha, a 844x390
+    [10] la placa con un nombre largo se cortaba contra el borde en el pase, y
+         en "te rematan" la tuya pisaba a la del rival
    node phaser/test/telefono_partido.test.js */
 "use strict";
 const fs = require("fs"), path = require("path");
@@ -283,6 +285,46 @@ assert(arranca(151, true, true) === 113, "[9] control: con los dos centrados da 
     const d = arranca(e[1], /display:flex/.test(CAJA) && e[2].test(CAJA), e[3].test(CENTRA || ""));
     assert(Math.abs(d - e[1] / 2) <= 1, "[9] SÍNTOMA: a " + v.join("x") + " el lienzo arranca en " + e[0] + "=" + Math.round(d) + " y el medio es " + Math.round(e[1] / 2));
   });
+});
+
+/* ---------- [10] las placas con el nombre, en el pase y en "te rematan" ---------- */
+const PLANTEL = JSON.parse(fs.readFileSync(path.join(RAIZ, "data/roster_pampeano.json"), "utf8")).jugadores;
+Object.keys(TELEFONOS).concat(["PC"]).forEach(function (k) {
+  const E = require("./_partido_de_mentira.js").escena({ mixins: ["phaser/scenes/escenas_v9.js"], tactil: k !== "PC" }), s = E.s, T = medido(s);
+  E.W.PF.display = "'Archivo Black'"; s.game.scale = escalaDe(TELEFONOS[k] || PC);
+  s.add.text = function (x, y, t, st) { const o = T(x, y, t, st); o.displayWidth = o.width + st.padding.left + st.padding.right; o.displayHeight = o.height + st.padding.top + st.padding.bottom; return o; };
+  /* la cámara se acerca un poco mientras dura el plano: cuenta el lugar final */
+  const cam = function (x) { return 480 + (x - 480) * (1 + E.BAL.cine.camara_viva.acercar_figuras); };
+  let marca = null, juntas = 0;
+  s.cineContent = s.add.container(); s.marcaDeBando = function (g, x, y) { marca = { x: x, y: y }; return g; };
+  ["nombre", "nombre_jugadora"].forEach(function (campo) {
+    const noms = PLANTEL.map(function (j) { return j[campo]; }).sort(function (a, b) { return b.length - a.length; });
+    noms.forEach(function (n) {
+      [[180, false], [180, true], [806, false], [806, true], [810, false], [810, true]].forEach(function (q) {
+        const t = s.placaDePlano(q[0], 443, { nombre: n }, q[1]), a = t.x - t.displayWidth / 2, b = t.x + t.displayWidth / 2;
+        assert(cam(a) >= 0 && cam(b) <= 960, "[10] SÍNTOMA: a " + k + " \"" + t.text + "\" en x=" + q[0] + " se corta contra el borde (" + Math.round(a) + " a " + Math.round(b) + ")");
+        assert(marca.x === a + 16 && marca.y === t.y, "[10] la forma del bando va adentro de la placa");
+        if (k === "PC") assert(t.x === q[0] || cam(q[0] + t.displayWidth / 2 + 2) > 960, "[10] en la PC, \"" + t.text + "\" entra y queda en el lugar de siempre");
+      });
+    });
+    noms.slice(0, 10).concat(noms.slice(-10)).forEach(function (rival, i, lista) {
+      lista.forEach(function (mia) {
+        const r = s.placaDePlano(300, 178, { nombre: rival }, true), t = s.placaDePlano(560, 181, { nombre: mia }, false, r);
+        const seTocan = Math.abs(t.x - r.x) < (t.displayWidth + r.displayWidth) / 2;
+        if (seTocan) juntas++;
+        assert(!seTocan || Math.abs(t.y - r.y) >= (t.displayHeight + r.displayHeight) / 2, "[10] SÍNTOMA: a " + k + " \"" + t.text + "\" pisa a \"" + r.text + "\"");
+        assert(seTocan || t.y === 181, "[10] si no se tocan, a la misma altura");
+      });
+    });
+  });
+  assert(k === "PC" ? !juntas : juntas > 20, "[10] a " + k + ", control: hay pares que se pisarían solo en el teléfono (" + juntas + ")");
+  /* en el acercamiento quedan todas de su tamaño (encuadre recorre placasCine), y
+     cuando cae el título se apagan las de su franja: el nombre y la forma */
+  const mudo = new Proxy(function () { }, { get: function () { return function () { return mudo; }; } });
+  s.placasCine = null; s.cineBig = s.cineSub = mudo;
+  s.placaDePlano(180, 443, { nombre: "Delfi" }, false); s.placaDePlano(806, 155, { nombre: "Delfi" }, false);
+  s.punch("¡LA CORTÓ!", "", 0xffffff);
+  assert((s.placasCine || []).map(function (o) { return o.visible; }).join() === "false,false,true,true", "[10] SÍNTOMA: el nombre de arriba se agranda y se corta en el acercamiento, o se apaga con el título");
 });
 
 console.log((mal ? "✗" : "✓") + " telefono_partido: " + ok + " ok, " + mal + " mal");

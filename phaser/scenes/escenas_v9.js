@@ -148,15 +148,23 @@
       return b;
     },
     /* placa con el nombre. L11: con la FORMA (marcaDeBando, en match.js) y la
-       PALABRA del bando antes del nombre; antes solo cambiaba el fondo */
-    placaDePlano(x, y, j, esRival) {
+       PALABRA del bando antes del nombre; antes solo cambiaba el fondo.
+       En el teléfono la letra crece y un nombre largo no entraba: no se sale
+       de la pantalla (18 px de margen, por lo que se acerca la cámara) y, si
+       pisa a la otra placa, va un renglón más arriba */
+    placaDePlano(x, y, j, esRival, otra) {
       var t = this.add.text(x, y, (j && j.esVos ? "VOS" : (esRival ? "RIVAL · " : "TU EQUIPO · ") + ((j && j.nombre) || "").toUpperCase().slice(0, 12)),
         { fontFamily: window.PF.display, fontSize: "16px", color: "#0a1f13", backgroundColor: esRival ? "#FF8A50" : "#4FC3F7", padding: { left: 30, right: 8, top: 3, bottom: 3 } }).setOrigin(0.5);
+      var medio = t.displayWidth / 2 + 18;
+      t.x = Math.max(medio, Math.min(W - medio, x));
+      if (otra && t.x - otra.x < (t.displayWidth + otra.displayWidth) / 2 && Math.abs(y - otra.y) < t.displayHeight + 4) t.y = otra.y - t.displayHeight - 4;
       this.cineContent.add(t);
       var marca = this.marcaDeBando(this.add.graphics(), t.x - t.displayWidth / 2 + 16, t.y, esRival, 7, 0x0a1f13);
       this.cineContent.add(marca);
-      /* las de la franja del título se apagan cuando cae (punch), como en escenaCine */
-      if (y > H * 0.8) (this.placasCine = this.placasCine || []).push(t, marca);
+      /* como en escenaCine: en el acercamiento no se agrandan, y las de la
+         franja del título se apagan cuando cae (punch) */
+      t._queda = marca._queda = y <= H * 0.8;
+      (this.placasCine = this.placasCine || []).push(t, marca);
       return t;
     },
 
@@ -552,7 +560,7 @@
       var rem = this.figuraDePlano("remate", tirador, true, 300, Math.round(H * 0.66), 300, false);
       /* las placas van sobre la cabeza: a los pies quedaban debajo del cartel
          ("¡LA BLOQUEÓ!" en y 452) y de su bajada (y 492), que las pisaban */
-      this.placaDePlano(300, rem.y - rem.displayHeight / 2 - 28, tirador, true);
+      var placaRival = this.placaDePlano(300, rem.y - rem.displayHeight / 2 - 28, tirador, true);
       /* con la pose de su identidad, la pelota va donde ese dibujo la tenía y entra con él */
       var bola = this.bolaDePlano(rem), alPie = !!bola;
       if (!bola) { bola = this.add.sprite(360, H * 0.66 + 70, "ball").setScale(2.4); this.cineContent.add(bola); }
@@ -576,13 +584,14 @@
         var jd = k === 0 ? lectura.defensorMasCerca : otros[k - 1];
         var f = this.figuraDePlano(k === 0 ? pose0 : "barrida", jd, false, 560 + k * 90, Math.round(H * 0.6) - k * 20, 230 - k * 22, k === 0 ? flip0 : true);
         figs.push(f);
-        if (jd && k === 0) this.placaDePlano(560, f.y - f.displayHeight / 2 - 28, jd, false);
       }
       /* el arquero, al fondo, solo si la bloquean: si no, su momento es el
          desenlace del cine, y dos veces el mismo salto se lee repetido */
       var arqSpr = frena ? this.figuraDePlano("arquero_estirada_celeste", arqM, false, 840, Math.round(H * 0.46), 190, true) : null;
       /* 15/nov, Rodri: el arquero estirado quedaba cortado contra el borde */
       if (arqSpr) arqSpr.x = Math.min(arqSpr.x, W - arqSpr.displayWidth / 2 - 8);
+      /* después de las figuras: las otras que se tiran y quien ataja le tapaban el nombre */
+      if (figs[0] && lectura.defensorMasCerca) this.placaDePlano(560, figs[0].y - figs[0].displayHeight / 2 - 28, lectura.defensorMasCerca, false, placaRival);
       /* los globos de Nelda y el Tuli le caían encima al arquero: se corren
          adonde no tapen a nadie (tribuna_ui.js), los que ya están a la vista
          y los que salgan durante la escena */
@@ -925,7 +934,8 @@
 
       /* el que la espera: más chico y más arriba = más lejos */
       var rec = this.figuraDePlano("corriendo", cfg.receptor, ellos, 806, Math.round(H * 0.5), 190, true);
-      if (cfg.receptor) this.placaDePlano(806, H * 0.7, cfg.receptor, ellos);
+      /* arriba de la cabeza: a los pies se la tapaba quien se tira a cortar */
+      if (cfg.receptor) this.placaDePlano(806, rec.y - rec.displayHeight / 2 - 20, cfg.receptor, ellos);
       if (cfg.alVacio) this.tweens.add({ targets: rec, x: 750, y: H * 0.56, duration: tEntrada + tViaje, ease: "Sine.easeIn" });
 
       var destino = { x: cfg.alVacio ? 750 : 790, y: (cfg.alVacio ? H * 0.56 : H * 0.5) + 78 };
