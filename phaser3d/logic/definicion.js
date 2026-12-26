@@ -170,6 +170,7 @@
     var out = {
       bloqueado: bloqueado, bonusArquero: bonus, pBloqueo: Math.round(pBloqueo * 100) / 100,
       defensoresEnLinea: enLinea.length, defensorMasCerca: masCerca,
+      enLinea: enLinea.map(function (e) { return e.j; }),
       distMedia: Math.round(distMedia), distanciaRemate: Math.round(largo),
       motivo: motivo
     };

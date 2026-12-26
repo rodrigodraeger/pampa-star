@@ -35,6 +35,18 @@
      escalón lateral sigue siendo de 28 px, que se nota. */
   var SANGRIA = 28;
 
+  /* 25/dic · EN EL TELÉFONO, MÁS ANCHOS Y MÁS ARRIBA. Con la letra grande casi
+     todas las frases pasaban de dos renglones a tres y los dos globos llegaban
+     a y 336: tapaban la consigna del menú, el retrato de la derecha y VOLVER.
+     Crecen a lo ancho con la letra (el borde derecho sigue en 952; con 196 de
+     texto entran todas en dos) y arrancan debajo del nombre del torneo, que
+     ahí termina en y 51 */
+  function medidas(sc) {
+    var f = window.PampaPiel && sc.BAL ? window.PampaPiel.factorDe(sc.game) : 1;
+    var ancho = f > 1 ? 60 + 196 * f : ANCHO;
+    return { ancho: ancho, x: X + ANCHO - ancho, y0: f > 1 ? 56 : Y0 };
+  }
+
   window.PampaTribunaUI = {
     /* construye la franja una vez, al armar la escena. Silenciosa hasta que
        pasa algo: arranca vacía y no ocupa lugar visual si el partido no habló. */
@@ -69,6 +81,7 @@
         usados: usados,
         tope: tope,
         cont: sc.add.container(0, 0),
+        m: medidas(sc),
         globos: []
       };
       for (var i = 0; i < 2; i++) {
@@ -89,7 +102,7 @@
         });
         var dice = sc.add.text(X + dx + 50, y + 20, "", {
           fontFamily: window.PF.texto, fontSize: "13px", color: "#f6efdc",
-          wordWrap: { width: ANCHO - 60 }, lineSpacing: 1
+          wordWrap: { width: t.m.ancho - 60 }, lineSpacing: 1
         });
         t.cont.add([g, cara, quien, dice]);
         t.globos.push({ g: g, cara: cara, quien: quien, dice: dice, y: y, dx: dx, idx: i });
@@ -194,7 +207,7 @@
       var lugar = { dx: 0, dy: 0 };
       if (sc._figurasCine) {
         var AIRE = 10, MARGEN = 8, W = 960, H = 540;
-        var x0 = X - SANGRIA, y0 = Y0, w = ANCHO + SANGRIA, h = Math.max(2 * ALTO_GLOBO + 10, t.alto || 0);
+        var M = t.m || medidas(sc), x0 = M.x - SANGRIA, y0 = M.y0, w = M.ancho + SANGRIA, h = Math.max(2 * ALTO_GLOBO + 10, t.alto || 0);
         var cajas = sc._figurasCine.map(function (f) {
           var izq = f.x - f.displayWidth * f.originX, arriba = f.y - f.displayHeight * f.originY;
           return { left: izq, top: arriba, right: izq + f.displayWidth, bottom: arriba + f.displayHeight };
@@ -247,20 +260,19 @@
 
   /* un globo: la cabecita del que habla + el fondo + el texto */
   function pintar(sc, t, idx, personaje, texto) {
-    var b = t.globos[idx];
-    var x0 = X + b.dx;
+    var b = t.globos[idx], ANCHO = t.m.ancho, y0 = t.m.y0;
+    var x0 = t.m.x + b.dx;
     /* EL TELÉFONO LEGIBLE (25/oct): con la letra grande el nombre y lo que
        dice no entraban en 58. Lo que dice va debajo del nombre, el globo crece
        a lo que ocupa y el de abajo arranca 10 después (en la PC, como antes) */
-    if (b.y0 == null) b.y0 = b.y;
-    b.y = idx === 1 ? Math.max(b.y0, t.globos[0].fin + 10) : b.y0;
+    b.y = idx === 1 ? Math.max(y0 + ALTO_GLOBO + 10, t.globos[0].fin + 10) : y0;
     b.quien.setPosition(x0 + 50, b.y + 4);
     b.quien.setText((personaje && personaje.nombre) || "");
     b.dice.setPosition(x0 + 50, Math.max(b.y + 20, Math.ceil(b.quien.getBounds().bottom) - 2));
     b.dice.setText(texto || "");
     var altoG = Math.max(ALTO_GLOBO, Math.ceil(b.dice.getBounds().bottom - b.y + 1));
     b.fin = b.y + altoG;
-    if (idx === 1) t.alto = b.fin - Y0;
+    if (idx === 1) t.alto = b.fin - y0;
     b.g.clear();
     /* fondo del globo */
     b.g.fillStyle(0x0a1f13, 0.9);

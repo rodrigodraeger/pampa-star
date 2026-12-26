@@ -50,7 +50,7 @@
     listaDeCeremonia: function (tipo, v, C, datos) {
       var Fi = F(), divs = this.Ma.DIVISIONES;
       if (tipo === "titulo" || tipo === "descenso") {
-        var items = Fi.cambiosDeDivision(divs, this.save.temporada.division, v.proximaDivision);
+        var items = window.PampaGenero.resolverTodo(Fi.cambiosDeDivision(divs, this.save.temporada.division, v.proximaDivision), this.save);
         if (tipo === "titulo") {
           var antes = this.nivelDeLaCarrera();
           var despues = Math.max(antes, this.Ma.nivelDeDivision(v.proximaDivision));
@@ -122,6 +122,9 @@
       var ms = ((bal.final || {}).plano_ms) || 1500;
       var datos = this.datosDeCeremonia(v);
       var festejo = tipo !== "descenso" && tipo !== "sin_copa";
+      /* en el teléfono la letra crece y la lista de lo que cambia pasaba por
+         debajo de SEGUIR: del relator para abajo va la más chica que se lee */
+      var chica = window.PampaPiel.factorDe(this.game) > 1 ? "13px" : null;
       this.vaciarVista();
       /* atrás no cierra la temporada: vuelve a la tabla, que la cierra con NUEVA TEMPORADA */
       this._atrasVista = function () {
@@ -247,7 +250,7 @@
           marco.lineStyle(3, 0xf5c400, 1); marco.strokeRect(xg - 2, yg - 2, 72, 72);
         }
         var bx = xg + 86, bw = W - 24 - bx;
-        var txt = self.add.text(bx + 14, yg + 26, dice, { fontFamily: window.PF.texto, fontSize: "17px", color: OSCURO, wordWrap: { width: bw - 28 }, lineSpacing: 2 });
+        var txt = self.add.text(bx + 14, yg + 26, dice, { fontFamily: window.PF.texto, fontSize: chica || "17px", color: OSCURO, wordWrap: { width: bw - 28 }, lineSpacing: 2 });
         var quien = self.add.text(bx + 14, yg + 6, rel ? rel.nombre.toUpperCase() : "EL RELATOR", { fontFamily: window.PF.texto, fontSize: "13px", fontStyle: "bold", color: "#365a41" }).setDepth(1);
         /* en el teléfono el nombre crece: la frase baja a dejarlo libre */
         txt.y = Math.max(txt.y, Math.ceil(quien.getBounds().bottom) - 2);
@@ -274,7 +277,7 @@
           /* quién habla, por el nombre y la cara. Sin el ▲ y el ▼ de la
              franja del partido: acá esos signos dicen subir y bajar */
           return self.add.text(368, y + i * 34, (nombres[d.quien] || d.quien).toUpperCase() + ": " + d.texto, {
-            fontFamily: window.PF.texto, fontSize: "16px", color: CREMA, backgroundColor: "#0a1f13cc", padding: { x: 6, y: 3 },
+            fontFamily: window.PF.texto, fontSize: chica || "16px", color: CREMA, backgroundColor: "#0a1f13cc", padding: { x: 6, y: 3 },
             wordWrap: { width: W - 392 }
           }).setOrigin(0, 0.5);
         });
@@ -299,7 +302,7 @@
         var caja = self.add.rectangle(330, yl - 8, W - 354, 30 + items.length * paso, 0x0a1f13, 0.88).setOrigin(0, 0).setStrokeStyle(2, 0xf5c400, 0.9);
         var renglones = [self.add.text(346, yl, Fi.poner(C.lista, datos).toUpperCase(), { fontFamily: window.PF.texto, fontSize: "15px", fontStyle: "bold", color: ORO })];
         items.forEach(function (it, i) {
-          renglones.push(self.add.text(346, yl + 24 + i * paso, it.marca + " " + it.texto, { fontFamily: window.PF.texto, fontSize: "16px", color: CREMA, wordWrap: { width: W - 390 } }));
+          renglones.push(self.add.text(346, yl + 24 + i * paso, it.marca + " " + it.texto, { fontFamily: window.PF.texto, fontSize: chica || "16px", color: CREMA, wordWrap: { width: W - 390 } }));
         });
         var finLista = window.PampaPiel.apilarSiPisa(renglones, 2) + 4;
         if (finLista > yl - 8 + caja.height) caja.setSize(caja.width, finLista - (yl - 8));
@@ -425,16 +428,19 @@
       ];
       var y0 = yC, Pi = window.PampaPiel;
       COLS.forEach(function (c) { self.add.text(c.x, y0, c.n, { fontFamily: window.PF.texto, fontSize: "13px", color: "#f6c11d" }).setOrigin(c.d, 0); });
-      /* las filas que entran entre el encabezado y los totales, sin pisar el botón */
-      var MAX = Math.max(1, Math.floor((H - 150 - (y0 + 22)) / 22)), filas = r.filas.slice(-MAX);
+      /* las filas que entran entre el encabezado y los totales, sin pisar el
+         botón. En el teléfono la letra crece y el título de la fila se salía */
+      var tel = Pi.factorDe(this.game) > 1, paso = tel ? 25 : 22;
+      var pie = tel && r.temporadasSinAnotar > 0 ? 175 : 150;   // esa nota ahí va en dos renglones
+      var MAX = Math.max(1, Math.floor((H - pie - (y0 + paso)) / paso)), filas = r.filas.slice(-MAX);
       filas.forEach(function (f, i) {
-        var y = y0 + 22 + i * 22;
+        var y = y0 + paso + i * paso;
         /* 8/nov, auditoría jugando: la ceremonia decía CAMPEONA DEL MUNDO y esta
            lista, CAMPEÓN */
         var marca = window.PampaGenero.resolver(f.gloria ? "★ CAMPE{ÓN|ONA} DEL MUNDO" : f.defendido ? "★ DEFENDIDO" : f.asciende ? "★ CAMPE{ÓN|ONA} ▲ SUBISTE"
           : f.campeon ? "★ CAMPE{ÓN|ONA}" : f.desciende ? "▼ BAJASTE" : "", self.save);
         var camiseta = Pi && Pi.nombreCorto ? Pi.nombreCorto(f.equipo, 16) : String(f.equipo).toUpperCase();
-        var est = { fontFamily: window.PF.texto, fontSize: "15px", color: f.campeon ? ORO : CREMA, fontStyle: f.campeon ? "bold" : "normal" };
+        var est = { fontFamily: window.PF.texto, fontSize: tel ? "13px" : "15px", color: f.campeon ? ORO : CREMA, fontStyle: f.campeon ? "bold" : "normal" };
         var vals = f.soloTitulo
           ? [String(f.temporada), f.divisionN, camiseta]
           : [String(f.temporada), f.divisionN, camiseta, f.puesto + "º", String(f.pts), f.g + "-" + f.e + "-" + f.p, f.gf + "-" + f.gc,
@@ -442,7 +448,7 @@
         COLS.forEach(function (c, k) { if (vals[k]) self.add.text(c.x, y, vals[k], est).setOrigin(c.d, 0); });
         if (f.soloTitulo) self.add.text(COLS[3].x - 30, y, window.PampaGenero.resolver("★ CAMPE{ÓN|ONA} (sin la tabla anotada)", self.save), est);
       });
-      var yT = y0 + 22 + Math.max(1, filas.length) * 22 + 12;
+      var yT = y0 + paso + Math.max(1, filas.length) * paso + 12;
       var totales = "★ " + Fi.titulosTexto(r.titulos) + " · " + r.temporadas + (r.temporadas === 1 ? " temporada" : " temporadas")
         + " · " + r.golesEquipo + " goles de tu equipo · " + r.golesTuyos + (r.golesTuyos === 1 ? " tuyo" : " tuyos");
       this.add.text(W / 2, yT, totales, { fontFamily: window.PF.texto, fontSize: "15px", fontStyle: "bold", color: ORO, backgroundColor: "#0a1f13cc", padding: { x: 8, y: 4 } }).setOrigin(0.5, 0);
@@ -451,7 +457,7 @@
       if (r.temporadasSinAnotar > 0) notas.push((r.temporadasSinAnotar === 1 ? "Una temporada se jugó" : r.temporadasSinAnotar + " temporadas se jugaron") + " antes de que el juego anotara la tabla: de esas quedan los títulos.");
       if (r.golesSinAnotar) notas.push("Tus goles se cuentan desde que el juego empezó a anotarlos.");
       var yN = yT + 34;
-      if (notas.length) this.add.text(W / 2, yN, notas.join(" "), { fontFamily: window.PF.texto, fontSize: "13px", color: CREMA, align: "center", wordWrap: { width: 820 } }).setOrigin(0.5, 0);
+      if (notas.length) this.add.text(W / 2, yN, notas.join(" "), { fontFamily: window.PF.texto, fontSize: "13px", color: CREMA, align: "center", wordWrap: { width: tel ? 920 : 820 } }).setOrigin(0.5, 0);
       var b = this.boton(W / 2, H - 40, 300, "▶ CRÉDITOS", 0xffd84d, function () { self.vistaCreditos(v); });
       if (this.grupoFoco) this.grupoFoco([{ obj: b, cb: function () { self.vistaCreditos(v); } }], { inicial: 0 });
     },
@@ -483,15 +489,16 @@
         return self.add.text(x0 + i * paso, yE + 22, r.equipo, { fontFamily: window.PF.texto, fontSize: "15px", fontStyle: "bold", color: ORO, align: "center", wordWrap: { width: paso - 16 } }).setOrigin(0.5, 0);
       });
       var y = Math.ceil(Math.max.apply(null, nombres.map(function (t) { return t.getBounds().bottom; }).concat([yE + 22]))) + 18;
+      /* en el teléfono la letra crece y uno encima del otro no entraban arriba
+         de los botones: el rubro va a la izquierda y su texto al lado */
+      var tel = window.PampaPiel.factorDe(this.game) > 1;
       cr.lineas.forEach(function (l) {
-        var rubro = self.add.text(W / 2, y, l.rubro.toUpperCase(), { fontFamily: window.PF.texto, fontSize: "13px", color: "#f6c11d" }).setOrigin(0.5, 0);
-        var t = self.add.text(W / 2, y + 17, l.texto, { fontFamily: window.PF.texto, fontSize: "15px", color: CREMA, align: "center", wordWrap: { width: 780 } }).setOrigin(0.5, 0);
-        /* en el teléfono el rubro crece: el texto baja a dejarlo libre */
-        window.PampaPiel.apilarSiPisa([rubro, t], -1);
-        y = t.y + t.height + 12;
+        self.add.text(tel ? 330 : W / 2, y, l.rubro.toUpperCase(), { fontFamily: window.PF.texto, fontSize: "13px", color: "#f6c11d" }).setOrigin(tel ? 1 : 0.5, 0);
+        var t = self.add.text(tel ? 346 : W / 2, tel ? y : y + 17, l.texto, { fontFamily: window.PF.texto, fontSize: "15px", color: CREMA, align: tel ? "left" : "center", wordWrap: { width: tel ? W - 386 : 780 } }).setOrigin(tel ? 0 : 0.5, 0);
+        y = t.y + t.height + (tel ? 4 : 12);
       });
       var datos = { div_en: (fin.divisiones[(bal.final || {}).leyenda_division] || {}).en || "" };
-      this.add.text(W / 2, Math.max(y + 8, 372), el.rotulo, { fontFamily: window.PF.display, fontSize: "15px", color: ORO }).setOrigin(0.5);
+      this.add.text(W / 2, Math.max(y + (tel ? 20 : 8), 372), el.rotulo, { fontFamily: window.PF.display, fontSize: "15px", color: ORO }).setOrigin(0.5);
       var leyenda = function () {
         Fi.seguirComoLeyenda(self.T, self.save, v, self.Ma.DIVISIONES, { crear: function (d, n) { return self.temporadaNueva(d, n); } }, bal.final);
         self.guardar();

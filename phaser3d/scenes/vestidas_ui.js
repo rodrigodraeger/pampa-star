@@ -92,8 +92,9 @@
   /* 23/oct: dónde trae la pose un número dibujado (poses.<id>.numero: el 4
      de la barrida), para borrarlo después de vestirla */
   function numeroDe(game, id) {
-    var man = game.registry.get("poses"), def = man && man.poses && man.poses[id];
-    return (def && def.numero) || null;
+    var man = game.registry.get("poses"), suf = "__jugadora", mujer = id.indexOf(suf) > 0;
+    var def = man && man.poses && man.poses[id.replace(suf, "")];
+    return (def && ((mujer && def.numero_jugadora) || def.numero)) || null;
   }
   function leerPixeles(img) {
     var cv = document.createElement("canvas");

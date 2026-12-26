@@ -1156,9 +1156,13 @@
     st.rivales.forEach(function (j, i) { if (j.pos === "ARQ") return; var d = dist(j.x, j.y, c.x, c.y); if (d < md) { md = d; mejor = i; } });
     st.portadorRival = mejor;
     /* V6 §2 R1+R2: tras el robo, corte — la pelota YA está lejos, en poder del
-       rival en su próximo momento. No hay persecución que valga. */
-    var pr2 = st.rivales[mejor];
-    pr2.x = clamp(pr2.x - (st.bal.partido.separacion_duelo || 90) * 0.6, 20, st.W - 20);
+       rival en su próximo momento. No hay persecución que valga.
+       25/dic: si la tenía a tiro, nunca queda adelante tuyo: en uno de cada
+       142 saques del medio (medido en 20.000) la pelota robada avanzaba hasta
+       8 px. Más lejos que eso cortó un pase en el camino, y queda donde la cortó */
+    var pr2 = st.rivales[mejor], sep = st.bal.partido.separacion_duelo || 90;
+    pr2.x = clamp(pr2.x - sep * 0.6, 20, st.W - 20);
+    if (md < sep) pr2.x = Math.min(pr2.x, c.x);
     st.pelota.x = pr2.x - 12; st.pelota.y = pr2.y;
     /* V6 §1 F4: el control pasa al MEJOR posicionado, EXCLUYENDO al que la perdió
        (y lo recuerda un rato para que el automático tampoco vuelva a él) */

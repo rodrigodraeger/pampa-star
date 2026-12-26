@@ -14,6 +14,8 @@
      duelo        el primer cruce con la pelota, en el título del menú
      duelo_def    el primer cruce defendiendo, en el título del menú
      sin_aguante  la primera vez que el menú tiene una jugada SIN AGUANTE
+     porcentaje   el primer cruce con TIRO después de esos: el % es ganar el
+                  cruce y no la chance de gol (crítica del 24/dic)
      toque        el primer EL TOQUE: la consigna larga (la arma toque_ui.js)
    El PASE se explica solo: su menú dice dónde tocar.
 
@@ -28,7 +30,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  var IDS = ["libre", "accion", "leyenda", "duelo", "duelo_def", "sin_aguante", "aguante", "toque"];
+  var IDS = ["libre", "accion", "leyenda", "duelo", "duelo_def", "sin_aguante", "aguante", "porcentaje", "toque"];
 
   var TEXTOS = {
     /* 4/nov, pedido de Rodri (auditoría, BRECHAS 13): eran tres renglones
@@ -49,10 +51,10 @@
       return (c.split ? "En el MAPA" : "En la cancha") + ", el círculo es tu equipo y el triángulo, el rival";
     },
     duelo: function (c) {
-      return "¡" + c.rival + " te sale al cruce! Va a elegir en secreto: si adivina tu jugada, te la saca";
+      return "¡" + c.rival + " te sale al cruce!\nVa a elegir en secreto: si adivina tu jugada, te la saca";
     },
     duelo_def: function (c) {
-      return "¡" + c.rival + " avanza! Elegís en secreto: si adivinás su jugada, se la sacás";
+      return "¡" + c.rival + " avanza!\nElegís en secreto: si adivinás su jugada, se la sacás";
     },
     sin_aguante: function (c) {
       return c.lado === "defensa"
@@ -60,19 +62,20 @@
         : "SIN AGUANTE: a quien la lleva no le dan las piernas para gambetear ni patear. El PASE sigue, y sin la pelota se recupera";
     },
     /* 24/dic: las cartas decían "50 aguante" y nadie había dicho qué era */
-    aguante: function () { return "AGUANTE son las piernas: cada jugada gasta lo que dice su carta, y sin la pelota se recupera"; },
+    aguante: function () { return "AGUANTE son las piernas: cada jugada gasta lo que dice su carta.\nSin la pelota se recupera"; },
+    porcentaje: function (c) { return "El % es la chance de ganarle a " + c.rival + " en el cruce.\nCon el TIRO, si ganás, recién ahí pateás al arco"; },
     toque: function () { return null; }
   };
 
   /* qué cartel toca en este momento, o null. momento: "libre", "accion",
      "leyenda", "menu_ataque",
-     "menu_defensa" o "toque". ctx: tactil, split, flujo, rival (el nombre, si hay
+     "menu_defensa", "porcentaje" o "toque". ctx: tactil, split, flujo, rival (el nombre, si hay
      cruce) y sinAguante (si el menú tiene una jugada SIN AGUANTE). */
   function cartel(momento, vistos, ctx) {
     vistos = vistos || {};
     ctx = ctx || {};
     var id = null;
-    if (momento === "libre" || momento === "accion" || momento === "leyenda" || momento === "toque") id = momento;
+    if (momento === "libre" || momento === "accion" || momento === "leyenda" || momento === "porcentaje" || momento === "toque") id = momento;
     else if (momento === "menu_ataque" || momento === "menu_defensa") {
       var duelo = momento === "menu_ataque" ? "duelo" : "duelo_def";
       if (ctx.rival && !vistos[duelo]) id = duelo;

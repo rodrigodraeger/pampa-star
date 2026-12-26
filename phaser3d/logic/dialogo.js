@@ -79,8 +79,9 @@
   /* ══════════════════════════════════════════════════════════════════════
      LA PREVIA DE LA FECHA.
 
-     La localidad del rival sale del roster: el club que una localidad tiene
-     declarado como clásico, o la localidad que aparece en el nombre. La
+     La localidad del rival sale del roster: la que aparece en el nombre, la
+     que lo tiene declarado como clásico o la de localidad_de_club (si de ahí
+     no hay jugadores en el roster, solo la nombra la previa). La
      estrella es la mejor de esa localidad (sin el arquero); en la Primera B
      y la A, si el club no tiene localidad, la elige el nombre del club entre
      las del roster. Más arriba juegan equipos de región, de país y
@@ -93,7 +94,8 @@
     var cp = roster.clubes_por_pueblo;
     var porNombre = Object.keys(cp).filter(function (p) { return rival.indexOf(p) >= 0; })[0];
     if (porNombre) return porNombre;
-    return Object.keys(cp).filter(function (p) { return cp[p].clasico === rival; })[0] || null;
+    var deClub = roster.localidad_de_club[rival];
+    return Object.keys(cp).filter(function (p) { return cp[p].clasico === rival; })[0] || (cp[deClub] ? deClub : null);
   }
   function sumaStats(j) {
     var s = j.stats_auto || {};
@@ -119,7 +121,7 @@
   }
   function previaDeLaFecha(o) {
     var P = o.previa, h = o.hash;
-    var loc = localidadDe(o.rival, o.roster);
+    var loc = localidadDe(o.rival, o.roster) || o.roster.localidad_de_club[o.rival];
     var est = estrellaDe(o.rival, o.division, o.roster, h, o.tuPueblo);
     /* revisión del 23/oct · LA PREVIA NO REPITE. Se leía «Mate de Intendente
        Alvear», después "De Intendente Alvear, empezó...", después "En
@@ -152,23 +154,19 @@
     /* equipos jefe del 7/nov: contra un jefe, su página propia (la del puntero solo si va primero de verdad) */
     if (o.jefe) poner(de(o.puntero ? P.jefe_puntero : P.jefe, 4, datos));
     if (est) {
-      /* el apodo ya dice de dónde es («El Bagual de Winifreda»): la historia
-         va sin su "De Winifreda, " del principio; y si el nombre del club ya
-         la dijo (Tranquera de Realicó), el apodo va sin su " de Realicó" */
+      /* de dónde es lo dice la página de la localidad: la historia va sin su
+         "De Winifreda, " del principio */
       var hist = est.historia.indexOf("De " + est.pueblo + ", ") === 0 ? est.historia.slice(est.pueblo.length + 5) : est.historia;
-      var fin = " de " + est.pueblo, apodo = est.apodo;
-      if (dicho.indexOf(est.pueblo) >= 0 && apodo.slice(-fin.length) === fin) apodo = apodo.slice(0, -fin.length);
-      var pag = de(P.estrella, 1, { nombre: est.nombre, apodo: apodo, puesto_cancha: P.puestos[est.posicion_motor] });
-      /* de la historia, las oraciones que no repiten (el «El Viento» que
-         "patea contra el viento" se queda con la primera) */
+      var pag = de(P.estrella, 1, { nombre: est.nombre, apodo: est.apodo, puesto_cancha: P.puestos[est.posicion_motor] });
+      /* de la historia, las oraciones que no repiten */
       (hist.charAt(0).toUpperCase() + hist.slice(1)).split(/(?<=\.) /).forEach(function (oracion, k) {
         if (k === 0 || !repite(oracion, dicho + " " + pag)) pag += " " + oracion;
       });
       poner(pag);
     }
-    /* si la localidad del rival ya se nombró (el apodo de su estrella, el
-       nombre del club), la página de la localidad dice "allá" */
-    var lugar = loc ? (dicho.indexOf(loc) >= 0 ? P.localidad_dicha : P.localidad)
+    /* si la localidad del rival ya se nombró (el nombre del club), la página
+       de la localidad dice "allá"; si es la tuya, es el otro club */
+    var lugar = loc ? (loc === o.tuPueblo ? P.misma_localidad : dicho.indexOf(loc) >= 0 ? P.localidad_dicha : P.localidad)
       : (o.division === "primera_b" || o.division === "primera_a" ? P.sin_localidad : P.lejos);
     poner(de(lugar, 2, datos));
     /* el relator de la previa va rotando entre los que tienen frases de previa */

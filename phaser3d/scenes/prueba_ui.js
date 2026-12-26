@@ -16,7 +16,7 @@
   "use strict";
   if (!window.PampaMasterScene) return;
   var CREMA = "#f6efdc", ORO = "#ffd84d", TINTA = "#0a1f13";
-  var POSES = ["corriendo", "gambeta_encara", "recibiendo", "quite", "r_corriendo", "bloqueo", "arquero_guardia"];
+  var POSES = ["corriendo", "gambeta_encara", "quite", "corriendo_rapado", "corriendo_colorado", "corriendo_colorado_izq", "bloqueo", "arquero_guardia"];
 
   var VISTAS = {
     pruebaActiva: function () {
@@ -34,9 +34,14 @@
       return G.claveDeVos(k, this.game.registry.get("genero"), this.textures.exists.bind(this.textures));
     },
 
-    /* una figura parada en (x, y) con ese alto; vos: con tu pinta */
-    pruebaFigura: function (id, x, y, alto, vos) {
+    /* una figura parada en (x, y) con ese alto; vos: con tu pinta; nro: el
+       número de otra persona, que en el dibujo es siempre el 10 */
+    pruebaFigura: function (id, x, y, alto, vos, nro) {
       var k = vos ? this.poseConTuPinta(id) : this.pruebaClave(id);
+      if (nro) {
+        var d = this.game.registry.get("poses").poses[id];
+        k = window.PampaAvatarArte.renumerarImagen(this, k, k + "_n" + nro, k === "pose_" + id ? d.numero : d.numero_jugadora, String(nro), false) || k;
+      }
       var img = this.add.image(x, y, k).setOrigin(0.5, 1);
       img.setScale(alto / img.height);
       return img;
@@ -153,7 +158,8 @@
       var C = E.cfg, x0 = 90, x1 = E.W - 110, toques = 0, t = 0;
       var paso = (x1 - x0) / C.meta;
       this.add.rectangle(x1 + 40, 264, 6, 396, 0xf6efdc, 0.9);
-      var otros = [this.pruebaFigura("r_corriendo", x0, 200, 104), this.pruebaFigura("r_corriendo", x0, 440, 104)];
+      /* crítica del 24/dic: corrían de espaldas y con una pelota dibujada en los pies */
+      var otros = [this.pruebaFigura("corriendo_rapado", x0, 200, 120, false, 7), this.pruebaFigura("corriendo_colorado", x0, 440, 120, false, 11)];
       var vos = this.pruebaFigura("corriendo", x0, 320, 120, true);
       var rotulo = this.add.text(x0, 190, "VOS", { fontFamily: window.PF.texto, fontSize: "15px", color: TINTA, backgroundColor: ORO, padding: { x: 5, y: 2 } }).setOrigin(0.5);
       E.gesto = function () { toques++; vos.x = Math.min(x1, x0 + toques * paso); vos.y = 320 - (toques % 2) * 6; rotulo.x = vos.x; };
@@ -162,6 +168,7 @@
         var f = Math.min(1, t * 1000 / C.ms);
         otros[0].x = x0 + f * C.umbrales[1] * paso;
         otros[1].x = x0 + f * C.umbrales[0] * paso;
+        otros[0].y = 200 - (Math.floor(t * 7) % 2) * 6; otros[1].y = 440 - (Math.floor(t * 6) % 2) * 6;
         E.marca.setText(Math.max(0, (C.ms / 1000 - t)).toFixed(1).replace(".", ",") + " s");
         if (f >= 1) { E.terminado = true; var S = window.PampaSFX; if (S && S.whistle) S.whistle(); E.fin(toques); }
       };
@@ -298,12 +305,12 @@
       g.fillStyle(0xffd84d, 0.3); g.fillRect(C.zona[0], y - 26, C.zona[1] - C.zona[0], 40);
       g.lineStyle(3, 0xffd84d, 1); g.strokeRect(C.zona[0], y - 26, C.zona[1] - C.zona[0], 40);
       this.add.text((C.zona[0] + C.zona[1]) / 2, y + 30, "ACÁ", { fontFamily: window.PF.texto, fontSize: "15px", color: TINTA, backgroundColor: ORO, padding: { x: 5, y: 2 } }).setOrigin(0.5);
-      var vos = this.pruebaFigura("recibiendo", 190, y + 10, 120, true);
+      var vos = this.pruebaFigura("corriendo", 190, y + 10, 120, true);
       var tirada = this.pruebaFigura("quite", 300, y + 14, 104, true).setVisible(false);
       var pelota = this.pruebaPelota(-50, y, 8);
       var sale = function () {
         if (rival) rival.destroy();
-        rival = self.pruebaFigura("r_corriendo", E.W + 80, y + 10, 118).setFlipX(true);
+        rival = self.pruebaFigura("corriendo_colorado_izq", E.W + 80, y + 10, 120, false, 11);
         tirado = false; vos.setVisible(true); tirada.setVisible(false);
       };
       var cierra = function (texto, limpio) {
@@ -353,7 +360,10 @@
         g.strokeCircle(x, 216, 22);
       });
       this.add.text(W / 2, 262, est + " de 3", { fontFamily: window.PF.display, fontSize: "17px", color: TINTA }).setOrigin(0.5);
-      this.add.text(W / 2, 310, "EL PROFE: «" + T.dice[est] + "»", { fontFamily: window.PF.texto, fontSize: "17px", color: TINTA, align: "center", wordWrap: { width: 560 } }).setOrigin(0.5);
+      this.add.text(W / 2, 302, "EL PROFE: «" + T.dice[est] + "»", { fontFamily: window.PF.texto, fontSize: "17px", color: TINTA, align: "center", wordWrap: { width: 560 } }).setOrigin(0.5);
+      /* crítica del 24/dic: las tres estrellas dejaban una mejora que la pantalla no decía */
+      var m = est === 3 && P.mejoras[id];
+      if (m) this.add.text(W / 2, 346, "+" + m.suma + " de " + (m.stat === "fisico" ? "FÍSICO" : m.stat.toUpperCase()) + " para siempre", { fontFamily: window.PF.texto, fontSize: "15px", color: TINTA, backgroundColor: ORO, padding: { x: 8, y: 3 } }).setOrigin(0.5);
       /* 24/dic: el ESPACIO con el que venías jugando se llevaba puesta la tarjeta sin leerla */
       var desde = this.time.now;
       var sigue = function () { if (self.time.now - desde < 700) return; if (i + 1 < PR.EJERCICIOS.length) self.pruebaEjercicio(i + 1); else self.vistaFichada(); };
@@ -376,7 +386,7 @@
       var dice = pr.salteada ? P.textos.fichada_salteada : P.textos.fichada[PR.extras(tot, P)];
       var cab = this.add.text(W / 2, 78, (pr.salteada ? "" : "Sumaste " + tot + " de " + PR.EJERCICIOS.length * 3 + ". ") + "EL PROFE: «" + dice + "»" +
         /* 24/dic: no se sabía qué cambiaba al elegir uno u otro */
-        (ofertas.length > 1 ? "\nEn cualquiera jugás la misma división: cambian la camiseta, el plantel y la localidad que defendés." : ""), { fontFamily: window.PF.texto, fontSize: "17px", color: CREMA, align: "center", wordWrap: { width: 860 }, backgroundColor: "#0a1f13cc", padding: { x: 8, y: 5 } }).setOrigin(0.5, 0);
+        (ofertas.length > 1 ? "\nLa división es la misma: elegís el plantel y la localidad que defendés." : ""), { fontFamily: window.PF.texto, fontSize: "17px", color: CREMA, align: "center", wordWrap: { width: 860 }, backgroundColor: "#0a1f13cc", padding: { x: 8, y: 5 } }).setOrigin(0.5, 0);
       var y0 = Math.max(190, Math.ceil(cab.y + cab.height) + 48), items = [];
       ofertas.forEach(function (o, k) {
         var firmar = function () { self.pruebaFirmar(o); };
