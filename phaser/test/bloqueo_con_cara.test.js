@@ -5,6 +5,8 @@
      [1] cada figura de tu equipo es una persona distinta del plantel, entera
      [2] la placa con el nombre va una sola vez, en la que está más cerca
      [3] si la bloquea VOS, las otras siguen siendo ellas
+     [4] cuando te preguntan qué hace tu arquera, el nombre de quien patea no
+         le tapa la pelota
    node phaser/test/bloqueo_con_cara.test.js */
 "use strict";
 let ok = 0, mal = 0;
@@ -22,6 +24,7 @@ st.posesion = "rival"; st.portadorRival = 5;
 st.rivales[5].x = 400; st.rivales[5].y = st.H / 2;
 /* tres en el camino al arco, la 3 pegada a la línea */
 [[1, 150, 40], [2, 220, 25], [3, 300, 5]].forEach(function (q) { st.mios[q[0]].x = q[1]; st.mios[q[0]].y = st.H / 2 + q[2]; });
+const bolaDePlano = s.bolaDePlano, preguntarArquero = s.preguntarArquero;
 let figs = [], placas = [];
 s.figuraDePlano = function (pose, j, rival) { const f = { x: 0, y: 0, displayHeight: 100, displayWidth: 60, active: true, scale: 1 }; if (!rival && !/^arquero/.test(pose)) figs.push(j); return f; };
 s.placaDePlano = function (x, y, j, rival) { if (!rival) placas.push(j); };
@@ -48,6 +51,20 @@ const L = D.remateRivalAuto({ tirador: st.rivales[5], arco: { x: 0, y: st.H / 2 
 figs = [];
 s.escenaRemateRival(5, false, D.conSuperDefensa(L, st.mios[5]));
 assert(figs[0] === st.mios[5] && figs.slice(1).every(function (j) { return j && !j.esVos; }), "[3] con VOS en el bloqueo, alguna de las otras también es VOS");
+
+/* [4] con el dibujo que tiene la pelota entre los pies (data/poses_manifest.json) */
+s.texPelota = function () { return { key: "pelota", esc: 1 }; };
+s.add.sprite = function (x, y) { return { x: x, y: y, setScale: function () { return this; } }; };
+s.cineContent = s.add.container();
+s.figuraDePlano = function (pose, j, rival, x, y, alto) { return { x: x, y: y, displayWidth: alto * 0.86, displayHeight: alto, _pelota: { x: 0.498, y: 0.906, r: 0.089 } }; };
+let bola = null, placa = null;
+s.bolaDePlano = function (f) { return (bola = bolaDePlano.call(s, f)); };
+s.placaDePlano = function (x, y) { placa = y; };
+[["la elección de la arquera", function () { preguntarArquero.call(s, 5, false, L, []); }], ["la súper defensa", function () { s.preguntarSuperDefensa(5); }]].forEach(function (q) {
+  bola = placa = null;
+  q[1]();
+  assert(bola && Math.abs(bola.y - placa) > 0.089 * 300 + 12, "[4] SÍNTOMA: en " + q[0] + " el nombre va encima de la pelota (pelota en " + (bola && bola.y) + ", nombre en " + placa + ")");
+});
 
 console.log((mal ? "✗" : "✓") + " bloqueo_con_cara: " + ok + " ok, " + mal + " mal");
 process.exit(mal ? 1 : 0);
