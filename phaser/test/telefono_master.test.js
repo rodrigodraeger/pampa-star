@@ -160,6 +160,7 @@ Object.keys(TELEFONOS).forEach(k => {
     vistos[c.tipo] = true;
     assert(c.lista && c.seguir, "control: la ceremonia de " + d + " " + p + "º llegó a la lista y a SEGUIR");
     assert(!c.choques.length, "[2] a " + k + ", el fin de temporada de " + d + " " + p + "º (" + c.tipo + ") entra: " + c.choques.join(" | "));
+    if (c.tipo === "titulo" || c.tipo === "descenso") assert(/las arqueras atajan/.test(texto(c.s, /atajan/).text), "[2] con jugadora, lo que cambia habla de las arqueras: " + texto(c.s, /atajan/).text);
   }));
 });
 ["titulo", "descenso", "gloria", "sin_copa"].forEach(t => assert(vistos[t], "control: se midió la ceremonia de " + t));

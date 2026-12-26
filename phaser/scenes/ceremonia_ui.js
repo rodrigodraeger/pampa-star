@@ -50,7 +50,7 @@
     listaDeCeremonia: function (tipo, v, C, datos) {
       var Fi = F(), divs = this.Ma.DIVISIONES;
       if (tipo === "titulo" || tipo === "descenso") {
-        var items = Fi.cambiosDeDivision(divs, this.save.temporada.division, v.proximaDivision);
+        var items = window.PampaGenero.resolverTodo(Fi.cambiosDeDivision(divs, this.save.temporada.division, v.proximaDivision), this.save);
         if (tipo === "titulo") {
           var antes = this.nivelDeLaCarrera();
           var despues = Math.max(antes, this.Ma.nivelDeDivision(v.proximaDivision));
