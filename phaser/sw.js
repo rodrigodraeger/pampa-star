@@ -539,6 +539,7 @@ const ASSETS_HUELLA = {
   "phaser/icon-192.png": "5547-3f00ab2c0d5c",
   "phaser/icon-512-maskable.png": "19167-ebe6694fca13",
   "phaser/icon-512.png": "18225-880063768ecc",
+  "phaser/vendor/nipplejs.js": "20991-99eb5c1f7746",
   "phaser/vendor/phaser.min.js": "1181917-62081f6a1b51"
 };
 
