@@ -2,6 +2,16 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>
+(function () {
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol === 'file:') return;
+  var guardada = null;
+  try { guardada = localStorage.getItem('clave_juegos'); } catch (e) {}
+  if (guardada === '5953a645a26b5305699223e4d8c5f84861fb0546826b95f7c1cfcc3d71a0ccee') return;
+  document.documentElement.style.display = 'none';
+  location.replace('../clave.html?volver=' + encodeURIComponent(location.pathname + location.search + location.hash));
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#06120b">
 <link rel="manifest" href="manifest.webmanifest">
@@ -512,7 +522,7 @@
      de sw.js: informe.test.js lo controla. Se sube junto con la de sw.js en
      CADA publicación que toque phaser/, para que el informe diga de qué build
      viene. Subirla ya no barre el caché de assets (eso es CACHE, en sw.js). */
-  window.PAMPA_VERSION = "v39c-clubes";
+  window.PAMPA_VERSION = "v39d-clave";
   (function () {
     "use strict";
     var R = window.PampaRed = {
